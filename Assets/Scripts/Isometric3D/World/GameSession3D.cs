@@ -6,16 +6,18 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Состояние игры, которое живёт между сценами (S1): часы суток, мана, рюкзак, сундук, монеты, задания,
-    /// собранные точки, светлячок — и сохранение всего этого (world3d.json). Создаётся при первом обращении,
+    /// Состояние игры, которое живёт между сценами (S1): часы суток, мана, рюкзак, сундук, спасённые Хранители,
+    /// собранные точки, свечи и алтари — и сохранение всего этого (world3d.json). Создаётся при первом обращении,
     /// переживает загрузку сцен (DontDestroyOnLoad). Время суток идёт в любой сцене — и дома, и в лесу.
-    /// Компоненты сцены (DayNight3D, Inventory3D, Mana3D, QuestBoard3D, ResourceNode3D, Firefly3D) только
-    /// показывают и меняют это состояние
+    /// Компоненты сцены (DayNight3D, Inventory3D, Mana3D, ResourceNode3D, Candle3D, Altar3D) только
+    /// показывают и меняют это состояние.
+    /// Сохранение v3 (2026-11-30): монеты, задания доски и флаг Светлячка удалены; spiritsSaved → keepersSaved
+    /// (старые файлы читаются: см. Load)
     /// </summary>
     [DefaultExecutionOrder(-200)]
     public class GameSession3D : MonoBehaviour
     {
-        private const int SaveVersion = 2;
+        private const int SaveVersion = 3;
         private static readonly float[] ClockSpeeds = { 1f, 10f, 60f };
 
         private static GameSession3D instance;
@@ -47,22 +49,18 @@ namespace StealthCastle.Isometric3D.World
 
         // --- Состояние героини и дома ----------------------------------------------------------
         public float Mana { get; set; }
-        /// <summary>Спасённые духи леса: каждый ослабляет туман по всему лесу (M1a, Fog3D.Global; спасение — Z2)</summary>
-        public int SpiritsSaved { get; private set; }
+        /// <summary>Спасённые Хранители: каждый ослабляет туман по всему лесу (M1a, Fog3D.Global)</summary>
+        public int KeepersSaved { get; private set; }
 
-        /// <summary>Дух леса спасён — туман слабеет навсегда</summary>
-        public void SaveSpirit()
+        /// <summary>Хранитель спасён — туман слабеет навсегда</summary>
+        public void SaveKeeper()
         {
-            SpiritsSaved++;
-            Core.Telemetry3D.Event("spirit_saved").Int("count", SpiritsSaved).Num("fog", Fog3D.Global).Send();
+            KeepersSaved++;
+            Core.Telemetry3D.Event("keeper_saved").Int("count", KeepersSaved).Num("fog", Fog3D.Global).Send();
             SaveSoon();
         }
         public int[] Carried { get; private set; } = new int[Resources3D.Count];
         public int[] Stash { get; private set; } = new int[Resources3D.Count];
-        public int Coins { get; set; }
-        public QuestBoard3D.Quest DayQuest { get; set; }
-        public QuestBoard3D.Quest NightQuest { get; set; }
-        public bool FireflyOn { get; set; } = true;
 
         // --- Свечи и алтари (2026-11-26) ---
         /// <summary>Запас свечей по видам (WitchcraftProfile3D.tiers)</summary>
@@ -311,16 +309,6 @@ namespace StealthCastle.Isometric3D.World
         // --- Сохранение ----------------------------------------------------------------------
 
         [Serializable]
-        private class QuestSave
-        {
-            public bool has;
-            public int kind;
-            public int amount;
-            public int reward;
-            public bool done;
-        }
-
-        [Serializable]
         private class Data
         {
             public int version = SaveVersion;
@@ -331,17 +319,23 @@ namespace StealthCastle.Isometric3D.World
             public float mana = -1f;
             public int[] carried;
             public int[] stash;
-            public int coins;
-            public bool fireflyOff;
-            public int spiritsSaved;
-            public QuestSave dayQuest;
-            public QuestSave nightQuest;
+            public int keepersSaved;
             public List<string> collected = new List<string>(); // «сцена/имя|1» — ночной, «|0» — дневной
             public int[] candleStock;
             public int candleTier = -1;
             public float candleLeft;
             public bool candleLit;
             public List<string> altars = new List<string>(); // «сцена/имя|вид|осталось|горит»
+        }
+
+        /// <summary>
+        /// Поля старых сохранений (v1–v2), которых нет в Data: читаются только при миграции.
+        /// coins, fireflyOff, dayQuest, nightQuest — отбрасываются (JsonUtility их просто пропускает)
+        /// </summary>
+        [Serializable]
+        private class LegacyData
+        {
+            public int spiritsSaved;
         }
 
         /// <summary>Сохранить в ближайшем кадре (подписчики события ещё обновляют своё состояние)</summary>
@@ -362,11 +356,7 @@ namespace StealthCastle.Isometric3D.World
                     mana = Mana,
                     carried = (int[])Carried.Clone(),
                     stash = (int[])Stash.Clone(),
-                    coins = Coins,
-                    fireflyOff = !FireflyOn,
-                    spiritsSaved = SpiritsSaved,
-                    dayQuest = Pack(DayQuest),
-                    nightQuest = Pack(NightQuest),
+                    keepersSaved = KeepersSaved,
                     candleStock = (int[])CandleStock.Clone(),
                     candleTier = CandleTier,
                     candleLeft = CandleLeft,
@@ -386,10 +376,13 @@ namespace StealthCastle.Isometric3D.World
         private void Load()
         {
             Data data;
+            LegacyData legacy = null;
             try
             {
                 if (!File.Exists(FilePath)) return;
-                data = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath));
+                string json = File.ReadAllText(FilePath);
+                data = JsonUtility.FromJson<Data>(json);
+                if (data != null && data.version < 3) legacy = JsonUtility.FromJson<LegacyData>(json);
             }
             catch (Exception e)
             {
@@ -403,12 +396,9 @@ namespace StealthCastle.Isometric3D.World
             Elapsed = Mathf.Clamp(data.elapsed, 0f, Mathf.Max(0f, PhaseLength - 1f));
             if (data.mana >= 0f) Mana = Mathf.Min(data.mana, Core.BalanceProfile3D.Active.manaMax);
             Copy(data.carried, Carried);
-            Copy(data.stash, Stash);
-            Coins = data.coins;
-            FireflyOn = !data.fireflyOff;
-            SpiritsSaved = Mathf.Max(0, data.spiritsSaved);
-            DayQuest = Unpack(data.dayQuest);
-            NightQuest = Unpack(data.nightQuest);
+            Copy(data.stash, Stash); // v2 хранил 4 ресурса (4-й — «Светлячки»): лишний индекс отбрасывается
+            // v3: spiritsSaved → keepersSaved
+            KeepersSaved = Mathf.Max(0, legacy != null ? legacy.spiritsSaved : data.keepersSaved);
             if (data.candleStock != null && data.candleStock.Length > 0)
             {
                 CandleStock = (int[])data.candleStock.Clone();
@@ -426,17 +416,11 @@ namespace StealthCastle.Isometric3D.World
             }
             foreach (var entry in data.collected ?? new List<string>())
             {
-                if (data.version < 2)
-                {
-                    // v1: только имя точки в сцене мира; ночные — лунник и светлячки
-                    bool nightKind = entry.StartsWith("Moonflower") || entry.StartsWith("Firefly");
-                    collected["Isometric3D_World/" + entry] = nightKind;
-                    continue;
-                }
+                // v1 (точки легаси-сцены World, без «|») пропускаются: той сцены больше нет
                 int bar = entry.LastIndexOf('|');
                 if (bar > 0) collected[entry.Substring(0, bar)] = entry.EndsWith("|1");
             }
-            Debug.Log($"[GameSession3D] Loaded: day {Day}, {(IsNight ? "night" : "day")}, saved {data.savedAt}");
+            Debug.Log($"[GameSession3D] Loaded v{data.version}: day {Day}, {(IsNight ? "night" : "day")}, saved {data.savedAt}");
         }
 
         /// <summary>F1: удалить сохранение и начать мир заново (сцена перезагружается)</summary>
@@ -459,11 +443,7 @@ namespace StealthCastle.Isometric3D.World
             Mana = Core.BalanceProfile3D.Active.manaMax;
             Carried = new int[Resources3D.Count];
             Stash = new int[Resources3D.Count];
-            Coins = 0;
-            DayQuest = null;
-            NightQuest = null;
-            FireflyOn = true;
-            SpiritsSaved = 0;
+            KeepersSaved = 0;
             collected.Clear();
             CandleStock = StartStock();
             CandleTier = -1;
@@ -476,15 +456,5 @@ namespace StealthCastle.Isometric3D.World
         {
             for (int i = 0; i < to.Length; i++) to[i] = from != null && i < from.Length ? from[i] : 0;
         }
-
-        private static QuestSave Pack(QuestBoard3D.Quest q) => q == null ? new QuestSave() : new QuestSave
-        {
-            has = true, kind = (int)q.kind, amount = q.amount, reward = q.reward, done = q.done,
-        };
-
-        private static QuestBoard3D.Quest Unpack(QuestSave s) => s == null || !s.has ? null : new QuestBoard3D.Quest
-        {
-            kind = (ResourceKind3D)s.kind, amount = s.amount, reward = s.reward, done = s.done,
-        };
     }
 }

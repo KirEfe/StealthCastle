@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace StealthCastle.Isometric3D.Core
 {
     /// <summary>
-    /// Система камеры для 3D изометрической игры.
-    /// Поддерживает классический изометрический вид и дополнительные функции.
+    /// Камера: фиксированный изометрический вид за героиней (Т1); наклон, дистанция и сдвиг кадра — CameraProfile3D (Т5).
+    /// 2026-11-30: общий план уровня (роглайт), ввод мышью, зум и переключение проекции удалены.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraSystem3D : MonoBehaviour
@@ -28,10 +27,6 @@ namespace StealthCastle.Isometric3D.Core
         [SerializeField] private float zoomDistance = 20f; // Дистанция до цели
         [SerializeField] private float minZoom = 5f; // Минимальный зум
         [SerializeField] private float maxZoom = 30f; // Максимальный зум
-        [SerializeField] private float zoomSpeed = 5f; // Скорость зума
-        [SerializeField] private float rotationSpeed = 2f; // Скорость вращения
-        [Tooltip("Поворот вокруг героини средней кнопкой мыши. Выключен: стороны света постоянны — карту мира легче запомнить")]
-        [SerializeField] private bool allowYawRotation = false;
 
         [Header("Projection Settings")]
         [SerializeField] private bool useOrthographic = false; // Использовать ортографическую проекцию
@@ -42,57 +37,14 @@ namespace StealthCastle.Isometric3D.Core
         [SerializeField] private TransparencySortMode sortMode = TransparencySortMode.CustomAxis;
         [SerializeField] private Vector3 sortAxis = new Vector3(0f, 1f, 0f); // Ось сортировки по Y
 
-        [Header("Level Overview")]
-        [SerializeField] private float overviewTransitionTime = 1.2f; // Отъезд к общему плану и возврат, с
-        [SerializeField] private float overviewPadding = 1.05f; // Запас по краям общего плана
-
         private Camera cameraComponent;
         private Vector3 velocity;
         private float currentZoom;
         private float currentRotationX;
         private float currentRotationY;
 
-        // Общий план уровня: 0 — камера у игрока, 1 — весь уровень в кадре
-        private bool overviewActive;
-        private float overviewBlend;
-        private Vector3 overviewCenter;
-        private float overviewDistance;
-
         /// <summary>Текущая камера</summary>
         public Camera Camera => cameraComponent;
-
-        /// <summary>Длительность перехода к общему плану и обратно, с</summary>
-        public float OverviewTransitionTime => overviewTransitionTime;
-
-        /// <summary>Общий план показан или камера ещё не вернулась к игроку</summary>
-        public bool IsOverview => overviewActive || overviewBlend > 0.5f;
-
-        /// <summary>
-        /// Показать уровень целиком: тот же изометрический угол, камера отъезжает так, чтобы границы влезли в кадр
-        /// </summary>
-        public void ShowOverview(Bounds levelBounds)
-        {
-            overviewCenter = levelBounds.center;
-            overviewDistance = FitDistance(levelBounds);
-            overviewActive = true;
-        }
-
-        /// <summary>Вернуть камеру к игроку (плавно, за OverviewTransitionTime)</summary>
-        public void HideOverview()
-        {
-            overviewActive = false;
-        }
-
-        /// <summary>
-        /// Дистанция, на которой сфера вокруг границ уровня целиком влезает в кадр по обеим осям
-        /// </summary>
-        private float FitDistance(Bounds bounds)
-        {
-            float radius = bounds.extents.magnitude * overviewPadding;
-            float verticalHalf = cameraComponent.fieldOfView * 0.5f * Mathf.Deg2Rad;
-            float horizontalHalf = Mathf.Atan(Mathf.Tan(verticalHalf) * cameraComponent.aspect);
-            return radius / Mathf.Sin(Mathf.Min(verticalHalf, horizontalHalf));
-        }
 
         /// <summary>Целевой объект</summary>
         public Transform Target
@@ -223,48 +175,10 @@ namespace StealthCastle.Isometric3D.Core
         }
 
         /// <summary>
-        /// Бывший ввод мышью (колесо, средняя кнопка). Не вызывается: камера фиксирована (Т1). Оставлен для отладки
-        /// </summary>
-        private void HandleInputDebug()
-        {
-            // Проект использует только Input System — legacy Input бросает исключение
-            var mouse = Mouse.current;
-            if (mouse == null) return;
-
-            // Вращение камеры (опционально)
-            if (mouse.middleButton.isPressed) // Средняя кнопка мыши
-            {
-                // 0.1 — чувствительность, как у legacy "Mouse X/Y"
-                Vector2 mouseDelta = mouse.delta.ReadValue() * 0.1f;
-
-                if (allowYawRotation) currentRotationY += mouseDelta.x * rotationSpeed;
-                currentRotationX -= mouseDelta.y * rotationSpeed;
-                
-                // Ограничиваем углы вращения
-                currentRotationX = Mathf.Clamp(currentRotationX, 10f, 80f);
-            }
-        }
-
-        /// <summary>
         /// Обновление позиции камеры
         /// </summary>
         private void UpdateCameraPosition()
         {
-            // Переход к общему плану — по реальному времени, чтобы не зависеть от паузы
-            float targetBlend = overviewActive ? 1f : 0f;
-            overviewBlend = Mathf.MoveTowards(overviewBlend, targetBlend, Time.unscaledDeltaTime / Mathf.Max(0.01f, overviewTransitionTime));
-
-            if (overviewBlend > 0f)
-            {
-                // Плавный разгон и торможение; на blend = 0 позиция совпадает с обычной — стык без рывка
-                float eased = Mathf.SmoothStep(0f, 1f, overviewBlend);
-                Quaternion rotation = Quaternion.Euler(currentRotationX, currentRotationY, 0f);
-                Vector3 overviewPosition = overviewCenter + rotation * new Vector3(0f, 0f, -overviewDistance);
-                transform.position = Vector3.Lerp(GetDesiredPosition(), overviewPosition, eased);
-                velocity = Vector3.zero;
-                return;
-            }
-
             // Плавное сглаживание позиции
             transform.position = Vector3.SmoothDamp(
                 transform.position,
@@ -364,22 +278,6 @@ namespace StealthCastle.Isometric3D.Core
         }
 
         /// <summary>
-        /// Увеличение зума
-        /// </summary>
-        public void ZoomIn()
-        {
-            currentZoom = Mathf.Max(currentZoom - zoomSpeed * Time.deltaTime, minZoom);
-        }
-
-        /// <summary>
-        /// Уменьшение зума
-        /// </summary>
-        public void ZoomOut()
-        {
-            currentZoom = Mathf.Min(currentZoom + zoomSpeed * Time.deltaTime, maxZoom);
-        }
-
-        /// <summary>
         /// Сброс камеры к дефолтным настройкам
         /// </summary>
         public void ResetCamera()
@@ -387,24 +285,6 @@ namespace StealthCastle.Isometric3D.Core
             currentZoom = zoomDistance;
             currentRotationX = rotationAngle;
             currentRotationY = 45f;
-        }
-
-        /// <summary>
-        /// Переключение между ортографической и перспективной проекцией
-        /// </summary>
-        public void ToggleProjection()
-        {
-            useOrthographic = !useOrthographic;
-            UpdateProjection();
-        }
-
-        /// <summary>
-        /// Установка ортографической проекции
-        /// </summary>
-        public void SetOrthographic(bool orthographic)
-        {
-            useOrthographic = orthographic;
-            UpdateProjection();
         }
 
         /// <summary>

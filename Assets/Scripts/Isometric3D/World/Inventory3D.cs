@@ -3,8 +3,9 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Ресурсы героини (W5): «несу» (теряется при поимке) и «в сундуке» (в безопасности).
-    /// Пока живёт в сессии мира, в сохранение не пишется — сохранение мира решим в полном концепте
+    /// Ресурсы героини (W5): «несу» (теряется, когда «морок забирает») и «в сундуке» (в безопасности).
+    /// Состояние — в сессии мира (GameSession3D), сохраняется вместе с ней.
+    /// 2026-11-30: монеты и строка заданий доски удалены (в дизайне монет нет, доски нет — 02 §12)
     /// </summary>
     public class Inventory3D : MonoBehaviour
     {
@@ -17,22 +18,12 @@ namespace StealthCastle.Isometric3D.World
         private string lastGain;
         private float lastGainTime = -10f;
 
-        /// <summary>Монеты за задания (W6), в сессии</summary>
-        public int Coins { get => GameSession3D.Instance.Coins; private set => GameSession3D.Instance.Coins = value; }
-
-        public void AddCoins(int amount)
-        {
-            Coins += amount;
-            lastGain = $"+{amount} мон.";
-            lastGainTime = Time.unscaledTime;
-        }
-
         public int Carried(ResourceKind3D kind) => carried[(int)kind];
         public int Stashed(ResourceKind3D kind) => stash[(int)kind];
         public int CarriedTotal => Sum(carried, false);
         public int CarriedValue => Sum(carried, true);
 
-        /// <summary>Сундук изменился (W6: задания берут из сундука)</summary>
+        /// <summary>Сундук изменился</summary>
         public event System.Action OnStashChanged;
 
         private void Awake() => Current = this;
@@ -56,7 +47,6 @@ namespace StealthCastle.Isometric3D.World
             Core.Telemetry3D.Event("pickup")
                 .Str("kind", kind.ToString())
                 .Str("phase", dayNight != null && dayNight.IsNight ? "night" : "day")
-                .Num("monster", NearestMonsterDistance(position))
                 .At(position)
                 .Send();
         }
@@ -78,7 +68,7 @@ namespace StealthCastle.Isometric3D.World
             return total;
         }
 
-        /// <summary>Списать из сундука (задания, W6). false — не хватает</summary>
+        /// <summary>Списать из сундука. false — не хватает</summary>
         public bool TakeFromStash(ResourceKind3D kind, int amount)
         {
             if (stash[(int)kind] < amount) return false;
@@ -116,18 +106,6 @@ namespace StealthCastle.Isometric3D.World
             return sb.Length > 0 ? sb.ToString() : empty;
         }
 
-        private static float NearestMonsterDistance(Vector3 position)
-        {
-            float best = -1f;
-            foreach (var m in FindObjectsByType<Monster3D>(FindObjectsSortMode.None))
-            {
-                var d = m.transform.position - position;
-                float dist = new Vector2(d.x, d.z).magnitude;
-                if (best < 0f || dist < best) best = dist;
-            }
-            return best;
-        }
-
         private void OnGUI()
         {
             float scale = Screen.height / 720f;
@@ -140,10 +118,6 @@ namespace StealthCastle.Isometric3D.World
             string text = "Несу:  " + Describe(carried, "ничего");
             if (Time.unscaledTime - lastGainTime < 1.5f) text += $"   <color=#FFD24A>{lastGain}</color>";
             GUI.Box(new Rect(14f, 64f, 440f, 28f), text, style);
-            var board = QuestBoard3D.Current;
-            string quests = board != null ? board.HudText() : "";
-            string line2 = $"Монеты: {Coins}" + (quests.Length > 0 ? "     Задания — " + quests : "");
-            GUI.Box(new Rect(14f, 94f, 560f, 28f), line2, style);
             GUI.matrix = Matrix4x4.identity;
         }
     }

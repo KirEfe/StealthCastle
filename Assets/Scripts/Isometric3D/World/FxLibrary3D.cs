@@ -6,7 +6,7 @@ namespace StealthCastle.Isometric3D.World
     /// Ссылки на префабы эффектов (Assets/Prefabs/Isometric3D/FX) для компонентов, которые игра добавляет сама
     /// (искра, свеча, алтарь, светлячок…): у такого компонента нет инспектора в сцене, поэтому ссылку он берёт отсюда.
     /// Здесь только ССЫЛКИ — весь вид (частицы, свет, материалы, размеры, цвета) настраивается в самих префабах,
-    /// и правка префаба сразу действует везде. У компонента на префабе (страж, героиня) есть своё поле —
+    /// и правка префаба сразу действует везде. У компонента на префабе (героиня, морок) есть своё поле —
     /// заполненное, оно главнее этого списка.
     /// Активный список: Resources/FxLibrary3D (Assets/Prefabs/Isometric3D/Resources/FxLibrary3D.asset)
     /// </summary>
@@ -39,15 +39,10 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Клуб дыма, когда анчутка развеян")]
         public GameObject anchutkaDispel;
 
-        [Header("Стелс")]
-        [Tooltip("Конус зрения стража на полу (меш строится лучами в игре — вид и материал здесь)")]
-        public GameObject visionCone;
-        [Tooltip("Значок подозрения над стражем")]
-        public GameObject suspicionIndicator;
+        [Header("Шум")]
         [Tooltip("Кольцо шума героини")]
         public GameObject noiseRing;
-        [Tooltip("Материал подсветки предмета для маскировки (DisguisableProp3D), цвет задаёт предмет")]
-        public Material propHighlight;
+        // 2026-11-30: visionCone, suspicionIndicator (страж, Р12) и propHighlight (маскировка, Р13) удалены
 
         private static FxLibrary3D active;
 

@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
     /// Туман как правило игры (M1a, CONCEPT_WITCH_HOUSE «Туман», LEVEL_DESIGN_RULES «Туман: как работает»).
-    /// Сила тумана в точке = общая сила (× спасённые духи) × ночь × местные круги (дом, FogClearing3D).
+    /// Сила тумана в точке = общая сила (× спасённые Хранители) × ночь × местные круги (дом, FogClearing3D).
     /// Вне дома туман тянет ману пропорционально силе. Картинка тумана — отдельно (M1b).
     /// Активный профиль: Resources/FogProfile3D (Assets/Prefabs/Isometric3D/Resources/FogProfile3D.asset) —
     /// сам ассет, не копия: правки в инспекторе в Play mode применяются сразу и остаются.
@@ -17,9 +18,10 @@ namespace StealthCastle.Isometric3D.World
         [Min(0f)] public float baseStrength = 1f;
         [Tooltip("Ночью туман сильнее во столько раз")]
         [Min(0f)] public float nightMultiplier = 2f;
-        [Tooltip("Каждый спасённый дух леса умножает общую силу на это число: 0,85 — на 15 % слабее за духа " +
-                 "(7 духов → 0,32 от начальной)")]
-        [Range(0f, 1f)] public float savedSpiritFactor = 0.85f;
+        [Tooltip("Каждый спасённый Хранитель умножает общую силу на это число: 0,85 — на 15 % слабее за Хранителя " +
+                 "(3 Хранителя → 0,61 от начальной)")]
+        [FormerlySerializedAs("savedSpiritFactor")]
+        [Range(0f, 1f)] public float savedKeeperFactor = 0.85f;
 
         [Header("Мана")]
         [Tooltip("Сколько маны в секунду тянет туман силой 1 вне дома. Днём (сила 1) 0,6/с — запас 100 за ~2,8 мин: " +
@@ -66,7 +68,7 @@ namespace StealthCastle.Isometric3D.World
         [Min(0f)] public float lightGain = 0.5f;
 
         [Header("Пузырь ясности вокруг героини")]
-        [Tooltip("Радиус, где клочья тают, м: ≥ зрение духа + 1 (правило Т1) — духа видно раньше, чем он тебя")]
+        [Tooltip("Радиус, где клочья тают, м: ≥ зрение морока + 1 (правило Т1) — морока видно раньше, чем он тебя")]
         [Min(0f)] public float bubbleRadius = 5.5f;
         [Tooltip("Ширина края пузыря, м: за ним клочья полной плотности")]
         [Min(0.1f)] public float bubbleEdge = 4f;

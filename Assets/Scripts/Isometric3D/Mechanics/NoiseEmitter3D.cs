@@ -18,7 +18,7 @@ namespace StealthCastle.Isometric3D.Mechanics
         [SerializeField] private bool showGizmo = true;
         [SerializeField] private Color gizmoColor = Color.yellow;
 
-        /// <summary>Событие излучения шума: точка, радиус, интенсивность, тревога (бег — услышавший страж сразу в погоне)</summary>
+        /// <summary>Событие излучения шума: точка, радиус, интенсивность, тревога (бег — тревога; слушателей пока нет — будут Сова и Лихо)</summary>
         public static event Action<Vector3, float, float, bool> OnNoiseEmitted;
 
         /// <summary>Радиус шума</summary>

@@ -11,7 +11,7 @@ namespace StealthCastle.Isometric3D.World
     /// </summary>
     public class DayNight3D : MonoBehaviour
     {
-        public enum Source { Timer, Debug, Sleep, Caught }
+        public enum Source { Timer, Debug, Sleep, Lost } // Lost — проигрыш вылазки («морок забирает»)
 
         [SerializeField] private Light sun;
         [Tooltip("Пусто — профиль по умолчанию (Resources/LightingProfile3D). Назначить другой — сравнить варианты")]
@@ -66,12 +66,7 @@ namespace StealthCastle.Isometric3D.World
         {
             cam = Camera.main;
             if (cam != null) dayBackground = cam.backgroundColor;
-            hud = FindFirstObjectByType<UI.HUDController>();
-            // Панель «Уровень» забега становится часами: шире, чтобы влезли «смеркается» и ускорение
-            if (hud != null && hud.LevelText != null && hud.LevelText.transform.parent is RectTransform panel)
-            {
-                panel.sizeDelta = new Vector2(440f, panel.sizeDelta.y);
-            }
+            hud = FindFirstObjectByType<UI.HUDController>(); // Строка часов — панель ClockPanel (UISetup3D)
             // Вошли в сцену — свет сразу по текущей фазе; свет героини ночью — Firefly3D
             SnapLight();
         }
@@ -143,7 +138,7 @@ namespace StealthCastle.Isometric3D.World
 
         private void UpdateClock()
         {
-            if (hud == null || hud.LevelText == null) return;
+            if (hud == null || hud.ClockText == null) return;
             int seconds = Mathf.CeilToInt(Remaining);
             string phase = IsNight ? "Ночь" : "День";
             string text = $"{phase} {Day}  ·  {seconds / 60}:{seconds % 60:00}";
@@ -151,7 +146,7 @@ namespace StealthCastle.Isometric3D.World
             if (ClockSpeed > 1f) text += $"  ·  ×{ClockSpeed:0}";
             if (text == lastClock) return;
             lastClock = text;
-            hud.LevelText.text = text;
+            hud.ClockText.text = text;
         }
     }
 }

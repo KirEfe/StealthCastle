@@ -3,24 +3,25 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.Player
 {
     /// <summary>
-    /// Связь логики с анимацией манекена: каждый кадр переводит режим героини или состояние стража
-    /// в целое State аниматора. Анимация здесь — информация для игрока: ступень шума героини
-    /// и намерение стража (идёт по маршруту, проверяет, гонится, осматривается) видны по позе.
-    /// Контроллеры собирает StealthCastle/3D/Characters/Apply Mannequins.
+    /// Связь логики с анимацией: каждый кадр переводит режим героини (или шаг персонажа-NPC) в целое State
+    /// аниматора. Анимация здесь — информация для игрока: ступень шума героини видна по позе.
+    /// Контроллеры собирает CharacterModels3D (редактор).
+    /// 2026-11-30: состояния стража удалены (Р12); Kind.Guard → Kind.Npc (индекс 1 сохранён в префабах)
     /// </summary>
     public class CharacterAnimDriver3D : MonoBehaviour
     {
-        public enum Kind { Heroine, Guard }
+        /// <summary>Heroine — режим движения героини; Npc — Леший и др.: шаг или стоит, по скорости тела</summary>
+        public enum Kind { Heroine, Npc }
 
         // Номера состояний — общие с CharacterModels3D (редактор)
         public const int Idle = 0, Sneak = 1, Walk = 2, Run = 3, PatrolWalk = 4, Search = 5;
-        /// <summary>Героиня держит «крадучись», но стоит — сидит на корточках (низкий силуэт виден и духу, T2)</summary>
+        /// <summary>Героиня держит «крадучись», но стоит — сидит на корточках (низкий силуэт)</summary>
         public const int CrouchIdle = 6;
 
         [SerializeField] private Kind kind;
         // Родная скорость клипа каждого состояния, м/с (индекс — номер состояния; 0 — не подгонять).
         // Клипы «на месте»: аниматор ускоряется на «скорость тела / родная», чтобы опорная нога не скользила.
-        // Значения меряет Testing/LocomotionLab3D, задаёт CharacterModels3D
+        // Значения задаёт CharacterModels3D (замер клипов — стенд LocomotionLab3D, удалён 2026-11-30, есть в истории git)
         [SerializeField] private float[] nativeSpeeds = new float[6];
         [SerializeField] private float minAnimSpeed = 0.5f;
         [SerializeField] private float maxAnimSpeed = 4f;
@@ -31,7 +32,6 @@ namespace StealthCastle.Isometric3D.Player
         private bool hasSpeedParameter;
         private Animator animator;
         private PlayerController3D player;
-        private Enemies.EnemyAI3D guard;
         private Rigidbody body;
         // Реальная скорость по полу (по смещению, сглаженная): Rigidbody может «хотеть» ехать, упёршись в стену,
         // тогда по скорости тела персонаж бежал бы на месте
@@ -41,9 +41,6 @@ namespace StealthCastle.Isometric3D.Player
 
         /// <summary>Реальная скорость по полу, м/с (для тестов)</summary>
         public float GroundSpeed => groundSpeed;
-
-        /// <summary>Тесты (LocomotionLab3D): принудительное состояние; −1 — как обычно</summary>
-        public int TestState { get; set; } = -1;
 
         public void Configure(Kind characterKind, float[] speeds = null)
         {
@@ -58,7 +55,6 @@ namespace StealthCastle.Isometric3D.Player
                 foreach (var parameter in animator.parameters)
                     if (parameter.nameHash == SpeedId && parameter.type == AnimatorControllerParameterType.Float) hasSpeedParameter = true;
             player = GetComponentInParent<PlayerController3D>();
-            guard = GetComponentInParent<Enemies.EnemyAI3D>();
             body = GetComponentInParent<Rigidbody>();
         }
 
@@ -66,7 +62,7 @@ namespace StealthCastle.Isometric3D.Player
         {
             if (animator == null) return;
             UpdateGroundSpeed();
-            int state = TestState >= 0 ? TestState : kind == Kind.Heroine ? HeroineState() : GuardState();
+            int state = kind == Kind.Heroine ? HeroineState() : NpcState();
             animator.SetInteger(StateId, state);
             if (hasSpeedParameter) animator.SetFloat(SpeedId, groundSpeed);
             animator.speed = PlaybackSpeed(state);
@@ -105,21 +101,10 @@ namespace StealthCastle.Isometric3D.Player
                 PlayerController3D.MoveMode.Walk => Walk,
                 PlayerController3D.MoveMode.Run => Run,
                 PlayerController3D.MoveMode.Still when player.IsCrouching => CrouchIdle,
-                _ => Idle, // Стоит; в форме модель героини скрыта
+                _ => Idle,
             };
         }
 
-        private int GuardState()
-        {
-            if (guard == null) return Idle;
-            bool moving = groundSpeed > 0.22f;
-            return guard.CurrentState switch
-            {
-                Enemies.EnemyAI3D.EnemyState.Chase => Run,
-                Enemies.EnemyAI3D.EnemyState.Search => Search,
-                Enemies.EnemyAI3D.EnemyState.Investigate => moving ? Walk : Search,
-                _ => moving ? PatrolWalk : Idle,
-            };
-        }
+        private int NpcState() => groundSpeed > 0.22f ? PatrolWalk : Idle;
     }
 }

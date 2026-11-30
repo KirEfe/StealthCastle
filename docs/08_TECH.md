@@ -15,43 +15,39 @@
 
 ## 2. Сцены
 
-В Build Settings (`ProjectSettings/EditorBuildSettings.asset`): `Isometric3D_Home` (индекс 0), `Isometric3D_Z1`, `Isometric3D_Z1_v2test`.
+В Build Settings (`ProjectSettings/EditorBuildSettings.asset`): только `Isometric3D_Home` (индекс 0) и `Isometric3D_Z1_v2test`. Остальных сцен в проекте нет (легаси удалены чисткой 2026-11-30).
 
 | Сцена | Статус |
 |---|---|
-| `Isometric3D_Home` | Канон. Дом в пне и двор. Собирается `HomeScene3DBuilder` + `HomeStump3D`, дальше доставляется `HomeDressing3D` |
+| `Isometric3D_Home` | Канон. Дом в пне и двор. Собирается `HomeScene3DBuilder` + `HomeStump3D`, дальше доставляется `HomeDressing3D`. Калитка ведёт в v2test |
 | `Isometric3D_Z1_v2test` | Канон. Опушка (Z1) 110×110, дом в центре. Правится только руками, **никогда не пересобирается билдером** (память проекта) |
-| `Isometric3D_Z1` | Legacy. Старая опушка 240×180. Принято автором, чистка впереди |
-| `Isometric3D_Game`, `_Hub`, `_Test`, `_Lab`, `_World`, `_RoomGym`, `_Visual` | Legacy (роглайт, лаборатории, старый мир). Не в сборке |
 
 Рядом со сценой лежит папка с данными (`Ground.asset`, `NavMesh.asset`).
 
-### Известные проблемы (не чинить без задачи)
-- Калитка дома ведёт в старую Z1: `HomeScene3DBuilder.cs:86` — `Configure("Isometric3D_Z1", "GateOutside")`. Должна вести в v2test.
-- `ZoneArt3D.RebakeNavMesh` (`ZoneArt3D.cs:806`) пишет NavMesh в `Assets/Scenes/Isometric3D_Z1/`, то есть в папку старой Z1.
-- Меню `StealthCastle/3D/World/Build Zone Z1 v2 (test: 110 x 110, home in center)` (`ZoneScene3DBuilder.cs:73`) может перезаписать v2test и стереть ручные правки.
-- Нет ассета `CharacterVisualProfile3D.asset` (класс есть в `Core/`, читает `VisualLab3D`).
+### Известные проблемы (ещё открыты)
+- Поведение после чистки (ввод, шум, часы вместо «Уровень» в HUD) в Play не проверено — [04_CLEANUP_LOG](_audit/04_CLEANUP_LOG.md), раздел D.
+- Модели-остатки стража и сравнений (`GuardModel`, `HeroineTripoModel`, `HeroineHunyuanModel`, FX стража) — решение об удалении за автором, список в разделе C журнала.
+- Имена `Spirit*` в ассетах и `LevelMarker3D` — см. раздел 6.
 
 ## 3. Архитектура рантайма (эпоха ведьмы)
 
 Состояние живёт между сценами в сессии. Компоненты сцены его читают и показывают.
 
 **Состояние и мир**
-- `GameSession3D` (World) — состояние между сценами: часы суток, мана, рюкзак, сундук, монеты, задания, собранные точки, Светлячок, счётчик спасённых Хранителей (`SpiritsSaved`). Создаётся при первом обращении. Сохранение: `Save()`, файл `persistentDataPath/world3d.json`.
-- `World3D` (World) — постоянный мир: хаб-дом и зоны; возврат домой (`ReturnHome`), «морок забирает» (`MorokTakes`), затемнение переходов.
+- `GameSession3D` (World) — состояние между сценами: часы суток, мана, рюкзак, сундук, собранные точки, Светлячок, счётчик спасённых Хранителей (`KeepersSaved`, `SaveKeeper()`). Создаётся при первом обращении. Сохранение: `Save()`, файл `persistentDataPath/world3d.json`, версия 3 (старые версии мигрируют: `spiritsSaved` → `KeepersSaved`, монеты и задания отбрасываются).
+- `World3D` (World) — постоянный мир: хаб-дом и зоны; возврат домой (`ReturnHome`), единственный проигрыш «морок забирает» (`MorokTakes`), затемнение переходов.
 - `SceneGate3D` — калитка между сценами: триггер, затемнение, загрузка сцены, появление героини у метки `targetSpawn`.
-- `DayNight3D` — показывает сутки: свет, часы в HUD. Само время идёт в `GameSession3D`.
+- `DayNight3D` — показывает сутки: свет, часы в HUD (`HUDController.ClockText`). Само время идёт в `GameSession3D`.
 - `NightLook3D` — постобработка ночи (пресеты «лунная» и «тёмная»). `WindowGlow3D` — окна светятся ночью.
-- `Bed3D` — сон до утра / ожидание ночи. `Chest3D` — сундук (сложить несённое). `Inventory3D` — «несу» и «в сундуке». `QuestBoard3D` — доска заданий. `ResourceNode3D` — точка сбора по фазе суток. `WorldInteractable3D` — «подойди и нажми E».
+- `Bed3D` — сон до утра / ожидание ночи. `Chest3D` — сундук (сложить несённое). `Inventory3D` — «несу» и «в сундуке». `ResourceNode3D` — точка сбора по фазе суток (`ResourceKind3D`: травы, грибы, лунник). `WorldInteractable3D` — «подойди и нажми E».
 - `LevelMarker3D` — метка места на сцене (алтарь, место сестры `GhostPlace`, гнездо и т. п.). Используется в `Home`, `Z1_v2test`, `World3D`, `Altar3D` и валидаторах — **не legacy**.
-- Расходятся с дизайном (решить на этапе 3): `QuestBoard3D` (доски заданий в игре нет), монеты в `GameSession3D` (монет нет), ресурс «Светлячки» в `ResourceKind3D` (путается со Светлячком).
 - `CellarHatch3D`, `Ladder3D` — люк в погреб и стремянка дома. `HouseFloors3D` — этажи дома (скрытие верхних, пока героиня внутри).
 - `WallCutaway3D` + `CutawayOccluder3D` — прозрачное «окно» в стене, доме и кроне над героиней.
 
 **Мана, туман, свет**
 - `Mana3D` — мана героини; расход от силы тумана, восстановление сном и у алтаря.
-- `Fog3D` — сила тумана в точке: общая × ночь × местные круги. Читают мана, HUD, отладка.
-- `FogClearing3D` — местный круг тумана (алтарь, свеча: слабее; гнездо морока: гуще).
+- `Fog3D` — сила тумана в точке: общая × ночь × местные круги; общая слабеет в `savedKeeperFactor` раз за каждого спасённого Хранителя. Читают мана, HUD, отладка.
+- `FogClearing3D` — местный круг тумана (алтарь: слабее; гнездо морока: гуще). Свеча круг не ставит: её островок — пузырь обзора, мана от неё не меняется.
 - `FogField3D`, `FogPatch3D`, `FogParticles3D` — вид тумана: поле клочьев вокруг кадра, ручные пятна, общая частица.
 - `Candle3D` — свеча героини (клавиша F): островок без тумана, догорает.
 - `Altar3D` — алтарь (E): ставит свечу, островок и медленное восстановление маны.
@@ -62,16 +58,16 @@
 
 **Мороки**
 - `Morok3D` — общее: развеивание, касание отнимает ману. `Anchutka3D`, `AnchutkaRig3D`, `AnchutkaFlock3D` — Анчутки и их гнездо. `MorokNotes` — строки подсказок над маной.
-- `Monster3D` — расписание «ночью / всегда» поверх врага-стража.
 
 **Игрок, камера, ввод**
-- `PlayerController3D` — движение героини, маскировка. `PlayerNoise3D` + `NoiseRing3D` — шум шагов и его кольцо. `GroundFollow3D` — шаг по рельефу.
-- `CharacterAnimDriver3D` — режим героини/стража → состояние аниматора. `ClothSpring3D` — пружинные кости плаща.
+- `PlayerController3D` — движение героини (ходьба, бег, крадучись). `HeroineVisual3D` (Player) — создаёт модель героини из `defaultPlayerModel` (бывший `PlayerDisguiseVisual3D`, тот же GUID; маскировки в нём нет). `PlayerNoise3D` + `NoiseRing3D` — шум шагов и его кольцо; `NoiseEmitter3D` (Mechanics) — источник шума. **Врагов, слышащих шум, пока нет.** `GroundFollow3D` — шаг по рельефу.
+- `CharacterAnimDriver3D` — режим героини/NPC (`Kind.Npc`) → состояние аниматора. `ClothSpring3D` — пружинные кости плаща.
 - `CameraSystem3D` — камера; вид берёт из `CameraProfile3D` по полю Place (лес / дом).
-- `InputSystem3D` — обёртка над Input System. `HUDController` — HUD. `Telemetry3D` — события (имена по-английски). `Bootstrap3D`, `GameManager3D` — старт и менеджер сцены.
+- `InputSystem3D` — обёртка над Input System. `HUDController` — HUD (собирает `Setup/UISetup3D`). `Telemetry3D` — события (имена по-английски; `BeginSession`/`EndSession`, событие `keeper_saved`). `GameManager3D` — состояние сцены `Loading/Playing/Paused`.
 
-**Стелс-враги (legacy-поведение, ещё работает)**
-- `EnemyAI3D`, `VisionCone3D`, `SuspicionIndicator3D`(+`Rig3D`) — страж: зрение, шум, подозрение. `NoiseEmitter3D/Receiver3D`, `DisguiseSystem3D`, `DisguisableProp3D`, `PlayerDisguiseVisual3D` — маскировка в проп (станет даром Превращение).
+**Стража и маскировки в коде нет:** стелс-страж и старая маскировка удалены по решениям автора Р12/Р13. Маскировка будет собрана заново как дар Превращение ([02](02_GAME_DESIGN.md) §6).
+
+**Редакторный помощник:** `Editor/EditorUtil3D.cs` — пути канон-сцен, слои, `RequireActiveScene`, `IsCanonScene`, папка данных сцены, `AddSceneToBuildSettings`, `EnsureFolder`, `Lit`.
 
 ## 4. Профили (ScriptableObject)
 
@@ -80,42 +76,36 @@
 | Ассет | Что управляет |
 |---|---|
 | `CameraProfile3D` | Вид леса и дома: наклон, дистанция, сдвиг кадра, поворот |
-| `FogProfile3D` | Сила тумана, расход маны, зависимость от ночи |
+| `FogProfile3D` | Сила тумана, расход маны, зависимость от ночи, `savedKeeperFactor` |
 | `WitchcraftProfile3D` | Свеча, алтари, Светлячок, искра (Огонь) |
 | `MorokiProfile3D` | Мороки (сейчас Анчутки): скорость, радиусы, касание |
 | `LightingProfile3D` | Свет и постобработка дня и ночи |
 | `CutawayProfile3D` | «Окно» в стенах, домах, кронах |
 | `FxLibrary3D` | Только ссылки на FX-префабы (вид — в префабах) |
 | `ClothSpringProfile3D`, `_Capelet`, `_Skirt` | Пружины ткани: плащ, накидка, юбка |
-| `BalanceProfile3D` | Страж и игрок: зрение, шум, скорости (legacy-стелс, но игрок использует) |
-| `MetaConfig3D` | Legacy: мета-прогресс роглайта |
+| `BalanceProfile3D` | Игрок: ходьба/бег/крадучись, рельеф; шум шагов; сутки, `arrivalGrace`; мана. Поля стража и маскировки удалены (их значения — в журнале чистки, раздел D) |
 
-Профиль без ассета: `CharacterVisualProfile3D` (см. «Известные проблемы»). Правки баланса вживую — F8.
+Правки баланса вживую — F8.
 
 ## 5. Редакторные инструменты (меню `StealthCastle/3D/…`)
 
-Текущие:
-- **Дом:** `World/Build Home Scene`, `World/Open Home and Play`; `Home/Dress Stump House (open scene)`, `Home/Dressing: Forget Scene Edits (re-place from asset)`; `Home/Install Cellar Hatch (open scene)`. Классы: `HomeScene3DBuilder`, `HomeStump3D` (геометрия пня), `HomeDressing3D` (расстановка по ассету `Prefabs/Isometric3D/HomeDressing.asset`), `HouseKit3D` (`House/Build House Kit`), `HouseValidator3D` (`World/Validate House`).
-- **Зоны:** `World/Validate Zone (open scene)` (`ZoneValidator3D`); `World/Zone Z1: Apply Nature and Ground Art`, `World/Zone Z1: Fix Tree Scale and Oak Mound` (`ZoneArt3D`, работают на открытой сцене без пересборки — но см. проблему с NavMesh). Подсистемы билдера: `WorldGround3D` (Terrain), `WorldNature3D`, `WorldVillage3D`, `QuaterniusKit3D`.
-- **Мир, контур:** `WorldInk3D` (`World/Ink Outline: Nature Prefabs + Open Scene`, `…Migrate to Child Objects (shadows)`), `WorldInkAudit3D` (`World/Ink Outline: Audit Scene Duplicates`).
-- **Реквизит:** `FurnitureProps3D` (`Props/Build Furniture (Blender)`, `Recalc Furniture Colliders`, `Furniture Ink Color = House Ink`, `Preview Furniture (Blender)`), `GeneratedProps3D` (`Props/Check Generated Models`, `Build Generated Props`), `GeneratedArt3D` (`Art/Rebuild Models in Blender + Apply to Kit`, `Apply Models to Kit`, `Set Blender Path…`).
-- **FX:** `FxPrefabs3D` (`FX/Create Missing FX Prefabs` — создаёт только недостающие, правки не затирает), `FxPrefabs3D_Flames` (`FX/Attach Flames to Prop Flame Points`), `FxPrefabs3D_More`.
-- **Персонажи:** `CharacterModels3D` (`Characters/Apply Mannequins`, `Use Capsules`, `Use Mannequins`; `Build Tripo/Hunyuan Heroine (comparison)` — legacy-сравнения).
-- **Арт-утилиты:** `Art/Apply Wall Cut Shader to Materials` (`OccluderMaterials3D`), `Art/Setup Player Silhouette` (`RenderSetup3D`), `Art/Regenerate Wall Meshes` (`WallBlocks3D`), `GrassTufts3D`.
+**Защита канона:** `World/Build Home Scene` перед пересборкой спрашивает подтверждение и сцену не удаляет; меню пересборки Z1 и команды `ZoneArt3D` удалены; валидаторы, одевание дома и люк работают только на своих сценах (`EditorUtil3D.RequireActiveScene`).
+
+- **Дом:** `World/Build Home Scene`, `World/Open Home and Play`, `World/Validate House (open scene)` (`HouseValidator3D`); `Home/Dress Stump House (open scene)`, `Home/Dressing: Forget Scene Edits (re-place from asset)`, `Home/Install Cellar Hatch (open scene)`. Классы: `HomeScene3DBuilder`, `HomeStump3D`, `HomeDressing3D` (по ассету `Prefabs/Isometric3D/HomeDressing.asset`), `CellarHatchInstall3D`.
+- **Зона:** `World/Validate Zone (open scene)` (`ZoneValidator3D`). Помощники: `WorldGround3D` (Terrain), `WorldNature3D`, `QuaterniusKit3D` (`Art/Setup Quaternius Materials`).
+- **Контур:** `WorldInk3D` (`World/Ink Outline: Nature Prefabs + Open Scene`, `…Migrate to Child Objects (shadows)`), `WorldInkAudit3D` (`World/Ink Outline: Audit Scene Duplicates (open scene)`).
+- **Реквизит:** `FurnitureProps3D` (`Props/Build Furniture (Blender)`, `Recalc Furniture Colliders`, `Furniture Ink Color = House Ink`, `Preview Furniture (Blender)`).
+- **FX:** `FxPrefabs3D` (`FX/Create Missing FX Prefabs` — только недостающие, правки не затирает), `FxPrefabs3D_Flames` (`FX/Attach Flames to Prop Flame Points`), `FxPrefabs3D_More`.
+- **Персонажи:** `CharacterModels3D` (`Characters/Apply Mannequins`, `Use Capsules`, `Use Mannequins`, `Build Hunyuan Heroine on Mannequin`).
+- **Арт-утилиты:** `Art/Apply Wall Cut Shader to Materials` (`OccluderMaterials3D`), `Art/Setup Player Silhouette` (`RenderSetup3D`), `Art/Regenerate Wall Meshes` (`WallBlocks3D`, `WallBlock3DEditor`), `GrassTufts3D`, `MiniJson3D`.
 - **Запись:** `Start Recording` / `Stop Recording` (`GameplayRecorder3D`).
 
-Legacy (билдеры и инструменты роглайта и старого мира, не запускать на каноне):
-`World/Build Zone Z1 (blockout)`, `World/Open Zone Z1 and Play`, `World/Build Zone Z1 v2 …` (`ZoneScene3DBuilder`); `World/Build World Scene` (`WorldScene3DBuilder`); `Build Hub Scene`, `Meta/*` (`HubScene3DBuilder`); `Rebuild Starter Pieces*`, `Build Passage/Function Pieces` (`LevelPieces3DBuilder`); `Build Test Scene`; `World/Build Room Gym (metrics)`; `Balance Lab/*`; `Visual Lab/*`; `New Level Piece…`, `Piece Validator`, `Check Level Layouts (500)`.
+## 6. Остаточный долг
 
-## 6. Legacy-код (аудит на этапе 3, пока не удалять)
-
-- **Роглайт-стек:** `LevelGenerator3D`, `GenerationRules3D`, `PieceData3D`, `PieceDataHolder3D`, `LevelPiece3D`, `SpawnPoint3D`, `ConnectionPoint3D`, `LevelExit3D`, `ExitSign3D`, `LootChest3D`, `PatrolRoute3D`, `ArtifactData3D`, `RunPhase3D`, `TestRun3D`, `Hub/` (`HubController3D`, `HubStation3D`, `HubUI3D`), `Meta/` (`Loadout3D`, `MetaConfig3D`, `MetaProgress3D`, `RunState3D`), редакторы кусков (`LevelPiece3DEditor`, `LevelPieces3DBuilder`, `PieceAuthoring3D`, `LevelKit3D`, `NewLevelPieceWindow`, `PieceValidatorWindow`, `LayoutBatchCheck3D`, `LevelGenerator3DEditor`, `PatrolRoute3DEditor`).
-- **Лаборатории:** `Testing/BalanceLab3D`, `ClothSpringLab3D`, `LocomotionLab3D`, `VisualLab3D` и их билдеры; `TestRun3DLauncher`, `RoomGym3DBuilder`.
-- **Старые дома:** `HomeManor3D` (v3), `HomeCottage3D` (v4), `HomeLayout3D`. Всё ещё компилируются и упоминаются в комментарии `HomeScene3DBuilder.cs:71`. Из текущей сцены `Home` не вызываются как построители дома, но `HomeLayout3D`/`WorldVillage3D` связаны с `ZoneScene3DBuilder` и `WorldScene3DBuilder` — удалять только вместе с ними.
-- **Закрытый мир:** `WorldScene3DBuilder` (сцена `Isometric3D_World`).
-- **`Assets/Legacy_2D`:** 158 `.cs` (старые 2D-прототипы), всё ещё компилируются.
-- **Тихое убийство:** `EnemyAI3D.SilentKill()` (`EnemyAI3D.cs:1050`), вызывается из `FireSpell3D.cs:153`; в дизайне убийства нет — станет «развеять» (этап 3).
-- **Долг именования («Spirit»):** в коде враг-страж назван «духом»: `EnemyAI3D.isSpirit` / `IsSpirit`, `BalanceProfile3D.spiritEyeHeight`, `CharacterModels3D.SpiritPrefabPath` и `SpiritModel.prefab`, `GameSession3D.SpiritsSaved` (счётчик спасённых Хранителей) и событие телеметрии `spirit_saved`. По [словарю](GLOSSARY.md) слово «дух» без уточнения запрещено: это legacy-стражи / мороки-стражи и Хранители леса. Переименовать на этапе 3.
+Роглайт, Hub, Meta, стражи, лаборатории, старые дома, `HouseKit3D`, `WorldScene3DBuilder`, `ZoneScene3DBuilder` удалены (71 скрипт, [04_CLEANUP_LOG](_audit/04_CLEANUP_LOG.md)). Осталось:
+- **`Assets/Legacy_2D`:** старые 2D-прототипы, оставлены, компилируются.
+- **Долг именования («Spirit»):** `LevelMarker3D.Kind.SpiritPlace` и `protectedFromSpirits` (переименовать с `[FormerlySerializedAs]`); имена ассетов `Spirit*` (`SpiritModel.prefab`, `Spirit_Forest.fbx`, `Spirit.controller`). По [словарю](GLOSSARY.md) «дух» без уточнения запрещён: это Хранители леса.
+- **Не сделано:** HUD в префаб, OnGUI-оверлеи.
 
 ## 7. Правила работы
 
@@ -129,16 +119,15 @@ Legacy (билдеры и инструменты роглайта и старо�
 
 ## 8. Отладка и клавиши
 
-Отладочная панель — `Testing/DebugPanel3D` (редактор и development-сборки); горячие клавиши работают и при скрытой панели.
+Отладочная панель — `Testing/DebugPanel3D` (редактор и development-сборки); горячие клавиши работают и при скрытой панели. Режим бога (F2) и F3–F6 (роглайт) удалены.
 
 | Клавиша | Действие |
 |---|---|
 | F1 | показать / скрыть панель |
-| F2 | режим бога |
-| F3 / F4 / F5 / F6 | legacy-забег: пропустить уровень / перезапустить / +100 добычи / сетка проходимости |
 | F7 | домой к кровати без потерь |
 | F8 | окно баланса (ползунки профиля, сохранение в ассет) |
 | F9 | день / ночь |
 | F10 | скорость часов |
 
-Игровые клавиши (не отладка): F — свеча, G — нить к Светлячку/домой, E — взаимодействие, ЛКМ — искра.
+В панели F1 есть кнопка «Спасти Хранителя» (`SaveKeeper()`).
+Игровые клавиши (не отладка): F — свеча, G — нить к Светлячку/дому, E — взаимодействие, ЛКМ — искра; крадучись — действие `Crouch` в Input Actions.

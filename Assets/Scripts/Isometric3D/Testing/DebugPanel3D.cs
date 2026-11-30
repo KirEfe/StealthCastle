@@ -6,14 +6,12 @@ namespace StealthCastle.Isometric3D.Testing
 {
     /// <summary>
     /// Отладочная панель для плейтестов (редактор и development-сборки). F1 — показать/скрыть.
-    /// Горячие клавиши работают и при скрытой панели: F2 — режим бога, F3 — пропустить уровень,
-    /// F4 — перезапустить уровень, F5 — +100 добычи, F6 — сетка проходимости уровня, F7 — домой без смерти,
-    /// F8 — окно баланса (ползунки профиля, живое применение, сохранение в ассет).
+    /// Горячие клавиши работают и при скрытой панели: F7 — домой без потерь, F8 — окно баланса (ползунки профиля,
+    /// живое применение, сохранение в ассет), F9 — день/ночь, F10 — скорость часов.
+    /// 2026-11-30: режим бога (F2) и роглайт (F3–F6: уровни, добыча, сетка кусков) удалены вместе со стражем и забегом.
     /// </summary>
     public class DebugPanel3D : MonoBehaviour
     {
-        private const int LootStep = 100;
-
         private bool visible;
         private string lastAction = "";
         private float lastActionTime;
@@ -27,28 +25,14 @@ namespace StealthCastle.Isometric3D.Testing
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.f1Key.wasPressedThisFrame) visible = !visible;
-            if (keyboard.f2Key.wasPressedThisFrame) ToggleGodMode();
-            if (!InWorld)
-            {
-                // Старый забег по замку (полигоны Hub/Game): уровни, добыча, сетка кусков
-                if (keyboard.f3Key.wasPressedThisFrame) SkipLevel();
-                if (keyboard.f4Key.wasPressedThisFrame) RestartLevel();
-                if (keyboard.f5Key.wasPressedThisFrame) AddLoot();
-                if (keyboard.f6Key.wasPressedThisFrame) ToggleWalkability();
-            }
-            if (keyboard.f7Key.wasPressedThisFrame)
-            {
-                if (InWorld) GoHomeWorld();
-                else GoHome();
-            }
+            if (keyboard.f7Key.wasPressedThisFrame) GoHomeWorld();
             if (keyboard.f8Key.wasPressedThisFrame) balanceVisible = !balanceVisible;
             if (keyboard.f9Key.wasPressedThisFrame) ToggleDayNight();
             if (keyboard.f10Key.wasPressedThisFrame) CycleClockSpeed();
             FlushBalanceChange();
-            DrawWalkability();
         }
 
-        /// <summary>Текущая игра: дом и зоны леса (World3D). Иначе — старые сцены замка, полигоны</summary>
+        /// <summary>Сцена мира: дом или зона леса (World3D)</summary>
         private static bool InWorld => World.World3D.Current != null;
 
         // --- Действия (публичные — их же дёргают автотесты) --------------------------------
@@ -74,12 +58,12 @@ namespace StealthCastle.Isometric3D.Testing
             Report("Мороки развеяны");
         }
 
-        /// <summary>Отладка M1a: дух леса спасён — общая сила тумана слабеет (сбросить — «Сбросить сохранение мира»)</summary>
-        public void SaveSpirit()
+        /// <summary>Отладка M1a: Хранитель спасён — общая сила тумана слабеет (сбросить — «Сбросить сохранение мира»)</summary>
+        public void SaveKeeper()
         {
             var session = World.GameSession3D.Instance;
-            session.SaveSpirit();
-            Report($"Духов спасено: {session.SpiritsSaved}, туман ×{World.Fog3D.Global:0.00}");
+            session.SaveKeeper();
+            Report($"Хранителей спасено: {session.KeepersSaved}, туман ×{World.Fog3D.Global:0.00}");
         }
 
         /// <summary>Строка тумана: общая × ночь × место = сила у героини, расход маны</summary>
@@ -90,7 +74,7 @@ namespace StealthCastle.Isometric3D.Testing
             var at = player.transform.position;
             var session = World.GameSession3D.Instance;
             return $"Туман: {World.Fog3D.Global:0.00} × {World.Fog3D.PhaseFactor:0.#} × {World.Fog3D.LocalFactor(at):0.00} " +
-                   $"= {World.Fog3D.StrengthAt(at):0.00}\n−{World.Fog3D.ManaDrainAt(at):0.00} маны/с, духов спасено {session.SpiritsSaved}";
+                   $"= {World.Fog3D.StrengthAt(at):0.00}\n−{World.Fog3D.ManaDrainAt(at):0.00} маны/с, Хранителей спасено {session.KeepersSaved}";
         }
 
         /// <summary>F7 в лесу: домой к кровати без потерь (несённое, время и мана не меняются)</summary>
@@ -98,7 +82,7 @@ namespace StealthCastle.Isometric3D.Testing
         {
             var world = World.World3D.Current;
             var session = World.GameSession3D.Instance;
-            if (world == null) return;
+            if (world == null) { Report("Домой: здесь нет мира"); return; }
             if (string.IsNullOrEmpty(world.HomeScene) || world.HomeScene == world.gameObject.scene.name)
             {
                 Report("Домой: уже дома");
@@ -115,145 +99,6 @@ namespace StealthCastle.Isometric3D.Testing
         {
             World.NightLook3D.CyclePreset();
             Report("Ночь: " + World.NightLook3D.PresetName);
-        }
-
-        public void ToggleGodMode()
-        {
-            DebugFlags3D.GodMode = !DebugFlags3D.GodMode;
-            Report(DebugFlags3D.GodMode ? "Режим бога ВКЛ" : "Режим бога ВЫКЛ");
-        }
-
-        public void SkipLevel()
-        {
-            var manager = Manager;
-            if (manager == null || manager.CurrentState != GameManager3D.GameState.Playing)
-            {
-                Report("Пропуск: только во время уровня");
-                return;
-            }
-            manager.CompleteLevel();
-            Report($"Уровень {manager.CurrentLevel} пропущен");
-        }
-
-        public void RestartLevel()
-        {
-            var manager = Manager;
-            bool inLevel = manager != null && FindFirstObjectByType<World.LevelGenerator3D>() != null &&
-                           manager.CurrentState != GameManager3D.GameState.Hub && manager.CurrentState != GameManager3D.GameState.Loading;
-            if (!inLevel)
-            {
-                Report("Перезапуск: только в забеге");
-                return;
-            }
-            manager.RestartLevel();
-            Report($"Уровень {manager.CurrentLevel} перезапущен (новая раскладка)");
-        }
-
-        /// <summary>Конец забега без поимки: вся добыча в тайник, отчёт в хабе помечен как отладочный</summary>
-        public void GoHome()
-        {
-            var manager = Manager;
-            if (manager == null || manager.Run == null || !manager.CanReturnToHub)
-            {
-                Report("Домой: только в забеге из логова");
-                return;
-            }
-            Report($"Домой с уровня {manager.CurrentLevel}");
-            manager.EndRun(escaped: true);
-        }
-
-        public void AddLoot()
-        {
-            var manager = Manager;
-            if (manager == null) return;
-            manager.AddDebugLoot(LootStep);
-            var hub = FindFirstObjectByType<Hub.HubController3D>();
-            if (hub != null) hub.RefreshStatus();
-            Report(manager.Run != null ? $"+{LootStep} добычи при себе" : $"+{LootStep} добычи в тайник");
-        }
-
-        // --- Сетка проходимости ------------------------------------------------------------
-
-        private World.WalkabilityCheck3D.Report walkability;
-        private Mesh walkabilityMesh;
-        private int walkabilityLevel;
-
-        public World.WalkabilityCheck3D.Report Walkability => walkability;
-
-        public void ToggleWalkability()
-        {
-            if (walkability != null)
-            {
-                walkability = null;
-                Report("Сетка проходимости скрыта");
-                return;
-            }
-            RebuildWalkability();
-        }
-
-        private void RebuildWalkability()
-        {
-            var player = FindFirstObjectByType<Player.PlayerController3D>();
-            var pieces = new System.Collections.Generic.List<World.LevelPiece3D>();
-            foreach (var piece in FindObjectsByType<World.LevelPiece3D>(FindObjectsSortMode.None))
-                if (piece.gameObject.activeInHierarchy) pieces.Add(piece);
-            if (player == null || pieces.Count == 0)
-            {
-                Report("Проходимость: здесь нет уровня");
-                return;
-            }
-            var exits = new System.Collections.Generic.List<Vector3>();
-            foreach (var exit in FindObjectsByType<World.LevelExit3D>(FindObjectsSortMode.None))
-                exits.Add(exit.transform.position);
-
-            walkability = World.WalkabilityCheck3D.AnalyzeLevel(player.transform.position, pieces, exits,
-                World.WalkabilityGrid3D.Settings.Default);
-            walkabilityLevel = Manager != null ? Manager.CurrentLevel : 0;
-            if (walkability.grid == null)
-            {
-                Report("Проходимость: " + string.Join("; ", walkability.issues));
-                walkability = null;
-                return;
-            }
-            walkabilityMesh = walkability.grid.BuildOverlayMesh(walkability.Paths, walkabilityMesh);
-            Report("Проходимость: " + WalkabilitySummary());
-        }
-
-        private string WalkabilitySummary()
-        {
-            if (walkability.links.Count == 0) return "выходы не найдены";
-            var parts = new System.Collections.Generic.List<string>();
-            foreach (var link in walkability.links)
-            {
-                string status = link.status switch
-                {
-                    World.WalkabilityCheck3D.Status.Ok => "OK",
-                    World.WalkabilityCheck3D.Status.Narrow => "УЗКО",
-                    World.WalkabilityCheck3D.Status.NoPath => "НЕТ ПУТИ",
-                    _ => "ЗАВАЛЕНО",
-                };
-                parts.Add($"{link.from}->{link.to} {status}");
-            }
-            return string.Join(", ", parts);
-        }
-
-        private void DrawWalkability()
-        {
-            if (walkability == null || walkabilityMesh == null) return;
-            // Новый уровень — сетка устарела
-            if (Manager != null && Manager.CurrentLevel != walkabilityLevel)
-            {
-                RebuildWalkability();
-                if (walkability == null) return;
-            }
-            var material = World.WalkabilityGrid3D.OverlayMaterial;
-            material.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.LessEqual);
-            Graphics.DrawMesh(walkabilityMesh, Matrix4x4.identity, material, 0);
-        }
-
-        private void OnDestroy()
-        {
-            if (walkabilityMesh != null) Destroy(walkabilityMesh);
         }
 
         private void Report(string text)
@@ -275,8 +120,7 @@ namespace StealthCastle.Isometric3D.Testing
             bool flash = Time.unscaledTime - lastActionTime < 2.5f && lastAction != "";
             if (!visible)
             {
-                string hint = DebugFlags3D.GodMode ? "F1: отладка   |   РЕЖИМ БОГА" : "F1: отладка";
-                if (World.TestRun3D.Active) hint += "   |   ТЕСТОВЫЙ ЗАБЕГ";
+                string hint = "F1: отладка";
                 GUI.Label(new Rect(12f, 690f, 400f, 24f), flash ? $"{hint}   |   {lastAction}" : hint, labelStyle);
                 if (balanceVisible) DrawBalance(Screen.width / scale); // Окно баланса живёт и без панели F1
                 return;
@@ -293,30 +137,19 @@ namespace StealthCastle.Isometric3D.Testing
             }
             else if (manager != null)
             {
-                string run = manager.Run != null ? $"добыча {manager.Run.CarriedLoot}" : "не в забеге";
-                GUILayout.Label($"Состояние: {manager.CurrentState}\nУровень: {manager.CurrentLevel}   ({run})\n" +
-                                $"Тайник: {Meta.MetaProgress3D.Current.loot}", labelStyle);
+                GUILayout.Label($"Состояние: {manager.CurrentState} (в сцене нет World3D)", labelStyle);
             }
             GUILayout.Space(6f);
 
-            bool god = GUILayout.Toggle(DebugFlags3D.GodMode, "  Режим бога  [F2]");
-            if (god != DebugFlags3D.GodMode) ToggleGodMode();
             if (inWorld)
             {
                 if (GUILayout.Button("Домой без потерь  [F7]")) GoHomeWorld();
-                if (GUILayout.Button("Спасти духа (+1, туман слабее)")) SaveSpirit();
+                if (GUILayout.Button("Спасти Хранителя (+1, туман слабее)")) SaveKeeper();
                 using (new GUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button("Анчутки рядом")) SpawnAnchutki();
                     if (GUILayout.Button("Развеять мороков")) DispelMoroki();
                 }
-            }
-            else
-            {
-                if (GUILayout.Button("Пропустить уровень  [F3]")) SkipLevel();
-                if (GUILayout.Button("Перезапустить уровень  [F4]")) RestartLevel();
-                if (GUILayout.Button($"+{LootStep} добычи  [F5]")) AddLoot();
-                if (GUILayout.Button("Домой без смерти  [F7]")) GoHome();
             }
             if (GUILayout.Button(balanceVisible ? "Скрыть баланс  [F8]" : "Баланс  [F8]")) balanceVisible = !balanceVisible;
             var dayNight = World.DayNight3D.Current;
@@ -332,12 +165,6 @@ namespace StealthCastle.Isometric3D.Testing
                     Report(showsMana ? "Светлячок тускнеет при нехватке маны" : "Светлячок не показывает ману");
                 }
                 if (GUILayout.Button("Сбросить сохранение мира")) World.GameSession3D.Instance.ResetWorld();
-            }
-            if (!inWorld)
-            {
-                bool grid = GUILayout.Toggle(walkability != null, "  Сетка проходимости  [F6]");
-                if (grid != (walkability != null)) ToggleWalkability();
-                if (walkability != null) GUILayout.Label(WalkabilitySummary(), labelStyle);
             }
 
             GUILayout.Space(6f);
@@ -398,72 +225,16 @@ namespace StealthCastle.Isometric3D.Testing
             balanceScroll = GUILayout.BeginScrollView(balanceScroll);
             bool changed = false;
 
-            GUILayout.Label("<b>Стражи</b>", labelStyle);
-            bool overrideGuards = GUILayout.Toggle(b.overrideGuards, "  Профиль заменяет Guard.prefab");
-            if (overrideGuards != b.overrideGuards) { b.overrideGuards = overrideGuards; changed = true; }
-            changed |= Slider("Дальность зрения, м", ref b.visionRange, 2f, 20f);
-            changed |= Slider("Угол обзора, °", ref b.fovDegrees, 10f, 120f, "0");
-            changed |= Slider("Скорость патруля", ref b.patrolSpeed, 0.5f, 5f);
-            changed |= Slider("Скорость погони", ref b.chaseSpeed, 1f, 10f);
-            changed |= Slider("Скорость поворота, °/с", ref b.turnSpeed, 60f, 600f, "0");
-            changed |= Slider("Ожидание на точке, с", ref b.waitAtWaypoint, 0f, 6f);
-            changed |= Slider("Взгляд назад, с", ref b.lookBackDuration, 0f, 3f);
-            changed |= Slider("Теряет из виду через, с", ref b.loseSightTime, 0.5f, 6f);
-            changed |= Slider("Поиск, с", ref b.searchDuration, 0f, 10f);
-            changed |= Slider("Видит движущийся предмет с, м", ref b.crawlDetectDistance, 0f, 5f);
-
-            GUILayout.Space(4f);
-            GUILayout.Label("<b>Зрение по высоте</b> (глаза духа → грудь и голова героини)", labelStyle);
-            changed |= Slider("Глаза духа, м", ref b.spiritEyeHeight, 1f, 3f);
-            changed |= Slider("Глаза стража, м", ref b.guardEyeHeight, 1f, 2.5f);
-            changed |= Slider("Видит выше/ниже до, м", ref b.visionVerticalRange, 0.5f, 6f);
-            changed |= Slider("Стоя: грудь, доля роста", ref b.silhouetteChest, 0.2f, 1f);
-            changed |= Slider("Стоя: голова, доля роста", ref b.silhouetteHead, 0.2f, 1f);
-            changed |= Slider("Крадучись: низ, доля", ref b.crouchLow, 0.1f, 1f);
-            changed |= Slider("Крадучись: верх, доля", ref b.crouchHigh, 0.1f, 1f);
-            changed |= Slider("Форма: низ, доля", ref b.formLow, 0.1f, 1f);
-            changed |= Slider("Форма: верх, доля", ref b.formHigh, 0.1f, 1f);
-
-            GUILayout.Space(4f);
-            GUILayout.Label("<b>Подозрение</b> (шкала 0–1: порог — проверка, 1 — погоня)", labelStyle);
-            changed |= Slider("До полной вблизи, с", ref b.suspicionNear, 0.1f, 3f);
-            changed |= Slider("До полной на краю дальности, с", ref b.suspicionFar, 0.3f, 8f);
-            changed |= Slider("Край конуса, доля скорости", ref b.suspicionEdge, 0.1f, 1f);
-            changed |= Slider("До полной от ползущей формы, с", ref b.suspicionForm, 0.2f, 5f);
-            changed |= Slider("Порог проверки", ref b.suspicionCheck, 0.05f, 0.9f);
-            changed |= Slider("Реакция перед проверкой, с", ref b.suspicionReaction, 0f, 2f);
-            changed |= Slider("Насторожённый: быстрее, ×", ref b.suspicionAlerted, 1f, 3f);
-            changed |= Slider("Держится без героини, с", ref b.suspicionDecayDelay, 0f, 5f);
-            changed |= Slider("Спад в секунду", ref b.suspicionDecay, 0.02f, 1f);
-
-            GUILayout.Space(4f);
-            GUILayout.Label("<b>Темп</b> (скорости и шум разом)", labelStyle);
-            using (new GUILayout.HorizontalScope())
-            {
-                if (GUILayout.Button("Стелс")) { b.ApplyTempo(true); changed = true; }
-                if (!InWorld && GUILayout.Button("Аркада (старый)")) { b.ApplyTempo(false); changed = true; }
-            }
-
-            GUILayout.Space(4f);
-            GUILayout.Label("<b>Игрок</b> (база, снаряжение — сверху)", labelStyle);
+            GUILayout.Label("<b>Игрок</b>", labelStyle);
             changed |= Slider("Скорость шага", ref b.walkSpeed, 1f, 10f);
             changed |= Slider("Скорость бега", ref b.runSpeed, 2f, 14f);
-            changed |= Slider("Медленный шаг (Ctrl)", ref b.slowSpeed, 0.5f, 5f);
-            changed |= Slider("Скорость в форме", ref b.crawlSpeed, 0.3f, 4f);
-            changed |= Slider("Время формы, с", ref b.breath, 1f, 20f);
-            changed |= Slider("Радиус выбора предмета, м", ref b.scanRadius, 0.5f, 5f);
-            changed |= Slider("Откат: база, с", ref b.formCooldownBase, 0f, 10f);
-            changed |= Slider("Откат: + за секунду формы", ref b.formCooldownPerSecond, 0f, 3f);
-            changed |= Slider("Откат: штраф за таймер, с", ref b.forcedRevealPenalty, 0f, 6f);
-            changed |= Slider("Дрожь до конца формы, с", ref b.shakeWarning, 0f, 4f);
+            changed |= Slider("Крадучись (Ctrl)", ref b.slowSpeed, 0.5f, 5f);
 
             GUILayout.Space(4f);
-            GUILayout.Label("<b>Шум</b> (кольцо задело стража — он слышит)", labelStyle);
-            changed |= Slider("Медленный шаг, м", ref b.noiseSlow, 0f, 3f);
+            GUILayout.Label("<b>Шум</b> (радиус кольца шума)", labelStyle);
+            changed |= Slider("Крадучись, м", ref b.noiseSlow, 0f, 3f);
             changed |= Slider("Шаг, м", ref b.noiseWalk, 0f, 6f);
-            changed |= Slider("Бег (тревога), м", ref b.noiseRun, 0f, 12f);
-            changed |= Slider("Осмотр точки от, с", ref b.noiseCheckMin, 0f, 10f);
-            changed |= Slider("Осмотр точки до, с", ref b.noiseCheckMax, 0f, 12f);
+            changed |= Slider("Бег, м", ref b.noiseRun, 0f, 12f);
 
             GUILayout.Space(4f);
             GUILayout.Label("<b>Сутки</b> (смена с начала фазы — F9)", labelStyle);
@@ -476,9 +247,8 @@ namespace StealthCastle.Isometric3D.Testing
             GUILayout.Label("<b>Переходы</b>", labelStyle);
             changed |= Slider("Незаметна после входа, с", ref b.arrivalGrace, 0f, 10f);
             GUILayout.Space(4f);
-            GUILayout.Label("<b>Мана и светлячок</b>", labelStyle);
+            GUILayout.Label("<b>Мана</b>", labelStyle);
             changed |= Slider("Запас маны", ref b.manaMax, 10f, 300f, "0");
-            // Светлячок больше не тратит ману (2026-11-26) — ползунок fireflyDrain убран
             changed |= Slider("Дома, +маны/с", ref b.manaRegenHome, 0f, 100f, "0");
             changed |= Slider("Днём вне дома, +маны/с", ref b.manaRegenDay, 0f, 10f);
             changed |= Slider("Лунник, +маны", ref b.moonflowerMana, 0f, 60f, "0");
@@ -539,7 +309,7 @@ namespace StealthCastle.Isometric3D.Testing
         public void SaveBalance() => Report(BalanceProfile3D.SaveActiveToAsset());
 #endif
 
-        /// <summary>Правки баланса посреди забега — в телеметрию одним снимком, через секунду после последнего движения ползунка</summary>
+        /// <summary>Правки баланса посреди игры — в телеметрию одним снимком, через секунду после последнего движения ползунка</summary>
         private void FlushBalanceChange()
         {
             if (balanceChangedAt < 0f || Time.unscaledTime - balanceChangedAt < 1f) return;
@@ -549,12 +319,8 @@ namespace StealthCastle.Isometric3D.Testing
 
         private static string TelemetryText()
         {
-            if (!Telemetry3D.InRun) return "<b>Телеметрия</b>: не в забеге";
-            var s = Telemetry3D.Current;
-            string level = Telemetry3D.InLevel
-                ? $"тихо {s.slow:0} с  шаг {s.walk:0} с  бег {s.run:0} с  стоит {s.idle:0} с\nв форме {s.formStill:0}+{s.formMove:0} с  форм {s.forms}  проверок {s.checks}  погонь {s.chases}  услышали {s.noiseHeard}"
-                : InWorld ? "" : "между уровнями";
-            return $"<b>Телеметрия</b>: событий {Telemetry3D.EventCount}\n{level}";
+            if (!Telemetry3D.InSession) return "<b>Телеметрия</b>: сессия не начата";
+            return $"<b>Телеметрия</b>: событий {Telemetry3D.EventCount}";
         }
 
         private void EnsureStyles()

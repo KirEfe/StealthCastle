@@ -1,27 +1,24 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Постоянный мир (W1): одна большая локация, собранная руками. Дом с участком — безопасный хаб,
-    /// за калиткой — зоны. NavMesh запечён в редакторе (StealthCastle/3D/World/Build World Scene).
-    /// Подключает стражей (игрок, баланс, поимка), ставит героиню в точку старта.
-    /// W3: выпускает и убирает монстров по смене суток (Monster3D); участок — безопасная зона:
-    /// монстры туда не ходят (NavMesh), погоня у забора бросается, поимка на участке не считается
+    /// Сцена мира (дом или зона леса), собранная руками. Дом с участком — безопасное место, за калиткой — зоны.
+    /// Применяет к героине профиль баланса, ставит её в точку старта, ведёт сон и единственный проигрыш —
+    /// «морок забирает» (мана кончилась в тумане, 02 §11): затемнение, героиня просыпается дома, несённое потеряно.
+    /// 2026-11-30: стражи, монстры по расписанию и «поимка» удалены вместе со стелс-стражем (Р12)
     /// </summary>
     public class World3D : MonoBehaviour
     {
         [SerializeField] private Transform playerSpawn;
-        [SerializeField] private LayerMask wallMask; // Стражи не видят сквозь стены, деревья и дома
         [Tooltip("Безопасный участок вокруг дома (мировые координаты)")]
         [SerializeField] private Bounds safeZone = new Bounds(new Vector3(54f, 0f, 12f), new Vector3(36f, 10f, 24f));
-        [Tooltip("Где героиня просыпается: после сна и после поимки (W4)")]
+        [Tooltip("Где героиня просыпается после проигрыша, если дом — эта же сцена (W4)")]
         [SerializeField] private Transform wakePoint;
         [SerializeField] private float fadeTime = 0.8f;
         [SerializeField] private float holdTime = 1.6f;
         [Header("Проигрыш → дом (S4)")]
-        [Tooltip("Сцена, куда героиня возвращается после поимки (потом — «морок забирает»). Пусто или эта же сцена — просыпается здесь, у wakePoint")]
+        [Tooltip("Сцена, куда героиня возвращается после «морок забирает». Пусто или эта же сцена — просыпается здесь, у wakePoint")]
         [SerializeField] private string homeScene = "Isometric3D_Home";
         [Tooltip("Метка в сцене дома, у которой героиня просыпается (объект с таким именем)")]
         [SerializeField] private string homeWakeSpawn = "WakePoint";
@@ -32,16 +29,15 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Сцена дома и метка пробуждения (проигрыш, F7 «Домой»)</summary>
         public string HomeScene => homeScene;
         public string HomeWakeSpawn => homeWakeSpawn;
-        /// <summary>И3: только вошла в сцену — духи её не замечают (профиль баланса, arrivalGrace)</summary>
+        /// <summary>И3: только вошла в сцену — мороки её не замечают (профиль баланса, arrivalGrace)</summary>
         public bool InArrivalGrace => Time.time - arrivedAt < Core.BalanceProfile3D.Active.arrivalGrace;
         private float arrivedAt;
-        /// <summary>Идёт затемнение (сон, поимка): управление выключено, монстры героиню не замечают</summary>
+        /// <summary>Идёт затемнение (сон, проигрыш): управление выключено, мороки героиню не замечают</summary>
         public bool Busy { get; private set; }
 
-        /// <summary>Поймали в мире: несённое теряется. Подписчик — ресурсы (W5)</summary>
+        /// <summary>Проигрыш вылазки: несённое теряется. Подписчик — ресурсы (W5)</summary>
         public static event System.Action OnCarriedLost;
 
-        private readonly List<Monster3D> monsters = new List<Monster3D>();
         private Player.PlayerController3D player;
 
         private void Awake()
@@ -55,32 +51,20 @@ namespace StealthCastle.Isometric3D.World
             foreach (var marker in FindObjectsByType<LevelMarker3D>(FindObjectsSortMode.None))
                 if (marker.kind == LevelMarker3D.Kind.Altar && marker.GetComponent<Altar3D>() == null) marker.gameObject.AddComponent<Altar3D>();
             player = FindFirstObjectByType<Player.PlayerController3D>();
-            // Сессия в мире пишется как забег: события суток и стелса попадают в один файл
+            // Одна сессия телеметрии на запуск игры: события всех сцен попадают в один файл (S1)
             var session = GameSession3D.Instance;
-            if (!session.TelemetryStarted || !Core.Telemetry3D.InRun)
+            if (!session.TelemetryStarted || !Core.Telemetry3D.InSession)
             {
-                // Один файл телеметрии на запуск игры, а не на каждую загрузку сцены (S1)
-                Core.Telemetry3D.BeginRun(System.Environment.TickCount, null, Meta.MetaProgress3D.Current, player);
+                Core.Telemetry3D.BeginSession(System.Environment.TickCount, player);
                 Core.Telemetry3D.Event("world_start").Int("day", session.Day).Bool("night", session.IsNight).Send();
                 session.TelemetryStarted = true;
             }
             Core.Telemetry3D.Event("scene_enter").Str("scene", gameObject.scene.name).Send();
-            foreach (var guard in GetComponentsInChildren<Enemies.EnemyAI3D>(true))
-            {
-                guard.PlayerTransform = player != null ? player.transform : null;
-                guard.SetWallMask(wallMask);
-                guard.ApplyBalance(Core.BalanceProfile3D.Active);
-            }
-            // Т3: профиль баланса — и героине (скорости, шум, форма); раньше в мире он применялся только к духам,
-            // и героиня ходила на значениях префаба (2 / 5 / 8 м/с)
+            // Т3: профиль баланса — героине (скорости, шум), иначе она ходила бы на значениях префаба
             Core.BalanceProfile3D.Active.ApplyToPlayer(player);
-            monsters.AddRange(GetComponentsInChildren<Monster3D>(true));
-            Enemies.EnemyAI3D.SafeZone = p => Busy || InArrivalGrace || IsSafe(p); // Участок и затемнение: героиню не видят, не слышат, не ловят
-            Enemies.EnemyAI3D.CatchHandler = HandleCaught;
-            DayNight3D.OnPhaseChanged += HandlePhaseChanged;
         }
 
-        // В Start: Rigidbody героини готов только после её Awake; монстры уже прошли свой Awake (точка дома, цвет)
+        // В Start: Rigidbody героини готов только после её Awake
         private void Start()
         {
             // Пришла через калитку — к её метке; иначе — обычная точка старта сцены
@@ -97,29 +81,11 @@ namespace StealthCastle.Isometric3D.World
                 var capsule = player.GetComponent<CapsuleCollider>();
                 player.TeleportTo(spawnPoint.position + Vector3.up * (capsule != null ? capsule.height * 0.5f : 1f));
             }
-            bool night = DayNight3D.Current != null && DayNight3D.Current.IsNight;
-            foreach (var m in monsters)
-            {
-                if (!m.ShouldBeOut(night)) m.gameObject.SetActive(false);
-            }
         }
 
         private void OnDestroy()
         {
-            DayNight3D.OnPhaseChanged -= HandlePhaseChanged;
-            if (Current == this)
-            {
-                Enemies.EnemyAI3D.SafeZone = null;
-                Enemies.EnemyAI3D.CatchHandler = null;
-            }
             if (Current == this) Current = null;
-        }
-
-        /// <summary>Правки баланса (F8, «Сброс») — духам сцены сразу, без перезагрузки</summary>
-        public void ReapplyBalance()
-        {
-            foreach (var guard in GetComponentsInChildren<Enemies.EnemyAI3D>(true))
-                guard.ApplyBalance(Core.BalanceProfile3D.Active);
         }
 
         public bool IsSafe(Vector3 position)
@@ -130,20 +96,9 @@ namespace StealthCastle.Isometric3D.World
 
         private Vector3 PlayerPosition => player != null ? player.transform.position : new Vector3(0f, 0f, -1000f);
 
-        private void HandlePhaseChanged(bool night)
-        {
-            int outCount = 0;
-            foreach (var m in monsters)
-            {
-                bool shouldBeOut = m.ShouldBeOut(night);
-                if (shouldBeOut && !m.IsOut) m.Appear(PlayerPosition);
-                else if (!shouldBeOut) m.Leave();
-                if (shouldBeOut) outCount++;
-            }
-            Core.Telemetry3D.Event("monsters").Str("phase", night ? "night" : "day").Int("active", outCount).Send();
-        }
 
-        // --- Сон и поимка (W4) -------------------------------------------------------------
+
+        // --- Сон и проигрыш (W4) -----------------------------------------------------------
 
         /// <summary>Кровать: ночью — спать до утра, днём — ждать ночи. Время суток меняется в темноте</summary>
         public void Sleep()
@@ -160,26 +115,6 @@ namespace StealthCastle.Isometric3D.World
                     Mana3D.Current?.RestoreFull(); // Сон восстанавливает ману
                 },
                 () => wasNight ? $"Утро. День {dayNight.Day}" : $"Стемнело. Ночь {dayNight.Day}"));
-        }
-
-        /// <summary>
-        /// Поймали: затемнение, героиня просыпается дома следующим утром, несённое потеряно.
-        /// Временное правило прототипа — цену поимки решим в полном концепте
-        /// </summary>
-        private void HandleCaught(Enemies.EnemyAI3D monster)
-        {
-            var dayNight = DayNight3D.Current;
-            if (Busy || InArrivalGrace || IsSafe(PlayerPosition)) return;
-            Core.Telemetry3D.Event("caught")
-                .Str("monster", monster != null ? monster.name : "")
-                .Str("cause", monster != null ? monster.LastDetectionCause.ToString() : "")
-                .Str("phase", dayNight != null && dayNight.IsNight ? "night" : "day")
-                .Int("day", dayNight != null ? dayNight.Day : 0)
-                .At(PlayerPosition)
-                .Send();
-            System.Func<string> message = () =>
-                $"Тебя схватили…\nОчнулась дома. Утро, день {(dayNight != null ? dayNight.Day : 1)}.\nВсё, что несла, потеряно";
-            LoseAndWakeHome(message, "caught");
         }
 
         /// <summary>
@@ -209,7 +144,7 @@ namespace StealthCastle.Isometric3D.World
                     () =>
                     {
                         OnCarriedLost?.Invoke();
-                        dayNight?.SetMorning(DayNight3D.Source.Caught);
+                        dayNight?.SetMorning(DayNight3D.Source.Lost);
                         Mana3D.Current?.RestoreFull();
                     },
                     message, reason);
@@ -220,12 +155,8 @@ namespace StealthCastle.Isometric3D.World
                 {
                     MovePlayer(wakePoint != null ? wakePoint : playerSpawn);
                     OnCarriedLost?.Invoke();
-                    dayNight?.SetMorning(DayNight3D.Source.Caught);
+                    dayNight?.SetMorning(DayNight3D.Source.Lost);
                     Mana3D.Current?.RestoreFull(); // Утро дома
-                    foreach (var m in monsters)
-                    {
-                        if (m.gameObject.activeSelf) m.AI.GiveUpChase();
-                    }
                 },
                 message));
         }

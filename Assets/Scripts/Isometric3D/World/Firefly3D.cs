@@ -5,10 +5,10 @@ using UnityEngine.Rendering;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Светлячок — дух-проводник героини (решение автора 2026-11-26): всегда кружит рядом, ночью светит.
+    /// Светлячок — дух-хранитель рода, проводник героини (решение автора 2026-11-26): всегда кружит рядом, ночью светит.
     /// Ману НЕ ест и туман НЕ разгоняет (это делает свеча, Candle3D) — помощник, а не второй туман.
     /// G — показать дорогу домой: улетает вперёд к дому (WitchcraftProfile3D, «Светлячок-проводник»).
-    /// Маскировка под предмет гасит его: предметы не светятся. Слабое «ведьмино зрение» вблизи — бесплатно.
+    /// Слабое «ведьмино зрение» вблизи — бесплатно.
     /// Вид: яркое ядро и ореол (свечение bloom), шлейф искр, пылинки в круге света, тени от его света,
     /// лёгкое мерцание. Включение и угасание — вспышка искр. Если включено «светлячок показывает ману»
     /// (NightLook3D, F1), при нехватке маны он тускнеет и мерцает сильнее — запас видно без интерфейса.
@@ -26,13 +26,10 @@ namespace StealthCastle.Isometric3D.World
         private LightingProfile3D.Firefly L => Profile.firefly;
 
         public static Firefly3D Current { get; private set; }
-        /// <summary>Игрок хочет свет (F)</summary>
-        public bool SwitchedOn { get => GameSession3D.Instance.FireflyOn; private set => GameSession3D.Instance.FireflyOn = value; }
         /// <summary>Светит прямо сейчас</summary>
         public bool Shining { get; private set; }
 
         private Player.PlayerController3D player;
-        private Mechanics.DisguiseSystem3D disguise;
         private Transform body;
         private Transform core, halo;
         private Renderer coreRenderer, haloRenderer;
@@ -52,7 +49,6 @@ namespace StealthCastle.Isometric3D.World
         {
             get
             {
-                if (disguise != null && disguise.IsDisguised) return "<color=#9AA>светлячок спрятался: форма</color>";
                 if (Guiding) return "<color=#CF8>светлячок ведёт домой…</color>";
                 return homeNote ?? "[G] светлячок: дорога домой";
             }
@@ -72,7 +68,6 @@ namespace StealthCastle.Isometric3D.World
         {
             player = FindFirstObjectByType<Player.PlayerController3D>();
             if (player == null) return;
-            disguise = player.GetComponent<Mechanics.DisguiseSystem3D>();
 
             var lib = FxLibrary3D.Default;
             var go = FxLibrary3D.Spawn(FxLibrary3D.Pick(fireflyPrefab, lib.firefly), "светлячок", null, player.transform.position + Vector3.up * 2f, Quaternion.identity);
@@ -123,8 +118,7 @@ namespace StealthCastle.Isometric3D.World
             }
             if (thread != null) thread.Showing = Guiding;
 
-            bool disguised = disguise != null && disguise.IsDisguised;
-            Shining = !disguised; // Всегда рядом; светит ночью (яркость × ночь ниже), ману не ест
+            Shining = true; // Всегда рядом; светит ночью (яркость × ночь ниже), ману не ест
             if (Shining != wasShining && nightness > 0.5f) burst.Emit(Shining ? look.burstOn : look.burstOff); // Вспыхнул / рассыпался
             wasShining = Shining;
 

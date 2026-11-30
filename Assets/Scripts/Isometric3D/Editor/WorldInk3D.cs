@@ -21,7 +21,16 @@ namespace StealthCastle.Isometric3D.EditorTools
         private const string PropsFolder = "Assets/Prefabs/Isometric3D/Props";
 
         [MenuItem("StealthCastle/3D/World/Ink Outline: Nature Prefabs + Open Scene")]
-        public static void Menu() => Debug.Log(InkPrefabs() + "; " + InkOpenScene());
+        public static void Menu()
+        {
+            // T7b: проход по сцене меняет и сохраняет открытую сцену (в т. ч. канон Home / Z1_v2test) — только с согласия
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!EditorUtility.DisplayDialog("Контур: префабы + открытая сцена",
+                    $"Контур будет добавлен в префабы Props и ко всем объектам сцены «{scene.name}», которые не из префаба; сцена будет сохранена.",
+                    "Добавить", "Отмена"))
+                return;
+            Debug.Log(InkPrefabs() + "; " + InkOpenScene());
+        }
 
         /// <summary>Префабы природы и пропсов: контур дочерним объектом</summary>
         public static string InkPrefabs()
@@ -159,15 +168,25 @@ namespace StealthCastle.Isometric3D.EditorTools
         }
 
         /// <summary>
-        /// Перенос контура «вторым материалом» в дочерние объекты: префабы Props и сцены, где он есть.
-        /// Только перенос — новых контуров не добавляет. Сцены сохраняет (запускать при закрытых правках других сессий)
+        /// Перенос контура «вторым материалом» в дочерние объекты: префабы Assets/Prefabs и ОТКРЫТАЯ сцена (другие сцены не
+        /// открываются — T7: раньше проход открывал и сохранял все сцены, включая канон). Только перенос — новых контуров
+        /// не добавляет. Сцену не сохраняет: она помечается изменённой, сохраняет автор
         /// </summary>
         [MenuItem("StealthCastle/3D/World/Ink Outline: Migrate to Child Objects (shadows)")]
-        public static void MigrateMenu() => Debug.Log("[Ink] " + MigrateAll());
-
-        public static string MigrateAll()
+        public static void MigrateMenu()
         {
-            var log = new List<string>();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!EditorUtility.DisplayDialog("Перенос контура в дочерние объекты",
+                    $"Будут изменены префабы в Assets/Prefabs и объекты открытой сцены «{scene.name}» (не из префаба).\n" +
+                    "Другие сцены не открываются. Открытая сцена не сохраняется — проверьте и сохраните сами.",
+                    "Перенести", "Отмена"))
+                return;
+            Debug.Log("[Ink] " + MigratePrefabs() + ", " + MigrateOpenScene());
+        }
+
+        /// <summary>Только ассеты префабов (без сцен) — безопасно для batch</summary>
+        public static string MigratePrefabs()
+        {
             int pf = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
             {
@@ -178,18 +197,19 @@ namespace StealthCastle.Isometric3D.EditorTools
                 if (changed) { PrefabUtility.SaveAsPrefabAsset(root, path); pf++; }
                 PrefabUtility.UnloadPrefabContents(root);
             }
-            log.Add($"prefabs {pf}");
-            foreach (var guid in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" }))
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                int n = 0;
-                foreach (var go in scene.GetRootGameObjects())
-                    foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
-                        if (!IsEditablePrefabInstance(r) && Migrate(r)) n++; // Копии префабов меняет их ассет
-                if (n > 0) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); log.Add($"{scene.name} {n}"); }
-            }
-            return string.Join(", ", log);
+            return $"prefabs {pf}";
+        }
+
+        /// <summary>Открытая сцена: помечается изменённой, не сохраняется</summary>
+        public static string MigrateOpenScene()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            int n = 0;
+            foreach (var go in scene.GetRootGameObjects())
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+                    if (!IsEditablePrefabInstance(r) && Migrate(r)) n++; // Копии префабов меняет их ассет
+            if (n > 0) EditorSceneManager.MarkSceneDirty(scene);
+            return $"{scene.name} {n} (not saved)";
         }
     }
 }

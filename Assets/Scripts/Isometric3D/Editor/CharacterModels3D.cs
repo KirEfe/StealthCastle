@@ -7,10 +7,11 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.EditorTools
 {
     /// <summary>
-    /// Манекены Quaternius вместо капсул (V1): героиня — женский манекен, стражи — мужской.
-    /// Импорт FBX в Humanoid, зацикленные клипы, два контроллера с состояниями по целому State,
-    /// модели-префабы и замена капсул в PlayerModel.prefab и Guard.prefab (капсулы скрываются, не удаляются).
-    /// Можно перезапускать — например, после «Rebuild Starter Pieces».
+    /// Модели персонажей на скелете UAL: героиня (ведьма из Blender или женский манекен) и Леший (Хранитель,
+    /// Tools/Blender/spirit_kit.py). Импорт FBX в Humanoid, зацикленные клипы, контроллеры с состояниями по целому
+    /// State, модели-префабы и вставка модели в PlayerModel.prefab (капсулы скрываются, не удаляются).
+    /// Текущая героиня-заглушка — Hunyuan на теле манекена (BuildHunyuanBodyHeroine), пока нет новой (Р11).
+    /// 2026-11-30: модель стража (Guard), AttachSpirit (дух поверх стража) и сборщики сравнения Tripo/Hunyuan удалены (Р12).
     /// </summary>
     public static class CharacterModels3D
     {
@@ -21,21 +22,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         // Ведьма из Blender (Tools/Blender/heroine_kit.py): тот же скелет UAL, свои цвета; есть файл — героиня она
         private const string WitchFbx = "Assets/Art/Characters/Heroine/Heroine_Witch.fbx";
         private const float WitchHeadTopOverHeadBone = 1.868f / 1.569f; // Макушка / начало кости Head в Blender
-        // Героиня из Tripo, вычищенная Tools/Blender/clean_generated_character.py — для сравнения конвейеров, игроку не ставится
-        private const string TripoFbx = "Assets/Art/Characters/Heroine/Tripo/Heroine_Tripo.fbx";
-        private const string TripoTexture = "Assets/Art/Characters/Heroine/Tripo/Heroine_Tripo_BaseColor.png";
-        private const string TripoMaterial = "Assets/Art/Characters/Heroine/Tripo/Heroine_Tripo.mat";
-        public const string TripoPrefabPath = "Assets/Prefabs/Isometric3D/Characters/HeroineTripoModel.prefab";
-        private const float TripoHeadTopOverHeadBone = 1.8f / 1.626f; // Из отчёта чистильщика: макушка / кость Head
-        // Героиня из Hunyuan3D, тот же чистильщик + кости плаща (cape_*), качает ClothSpring3D
-        private const string HunyuanFbx = "Assets/Art/Characters/Heroine/Hunyuan/Heroine_Hunyuan.fbx";
-        private const string HunyuanTexture = "Assets/Art/Characters/Heroine/Hunyuan/Heroine_Hunyuan_BaseColor.png";
-        private const string HunyuanMaterial = "Assets/Art/Characters/Heroine/Hunyuan/Heroine_Hunyuan.mat";
-        // Плащ, построенный чистильщиком заново, — второй материал модели (своя рисованная текстура)
-        private const string HunyuanCapeTexture = "Assets/Art/Characters/Heroine/Hunyuan/Heroine_Hunyuan_Cape.png";
-        private const string HunyuanCapeMaterial = "Assets/Art/Characters/Heroine/Hunyuan/Heroine_Hunyuan_Cape.mat";
-        public const string HunyuanPrefabPath = "Assets/Prefabs/Isometric3D/Characters/HeroineHunyuanModel.prefab";
-        private const float HunyuanHeadTopOverHeadBone = 1.8f / 1.6239f;
+        private const float HunyuanHeadTopOverHeadBone = 1.8f / 1.6239f;  // Из отчёта чистильщика: макушка / кость Head
         // Та же ведьма, собранная на теле манекена UAL (чистильщик с «body»): веса с манекена, голова и сумка — жёстко
         private const string HunyuanBodyFbx = "Assets/Art/Characters/Heroine/HunyuanBody/Heroine_HunyuanBody.fbx";
         private const string HunyuanBodyTexture = "Assets/Art/Characters/Heroine/HunyuanBody/Heroine_HunyuanBody_BaseColor.png";
@@ -48,18 +35,15 @@ namespace StealthCastle.Isometric3D.EditorTools
         private const string ClothProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D.asset";
         private const string SkirtProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D_Skirt.asset";
         private const string CapeletProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D_Capelet.asset";
-        // Дух леса (Tools/Blender/spirit_kit.py): скелет манекена, рост 2,4 м — угроза читается силуэтом; на ночных монстрах мира
-        private const string SpiritFbx = "Assets/Art/Characters/Spirit/Spirit_Forest.fbx";
+        // Леший — Хранитель леса (Tools/Blender/spirit_kit.py): скелет манекена, рост 2,4 м. Имена файлов ассетов — старые (Spirit*)
+        private const string KeeperFbx = "Assets/Art/Characters/Spirit/Spirit_Forest.fbx";
         private const float MannequinHeadTopOverHeadBone = 1.808f / 1.569f;
-        private const float SpiritHeight = 2.4f;
-        // Дух бредёт: патруль и проверка ×0,55 от профиля (2 м/с → 1,1); погоня — как у стража
-        private const float SpiritPatrolSpeedScale = 0.55f;
-        public const string SpiritPrefabPath = "Assets/Prefabs/Isometric3D/Characters/SpiritModel.prefab";
+        private const float KeeperHeight = 2.4f;
+        public const string KeeperPrefabPath = "Assets/Prefabs/Isometric3D/Characters/SpiritModel.prefab";
         private const string OutFolder = "Assets/Art/Characters";
         private const string PrefabFolder = "Assets/Prefabs/Isometric3D/Characters";
         private const string PlayerModelPath = "Assets/Prefabs/Isometric3D/PlayerModel.prefab";
-        private const string GuardPath = "Assets/Prefabs/Isometric3D/Kit/Guard.prefab";
-        private const float TargetHeight = 1.8f; // Рост капсулы игрока и стража
+        private const float TargetHeight = 1.8f; // Рост капсулы героини
         private const float BodyHalf = 0.9f;     // Центр капсулы над полом
 
         [MenuItem("StealthCastle/3D/Characters/Apply Mannequins")]
@@ -78,9 +62,9 @@ namespace StealthCastle.Isometric3D.EditorTools
         public static string SetMannequins(bool on)
         {
             var log = new List<string>();
-            foreach (var (path, anchorName, modelName) in new[]
-                     { (PlayerModelPath, (string)null, "HeroineModel"), (GuardPath, "Visual", "GuardModel") })
+            foreach (var (path, anchorName, modelName) in new[] { (PlayerModelPath, (string)null, "HeroineModel") })
             {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) { log.Add($"{System.IO.Path.GetFileName(path)}: missing"); continue; }
                 using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
                 {
                     var root = scope.prefabContentsRoot;
@@ -99,14 +83,14 @@ namespace StealthCastle.Isometric3D.EditorTools
         public static string Apply()
         {
             var log = new List<string>();
-            PieceAuthoring3D.EnsureFolder(OutFolder);
-            PieceAuthoring3D.EnsureFolder(PrefabFolder);
+            EditorUtil3D.EnsureFolder(OutFolder);
+            EditorUtil3D.EnsureFolder(PrefabFolder);
 
             bool witch = AssetDatabase.LoadAssetAtPath<GameObject>(WitchFbx) != null;
             foreach (var path in new[] { Ual1, Ual2, FemaleFbx }) ConfigureImporter(path);
             if (witch) ConfigureImporter(WitchFbx);
-            bool spirit = AssetDatabase.LoadAssetAtPath<GameObject>(SpiritFbx) != null;
-            if (spirit) ConfigureImporter(SpiritFbx);
+            bool keeper = AssetDatabase.LoadAssetAtPath<GameObject>(KeeperFbx) != null;
+            if (keeper) ConfigureImporter(KeeperFbx);
 
             var clips = new Dictionary<string, AnimationClip>();
             foreach (var path in new[] { Ual1, Ual2 })
@@ -123,31 +107,19 @@ namespace StealthCastle.Isometric3D.EditorTools
                 [CharacterAnimDriver3D.Run] = "Jog_Fwd_Loop",      // Бег 4,5 м/с: «Jog» ×0,94
             });
             HeroineWalkBlend(heroineController, clips);
-            var guardController = BuildController($"{OutFolder}/Guard.controller", clips, new Dictionary<int, string>
-            {
-                [CharacterAnimDriver3D.Idle] = "Idle_Loop",
-                [CharacterAnimDriver3D.PatrolWalk] = "Walk_Formal_Loop", // Чинный шаг по маршруту
-                [CharacterAnimDriver3D.Walk] = "Walk_Loop",              // Идёт проверить
-                [CharacterAnimDriver3D.Run] = "Jog_Fwd_Loop",            // Погоня 4 м/с: «Jog» ×0,84
-                [CharacterAnimDriver3D.Search] = "Idle_No_Loop",         // Осматривается, качает головой
-            });
 
             var heroineMat = Material($"{OutFolder}/Heroine.mat", new Color(0.36f, 0.3f, 0.62f)); // Фиолетовый — ведьма
-            var guardMat = Material($"{OutFolder}/Guard.mat", new Color(0.62f, 0.2f, 0.18f));     // Красный, как капсулы стражей
 
             // Родные скорости клипов на модели 1,8 м — скорость опорной стопы назад (LocomotionLab3D, 2026-11-20,
             // сверено автопилотом): Zombie_Walk 0,45; Crouch_Fwd 0,52; Walk 0,79; Walk_Formal 0,82; Sprint 2,0; Jog_Fwd 4,8
             // Шаг — смесь по скорости; на 2,5 м/с стопа смеси отстаёт на 13 % (SlipTest) — «родная» 2,2: темп ×1,13
             var heroineSpeeds = HeroineSpeeds();
-            var guardSpeeds = Speeds((CharacterAnimDriver3D.PatrolWalk, 0.82f), (CharacterAnimDriver3D.Walk, 0.79f), (CharacterAnimDriver3D.Run, 4.8f));
             var heroine = BuildModel($"{PrefabFolder}/HeroineModel.prefab", witch ? WitchFbx : FemaleFbx, heroineController,
                 witch ? null : heroineMat,
                 CharacterAnimDriver3D.Kind.Heroine, heroineSpeeds, LayerMask.NameToLayer("Player"), log, TargetHeight);
-            var guard = BuildModel($"{PrefabFolder}/GuardModel.prefab", Ual1, guardController, guardMat,
-                CharacterAnimDriver3D.Kind.Guard, guardSpeeds, LayerMask.NameToLayer("Enemy"), log, TargetHeight);
-            if (spirit)
+            if (keeper)
             {
-                var spiritController = BuildController($"{OutFolder}/Spirit.controller", clips, new Dictionary<int, string>
+                var keeperController = BuildController($"{OutFolder}/Spirit.controller", clips, new Dictionary<int, string>
                 {
                     [CharacterAnimDriver3D.Idle] = "Zombie_Idle_Loop",      // Покачивается, как коряга на ветру
                     [CharacterAnimDriver3D.PatrolWalk] = "Zombie_Walk_Fwd_Loop", // Бредёт, раскачиваясь, — коряга, а не часовой
@@ -155,17 +127,16 @@ namespace StealthCastle.Isometric3D.EditorTools
                     [CharacterAnimDriver3D.Run] = "Jog_Fwd_Loop",            // Погоня
                     [CharacterAnimDriver3D.Search] = "Idle_No_Loop",
                 });
-                // Родные скорости меряны на моделях 1,8 м: у духа 2,4 м шаг длиннее во столько же раз
+                // Родные скорости меряны на моделях 1,8 м: у Лешего 2,4 м шаг длиннее во столько же раз
                 // Zombie_Walk: 0,56 (уточнено «беговой дорожкой» с точным движением: прежние 0,45 давали −25 %)
-                var spiritSpeeds = Speeds((CharacterAnimDriver3D.PatrolWalk, 0.56f), (CharacterAnimDriver3D.Walk, 0.56f), (CharacterAnimDriver3D.Run, 4.8f));
-                for (int i = 0; i < spiritSpeeds.Length; i++) spiritSpeeds[i] *= SpiritHeight / TargetHeight;
-                var spiritPrefab = BuildModel(SpiritPrefabPath, SpiritFbx, spiritController, null, CharacterAnimDriver3D.Kind.Guard, spiritSpeeds,
-                    LayerMask.NameToLayer("Enemy"), log, SpiritHeight);
-                GlowingEyes(spiritPrefab);
+                var keeperSpeeds = Speeds((CharacterAnimDriver3D.PatrolWalk, 0.56f), (CharacterAnimDriver3D.Walk, 0.56f), (CharacterAnimDriver3D.Run, 4.8f));
+                for (int i = 0; i < keeperSpeeds.Length; i++) keeperSpeeds[i] *= KeeperHeight / TargetHeight;
+                var keeperPrefab = BuildModel(KeeperPrefabPath, KeeperFbx, keeperController, null, CharacterAnimDriver3D.Kind.Npc, keeperSpeeds,
+                    LayerMask.NameToLayer("Enemy"), log, KeeperHeight);
+                GlowingEyes(keeperPrefab);
             }
 
             log.Add(Attach(PlayerModelPath, null, heroine));
-            log.Add(Attach(GuardPath, "Visual", guard));
             AssetDatabase.SaveAssets();
             return string.Join("; ", log);
         }
@@ -173,27 +144,13 @@ namespace StealthCastle.Isometric3D.EditorTools
         private static float[] HeroineSpeeds() =>
             Speeds((CharacterAnimDriver3D.Sneak, 0.52f), (CharacterAnimDriver3D.Walk, 2.2f), (CharacterAnimDriver3D.Run, 4.8f));
 
-        [MenuItem("StealthCastle/3D/Characters/Build Tripo Heroine (comparison)")]
-        public static void BuildTripoFromMenu() => Debug.Log("[CharacterModels3D] " + BuildTripoHeroine());
-
-        /// <summary>
-        /// Префаб героини из Tripo на том же контроллере и скоростях, что и основная. Материал — отдельный ассет
-        /// (создаётся один раз, дальше его можно крутить в инспекторе — пересборка правки не затирает)
-        /// </summary>
-        public static string BuildTripoHeroine() => BuildGeneratedHeroine(TripoFbx, TripoTexture, TripoMaterial, TripoPrefabPath);
-
-        [MenuItem("StealthCastle/3D/Characters/Build Hunyuan Heroine (comparison)")]
-        public static void BuildHunyuanFromMenu() => Debug.Log("[CharacterModels3D] " + BuildHunyuanHeroine());
-
-        [MenuItem("StealthCastle/3D/Characters/Build Hunyuan Heroine on Mannequin (comparison)")]
+        /// <summary>Текущая героиня-заглушка: ведьма Hunyuan на теле манекена UAL (веса с манекена, голова и сумка — жёстко)</summary>
+        [MenuItem("StealthCastle/3D/Characters/Build Hunyuan Heroine on Mannequin")]
         public static void BuildHunyuanBodyFromMenu() => Debug.Log("[CharacterModels3D] " + BuildHunyuanBodyHeroine());
 
         public static string BuildHunyuanBodyHeroine() =>
             BuildGeneratedHeroine(HunyuanBodyFbx, HunyuanBodyTexture, HunyuanBodyMaterial, HunyuanBodyPrefabPath,
                 (HunyuanBodyCapeTexture, HunyuanBodyCapeMaterial, true), (HunyuanBodySkirtTexture, HunyuanBodySkirtMaterial, true));
-
-        public static string BuildHunyuanHeroine() =>
-            BuildGeneratedHeroine(HunyuanFbx, HunyuanTexture, HunyuanMaterial, HunyuanPrefabPath, (HunyuanCapeTexture, HunyuanCapeMaterial, true));
 
         private static Material LitOnce(string path, string texture, bool twoSided = false)
         {
@@ -208,7 +165,6 @@ namespace StealthCastle.Isometric3D.EditorTools
             return mat;
         }
 
-        /// <summary>Профиль пружины юбки: создаётся один раз со стартовыми значениями, дальше — правки автора</summary>
         /// <summary>Профиль пружины юбки: создаётся один раз со стартовыми значениями, дальше — правки автора</summary>
         private static ClothSpringProfile3D SkirtProfile() => ProfileOnce(SkirtProfilePath, p =>
         {
@@ -411,10 +367,10 @@ namespace StealthCastle.Isometric3D.EditorTools
             // Подогнать рост под капсулу 1,8 м и поставить ногами на ноль. У ведьмы шляпа выше макушки —
             // рост тела меряется по кости головы, а не по рамке модели
             float bodyHeight = bounds.size.y;
-            var headBone = fbx == WitchFbx || fbx == SpiritFbx || fbx == TripoFbx || fbx == HunyuanFbx || fbx == HunyuanBodyFbx ? FindDeep(model.transform, "Head") : null;
+            var headBone = fbx == WitchFbx || fbx == KeeperFbx || fbx == HunyuanBodyFbx ? FindDeep(model.transform, "Head") : null;
             if (headBone != null)
                 bodyHeight = (headBone.position.y - bounds.min.y) * (fbx == WitchFbx ? WitchHeadTopOverHeadBone
-                    : fbx == TripoFbx ? TripoHeadTopOverHeadBone : fbx == HunyuanFbx || fbx == HunyuanBodyFbx ? HunyuanHeadTopOverHeadBone : MannequinHeadTopOverHeadBone);
+                    : fbx == HunyuanBodyFbx ? HunyuanHeadTopOverHeadBone : MannequinHeadTopOverHeadBone);
             if (bodyHeight > 0.01f)
             {
                 float k = targetHeight / bodyHeight;
@@ -506,6 +462,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         /// <summary>Вставить модель в префаб: капсулы под якорем скрываются, модель — ногами на пол (−0,9 от центра)</summary>
         private static string Attach(string prefabPath, string anchorName, GameObject modelPrefab)
         {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null) return $"{prefabPath}: missing";
             using (var scope = new PrefabUtility.EditPrefabContentsScope(prefabPath))
             {
                 var root = scope.prefabContentsRoot;
@@ -526,34 +483,6 @@ namespace StealthCastle.Isometric3D.EditorTools
                 instance.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z); // Капсула-якорь может быть растянута
             }
             return $"{System.IO.Path.GetFileName(prefabPath)} ok";
-        }
-
-        /// <summary>
-        /// Ночной монстр мира: модель стража под «Visual» выключается, вместо неё — дух леса (экземпляр в сцене).
-        /// Без префаба духа — ничего не меняется
-        /// </summary>
-        public static bool AttachSpirit(GameObject guardInstance)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SpiritPrefabPath);
-            var anchor = prefab != null ? FindDeep(guardInstance.transform, "Visual") : null;
-            if (anchor == null) return false;
-            var guardModel = anchor.Find("GuardModel");
-            if (guardModel != null) guardModel.gameObject.SetActive(false);
-            var ai = guardInstance.GetComponent<Enemies.EnemyAI3D>();
-            if (ai != null)
-            {
-                var so = new SerializedObject(ai);
-                so.FindProperty("patrolSpeedScale").floatValue = SpiritPatrolSpeedScale;
-                so.FindProperty("isSpirit").boolValue = true; // T2/Т5: глаза духа — BalanceProfile3D.spiritEyeHeight
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-            foreach (var r in anchor.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, anchor);
-            instance.transform.localPosition = new Vector3(0f, -BodyHalf / Mathf.Max(0.01f, anchor.lossyScale.y), 0f);
-            instance.transform.localRotation = Quaternion.identity;
-            var s = anchor.lossyScale;
-            instance.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
-            return true;
         }
 
         private static Transform FindDeep(Transform root, string name)

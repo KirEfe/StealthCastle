@@ -34,7 +34,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var surface = sceneRoot.gameObject.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.layerMask = WalkabilityGrid3D.DefaultObstacleMask();
+            surface.layerMask = EditorUtil3D.ObstacleMask();
             Physics.SyncTransforms();
             surface.BuildNavMesh();
 

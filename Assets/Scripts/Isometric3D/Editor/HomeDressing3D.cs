@@ -72,6 +72,8 @@ namespace StealthCastle.Isometric3D.EditorTools
         [MenuItem("StealthCastle/3D/Home/Dress Stump House (open scene)")]
         public static void Menu()
         {
+            // T8: дом-пень есть и в Z1_v2test — мебель из ассета ставится только в сцене дома
+            if (!EditorUtil3D.RequireActiveScene(EditorUtil3D.HomeScenePath, "HomeDressing")) return;
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             Transform house = null;
             foreach (var go in scene.GetRootGameObjects())
@@ -271,7 +273,9 @@ namespace StealthCastle.Isometric3D.EditorTools
             EditorSceneManager.sceneSaving += (scene, path) =>
             {
                 if (Application.isPlaying || capturing) return;
-                var p = AssetDatabase.LoadAssetAtPath<HomeDressing3D>(AssetPath);
+                // T8: только сцена дома — сохранение v2test (там тоже дом-пень) не должно переписывать HomeDressing.asset
+                if (path != EditorUtil3D.HomeScenePath) return;
+                var p =AssetDatabase.LoadAssetAtPath<HomeDressing3D>(AssetPath);
                 if (p == null || !p.captureOnSave) return;
                 foreach (var go in scene.GetRootGameObjects())
                 {
@@ -288,6 +292,12 @@ namespace StealthCastle.Isometric3D.EditorTools
         [MenuItem("StealthCastle/3D/Home/Dressing: Forget Scene Edits (re-place from asset)")]
         public static void ResetMenu()
         {
+            if (!EditorUtil3D.RequireActiveScene(EditorUtil3D.HomeScenePath, "HomeDressing")) return;
+            if (!EditorUtility.DisplayDialog("Забыть правки мебели?",
+                    "Все правки мебели, сделанные в сцене (сдвиги, удаления), будут забыты в HomeDressing.asset, " +
+                    "и мебель встанет заново по углу/радиусу из ассета. Сцена дома будет сохранена.",
+                    "Забыть и расставить", "Отмена"))
+                return;
             var p = Load();
             foreach (var it in p.items) { it.resetOnApply = true; it.removedInScene = false; }
             EditorUtility.SetDirty(p);

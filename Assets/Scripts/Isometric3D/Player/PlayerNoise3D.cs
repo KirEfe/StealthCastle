@@ -3,8 +3,8 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.Player
 {
     /// <summary>
-    /// Шум шагов (ГДД 4.6): медленный шаг почти беззвучен, обычный слышно рядом, бег — тревога, в форме — тишина.
-    /// Каждый шаг — событие NoiseEmitter3D с радиусом ступени: страж слышит, если кольцо его задело.
+    /// Шум шагов (ГДД 4.6): медленный шаг почти беззвучен, обычный слышно рядом, бег — тревога.
+    /// Каждый шаг — событие NoiseEmitter3D с радиусом ступени (слушать будут Сова и Лихо: слышат, если кольцо их задело).
     /// Кольцо радиуса шума нарисовано на полу вокруг героини и вспыхивает на каждом шаге —
     /// игрок видит, кого он сейчас может потревожить. Вид кольца — префаб FX_NoiseRing (NoiseRing3D; ссылка — FxLibrary3D).
     /// </summary>
@@ -14,7 +14,7 @@ namespace StealthCastle.Isometric3D.Player
         [SerializeField] private float slowRadius = 0.6f;
         [SerializeField] private float walkRadius = 2.5f;
         [SerializeField] private float runRadius = 7f;
-        [SerializeField] private float stepInterval = 0.35f; // Частота «шагов»: как часто стражи могут услышать
+        [SerializeField] private float stepInterval = 0.35f; // Частота «шагов»: как часто шум уходит в NoiseEmitter3D
         [Tooltip("Префаб кольца шума; пусто — из FxLibrary3D")]
         [SerializeField] private GameObject ringPrefab;
 
@@ -56,21 +56,22 @@ namespace StealthCastle.Isometric3D.Player
             CurrentRadius = RadiusFor(mode);
 
             stepTimer -= Time.deltaTime;
-            if (CurrentRadius > 0f && stepTimer <= 0f && IsRunActive())
+            if (CurrentRadius > 0f && stepTimer <= 0f && IsWorldActive())
             {
                 stepTimer = stepInterval;
                 lastStepTime = Time.time;
-                // Бег — тревога: кто услышал, сразу гонится (M1). Шаг и медленный шаг — проверка точки
+                // Шина шума (NoiseEmitter3D): бег помечен как тревога. Слушателей пока нет — будут Сова и Лихо
                 Mechanics.NoiseEmitter3D.EmitNoise(transform.position, CurrentRadius, 1f, mode == PlayerController3D.MoveMode.Run);
             }
 
             UpdateRing(mode);
         }
 
-        private static bool IsRunActive()
+        /// <summary>Шумит только в игре: не на паузе и не во время загрузки сцены (GameManager3D ставит Playing в каждой сцене)</summary>
+        private static bool IsWorldActive()
         {
             var manager = Core.GameManager3D.Instance;
-            return manager == null || manager.CurrentState == Core.GameManager3D.GameState.Playing;
+            return manager == null || manager.IsPlaying;
         }
 
         // --- Кольцо -------------------------------------------------------------------------

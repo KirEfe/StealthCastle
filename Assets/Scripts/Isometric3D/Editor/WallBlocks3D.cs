@@ -95,7 +95,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var library = AssetDatabase.LoadAssetAtPath<WallMeshLibrary3D>(LibraryPath);
             if (library == null)
             {
-                PieceAuthoring3D.EnsureFolder(System.IO.Path.GetDirectoryName(LibraryPath).Replace('\\', '/'));
+                EditorUtil3D.EnsureFolder(System.IO.Path.GetDirectoryName(LibraryPath).Replace('\\', '/'));
                 library = ScriptableObject.CreateInstance<WallMeshLibrary3D>();
                 AssetDatabase.CreateAsset(library, LibraryPath);
             }
@@ -125,6 +125,13 @@ namespace StealthCastle.Isometric3D.EditorTools
         [MenuItem("StealthCastle/3D/Art/Regenerate Wall Meshes")]
         public static void RegenerateAll()
         {
+            // T10: сцены Home и Z1_v2test ссылаются на меши этой библиотеки — после пересоздания возможны пустые стены
+            if (!EditorUtility.DisplayDialog("Перегенерировать меши кладки?",
+                    "Все меши в WallMeshes.asset будут удалены и созданы заново.\n" +
+                    "Сцены Isometric3D_Home и Isometric3D_Z1_v2test ссылаются на эти меши — " +
+                    "в них стены (WallBlock3D) могут остаться без меша. Сделайте копию проекта или коммит перед запуском.",
+                    "Перегенерировать", "Отмена"))
+                return;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(LibraryPath))
             {
                 if (asset is Mesh) Object.DestroyImmediate(asset, true);

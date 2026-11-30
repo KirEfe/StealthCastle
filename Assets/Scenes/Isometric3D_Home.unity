@@ -11888,11 +11888,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Setup.UISetup3D
   autoCreateUI: 1
-  defaultFont: {fileID: 0}
   defaultMaterial: {fileID: 0}
+  clockSize: {x: 440, y: 50}
+  clockOffset: {x: 20, y: -20}
+  clockFontSize: 24
   canvas: {fileID: 0}
-  gameManager: {fileID: 0}
-  playerController: {fileID: 0}
 --- !u!4 &506787910
 Transform:
   m_ObjectHideFlags: 0
@@ -19796,9 +19796,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.World3D
   playerSpawn: {fileID: 923602230}
-  wallMask:
-    serializedVersion: 2
-    m_Bits: 2048
   safeZone:
     m_Center: {x: 35, y: 0, z: 28}
     m_Extent: {x: 200, y: 10, z: 200}
@@ -22825,15 +22822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f94c3fb1110a72244a24e7956da354bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Core.GameManager3D
-  mainMenuScene: MainMenu
-  gameScene: Isometric3D_Game
-  loadingScene: Loading
-  hubScene: Isometric3D_Hub
   playerController: {fileID: 0}
-  levelGenerator: {fileID: 0}
-  hudController: {fileID: 0}
-  autoRestartDelay: 3
-  planningTime: 4
 --- !u!4 &926103925
 Transform:
   m_ObjectHideFlags: 0
@@ -34598,7 +34587,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b056bcae8686814d9de9490816a5252, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.SceneGate3D
-  targetScene: Isometric3D_Z1
+  targetScene: Isometric3D_Z1_v2test
   targetSpawn: GateOutside
 --- !u!65 &1458763880
 BoxCollider:
@@ -35916,16 +35905,11 @@ MonoBehaviour:
   zoomDistance: 22
   minZoom: 5
   maxZoom: 30
-  zoomSpeed: 5
-  rotationSpeed: 2
-  allowYawRotation: 0
   useOrthographic: 0
   orthographicSize: 10
   fieldOfView: 35
   sortMode: 3
   sortAxis: {x: 0, y: 1, z: 0}
-  overviewTransitionTime: 1.2
-  overviewPadding: 1.05
 --- !u!114 &1508153758
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39782,7 +39766,6 @@ GameObject:
   - component: {fileID: 1653592058}
   - component: {fileID: 1653592057}
   - component: {fileID: 1653592056}
-  - component: {fileID: 1653592055}
   - component: {fileID: 1653592054}
   - component: {fileID: 1653592053}
   m_Layer: 6
@@ -39841,31 +39824,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Player.PlayerDisguiseVisual3D
   defaultPlayerModel: {fileID: 2158881114575878876, guid: ec9308ef8e9fbca4baf4d0ccc456e577, type: 3}
   modelContainer: {fileID: 1671316784}
-  scaleToPropSize: 1
-  disguiseFadeSpeed: 5
---- !u!114 &1653592055
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1653592051}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 467cd1f5b4a7a77439e174782aa4bfc4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Mechanics.DisguiseSystem3D
-  disguiseDuration: 6
-  cooldownBase: 2
-  cooldownPerSecond: 1
-  forcedRevealPenalty: 2
-  shakeWarning: 1.5
-  allowCrawling: 1
-  scanRadius: 2
-  selectionDuration: 5
-  scanInterval: 0.5
-  disguisedLayerName: DisguisedPlayer
-  drawScanRadius: 1
 --- !u!114 &1653592056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39880,18 +39838,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Player.PlayerController3D
   walkSpeed: 5
   runSpeed: 8
-  crawlSpeed: 1.5
   slowSpeed: 2
   moveThreshold: 0.1
   acceleration: 60
   deceleration: 80
-  isoYScale: 0.5774
   isoAxisScale: {x: 1, y: 0.7071}
-  groundCheckDistance: 0.2
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  groundCheckPoint: {fileID: 0}
   visualTransform: {fileID: 1671316784}
   visualRotationSpeed: 10
 --- !u!54 &1653592057

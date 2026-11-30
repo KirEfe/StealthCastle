@@ -185,32 +185,7 @@ namespace StealthCastle.Isometric3D.Core
             }
         }
 
-        // Автопилот тестов (Testing/LocomotionLab3D): подменяет движение, бег и медленный шаг, пока задан
-        private bool testOverride;
-        private Vector2 testMove;
-        private bool testSprint, testCrouch;
-
-        /// <summary>Тесты: «держать» направление, бег и медленный шаг без клавиатуры</summary>
-        public void SetTestOverride(Vector2 move, bool sprint, bool crouch)
-        {
-            testOverride = true;
-            testMove = move;
-            testSprint = sprint;
-            testCrouch = crouch;
-        }
-
-        public void ClearTestOverride() => testOverride = false;
-
-        private void Update()
-        {
-            ReadDevices();
-            if (testOverride && InputEnabled)
-            {
-                moveInput = testMove;
-                sprintPressed = testSprint;
-                crouchHeld = testCrouch;
-            }
-        }
+        private void Update() => ReadDevices();
 
         private void ReadDevices()
         {

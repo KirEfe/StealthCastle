@@ -18,6 +18,8 @@ namespace StealthCastle.Isometric3D.EditorTools
         [MenuItem("StealthCastle/3D/Home/Install Cellar Hatch (open scene)")]
         public static void Menu()
         {
+            // T9: дом-пень есть и в Z1_v2test — там люк ставится руками, команда работает только в сцене дома
+            if (!EditorUtil3D.RequireActiveScene(EditorUtil3D.HomeScenePath, "CellarHatch")) return;
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             foreach (var go in scene.GetRootGameObjects())
             {

@@ -47,7 +47,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             foreach (var dir in AssetDatabase.GetSubFolders(SourceRoot))
             {
                 string name = System.IO.Path.GetFileName(dir);
-                string path = $"{GeneratedProps3D.PrefabFolder}/{name}.prefab";
+                string path = $"{EditorUtil3D.PropsFolder}/{name}.prefab";
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
                 using var scope = new PrefabUtility.EditPrefabContentsScope(path);
                 var box = scope.prefabContentsRoot.GetComponent<BoxCollider>();
@@ -90,15 +90,15 @@ namespace StealthCastle.Isometric3D.EditorTools
             Debug.Log("[FurnitureProps3D] ink color " + c);
         }
 
-        /// <summary>Перенос контуров в дочерние объекты (тени), цвет чернил, снимки — одним проходом (batch)</summary>
-        public static void FixShadowsAndInk() { MatchInkColorMenu(); WorldInk3D.MigrateMenu(); PreviewMenu(); }
+        /// <summary>Перенос контуров в дочерние объекты (тени; только префабы — сцены не трогает, T7), цвет чернил, снимки — одним проходом (batch)</summary>
+        public static void FixShadowsAndInk() { MatchInkColorMenu(); Debug.Log("[Ink] " + WorldInk3D.MigratePrefabs()); PreviewMenu(); }
 
         /// <summary>Сборка и снимки одним проходом (для batch-режима)</summary>
         public static void BuildAndPreview() { Menu(); RecalcCollidersMenu(); PreviewMenu(); }
 
         public static string BuildAll()
         {
-            PieceAuthoring3D.EnsureFolder(GeneratedProps3D.PrefabFolder);
+            EditorUtil3D.EnsureFolder(EditorUtil3D.PropsFolder);
             var log = new System.Collections.Generic.List<string>();
             foreach (var dir in AssetDatabase.GetSubFolders(SourceRoot))
                 log.Add(Build(System.IO.Path.GetFileName(dir), dir));
@@ -178,7 +178,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
             GameObject Place(string prefabName, float x)
             {
-                var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{GeneratedProps3D.PrefabFolder}/{prefabName}.prefab")
+                var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{EditorUtil3D.PropsFolder}/{prefabName}.prefab")
                          ?? AssetDatabase.LoadAssetAtPath<GameObject>($"{LegacyFolder}/{prefabName}.prefab");   // старая модель после замены
                 if (pf == null) return null;
                 var go = (GameObject)Object.Instantiate(pf);
@@ -440,7 +440,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var args = System.Environment.GetCommandLineArgs();
             int i = System.Array.IndexOf(args, "-furnitureNames");
             if (i < 0 || i + 1 >= args.Length) { Debug.LogError("[FurnitureProps3D] -furnitureNames A,B,C"); return; }
-            PieceAuthoring3D.EnsureFolder(GeneratedProps3D.PrefabFolder);
+            EditorUtil3D.EnsureFolder(EditorUtil3D.PropsFolder);
             foreach (var name in args[i + 1].Split(','))
             {
                 string dir = $"{SourceRoot}/{name.Trim()}";
@@ -470,7 +470,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var placed = new System.Collections.Generic.List<(GameObject go, float r)>();
             foreach (var n in names)
             {
-                var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{GeneratedProps3D.PrefabFolder}/{n.Trim()}.prefab");
+                var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{EditorUtil3D.PropsFolder}/{n.Trim()}.prefab");
                 if (pf == null) continue;
                 var go = (GameObject)Object.Instantiate(pf);
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, sc);
@@ -551,8 +551,8 @@ namespace StealthCastle.Isometric3D.EditorTools
 
             // Замена модели генератора: <Имя>_Hunyuan.prefab переименовывается в <Имя>.prefab (GUID тот же — ссылки сцен целы),
             // и его содержимое меняется на месте (ReplaceLegacy). Новый префаб рядом не создаётся
-            string prefabPath = $"{GeneratedProps3D.PrefabFolder}/{name}.prefab";
-            string legacyPath = $"{GeneratedProps3D.PrefabFolder}/{name}{LegacySuffix}.prefab";
+            string prefabPath = $"{EditorUtil3D.PropsFolder}/{name}.prefab";
+            string legacyPath = $"{EditorUtil3D.PropsFolder}/{name}{LegacySuffix}.prefab";
             Shader legacyShader = null;
             if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null && AssetDatabase.LoadAssetAtPath<GameObject>(legacyPath) != null)
             {
@@ -564,7 +564,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             else legacyShader = LegacyShader(prefabPath);
 
             var meta = ReadMeta($"{dir}/{name}.json");
-            var like = string.IsNullOrEmpty(meta.like) ? null : AssetDatabase.LoadAssetAtPath<GameObject>($"{GeneratedProps3D.PrefabFolder}/{meta.like}.prefab");
+            var like = string.IsNullOrEmpty(meta.like) ? null : AssetDatabase.LoadAssetAtPath<GameObject>($"{EditorUtil3D.PropsFolder}/{meta.like}.prefab");
             string matPath = $"{dir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if (mat == null)

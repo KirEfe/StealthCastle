@@ -3,8 +3,8 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.Player
 {
     /// <summary>
-    /// Контроллер игрока для 3D изометрической версии.
-    /// Поддерживает 8-направленное движение, маскировку и взаимодействие с объектами.
+    /// Контроллер героини: движение относительно камеры, шаг / бег / крадучись (Ctrl), ходьба по рельефу (GroundFollow3D).
+    /// Модель героини ставит HeroineVisual3D. 2026-11-30: маскировка в предмет (форма, crawlSpeed) удалена (Р13).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     [RequireComponent(typeof(CapsuleCollider))]
@@ -13,24 +13,17 @@ namespace StealthCastle.Isometric3D.Player
         [Header("Movement Settings")]
         [SerializeField] private float walkSpeed = 5f;
         [SerializeField] private float runSpeed = 8f;
-        [SerializeField] private float crawlSpeed = 1.5f; // Скорость в маскировке
-        [SerializeField] private float slowSpeed = 2f;    // Медленный шаг (Ctrl): почти беззвучно
+        [SerializeField] private float slowSpeed = 2f;    // Крадучись (Ctrl): почти беззвучно
 
-        /// <summary>Режим движения — по нему считаются шум (B2) и время по режимам в телеметрии</summary>
-        public enum MoveMode { Still, Slow, Walk, Run, Form }
+        /// <summary>Режим движения — по нему считаются шум (B2) и поза (CharacterAnimDriver3D)</summary>
+        public enum MoveMode { Still, Slow, Walk, Run }
         public MoveMode CurrentMode { get; private set; }
         [SerializeField] private float moveThreshold = 0.1f;
         [SerializeField] private float acceleration = 60f; // м/с² — до полной скорости шага за ~0.1 с
         [SerializeField] private float deceleration = 80f; // м/с² — остановка без скольжения
 
         [Header("Isometric Settings")]
-        [SerializeField] private float isoYScale = 0.5774f; // Коррекция Y оси для изометрии (~1/√3)
         [SerializeField] private Vector2 isoAxisScale = new Vector2(1f, 0.7071f);
-
-        [Header("Physics Settings")]
-        [SerializeField] private float groundCheckDistance = 0.2f;
-        [SerializeField] private LayerMask groundLayer;
-        [SerializeField] private Transform groundCheckPoint;
 
         [Header("Visual Settings")]
         [SerializeField] private Transform visualTransform; // Визуальная модель игрока
@@ -39,11 +32,9 @@ namespace StealthCastle.Isometric3D.Player
         private Rigidbody rb;
         private CapsuleCollider capsuleCollider;
         private Core.InputSystem3D inputSystem;
-        private Mechanics.DisguiseSystem3D disguiseSystem;
         private Core.CameraSystem3D cameraSystem;
 
         private Vector2 moveInput;
-        private bool isGrounded;
         private bool inputEnabled = true;
         private bool isMoving;
         private float currentSpeed;
@@ -51,10 +42,8 @@ namespace StealthCastle.Isometric3D.Player
         /// <summary>Движется ли игрок</summary>
         public bool IsMoving => isMoving;
 
-        /// <summary>Замаскирован ли игрок</summary>
-        public bool IsDisguised => disguiseSystem != null && disguiseSystem.IsDisguised;
-        /// <summary>Пригнулась (держит «крадучись», идёт или стоит): дух видит ниже силуэт — прячут низкие укрытия (T2)</summary>
-        public bool IsCrouching => inputSystem != null && inputSystem.CrouchHeld && !IsDisguised;
+        /// <summary>Пригнулась (держит «крадучись», идёт или стоит): силуэт ниже — прячут низкие укрытия (T2)</summary>
+        public bool IsCrouching => inputSystem != null && inputSystem.CrouchHeld;
 
         /// <summary>Скорость ходьбы</summary>
         public float WalkSpeed => walkSpeed;
@@ -62,8 +51,6 @@ namespace StealthCastle.Isometric3D.Player
         /// <summary>Скорость бега</summary>
         public float RunSpeed => runSpeed;
 
-        /// <summary>Скорость в маскировке</summary>
-        public float CrawlSpeed => crawlSpeed;
         public float SlowSpeed => slowSpeed;
         public void SetSlowSpeed(float speed) => slowSpeed = speed;
 
@@ -86,9 +73,8 @@ namespace StealthCastle.Isometric3D.Player
         {
             rb = GetComponent<Rigidbody>();
             capsuleCollider = GetComponent<CapsuleCollider>();
-            inputSystem = FindObjectOfType<Core.InputSystem3D>();
-            disguiseSystem = GetComponent<Mechanics.DisguiseSystem3D>();
-            cameraSystem = FindObjectOfType<Core.CameraSystem3D>();
+            inputSystem = FindFirstObjectByType<Core.InputSystem3D>();
+            cameraSystem = FindFirstObjectByType<Core.CameraSystem3D>();
             if (GetComponent<PlayerNoise3D>() == null) gameObject.AddComponent<PlayerNoise3D>(); // Шум шагов во всех сценах
 
             // Настройка физики для изометрии (без гравитации)
@@ -99,29 +85,11 @@ namespace StealthCastle.Isometric3D.Player
             rb.linearDamping = 0f; // Скорость задаём сами (ApplyMovement), демпфирование бы с ней спорило
             // Физика идёт на 50 Гц, кадры чаще: без интерполяции модель и камера двигаются рывками
             rb.interpolation = RigidbodyInterpolation.Interpolate;
-
-            // Инициализация позиции ground check
-            if (groundCheckPoint == null && capsuleCollider != null)
-            {
-                CreateGroundCheckPoint();
-            }
         }
 
         // Ходьба по рельефу (GroundFollow3D): высота центра, которую держим, и расстояние от ног до центра
         private float groundCenterY = float.NaN;
         private float groundCenterOffset = 0.9f;
-
-        private void CreateGroundCheckPoint()
-        {
-            var checkPoint = new GameObject("GroundCheckPoint");
-            checkPoint.transform.SetParent(transform, false);
-
-            // Позиционируем внизу коллайдера
-            float colliderBottom = -capsuleCollider.height / 2f + capsuleCollider.radius;
-            checkPoint.transform.localPosition = new Vector3(0f, colliderBottom, 0f);
-
-            groundCheckPoint = checkPoint.transform;
-        }
 
         private void Update()
         {
@@ -141,11 +109,7 @@ namespace StealthCastle.Isometric3D.Player
         {
             if (!inputEnabled) return;
 
-            // Применение движения
             ApplyMovement();
-
-            // Проверка земли
-            CheckGround();
         }
 
         /// <summary>
@@ -174,12 +138,7 @@ namespace StealthCastle.Isometric3D.Player
         {
             // Определяем текущую скорость
             MoveMode mode;
-            if (disguiseSystem != null && disguiseSystem.IsDisguised)
-            {
-                currentSpeed = crawlSpeed; // Медленнее в маскировке
-                mode = MoveMode.Form;
-            }
-            else if (inputSystem != null && inputSystem.CrouchHeld)
+            if (inputSystem != null && inputSystem.CrouchHeld)
             {
                 currentSpeed = slowSpeed; // Медленный шаг: почти без шума
                 mode = MoveMode.Slow;
@@ -194,7 +153,7 @@ namespace StealthCastle.Isometric3D.Player
                 currentSpeed = walkSpeed;
                 mode = MoveMode.Walk;
             }
-            CurrentMode = !isMoving && mode != MoveMode.Form ? MoveMode.Still : mode;
+            CurrentMode = isMoving ? mode : MoveMode.Still;
 
             // Плавный, но быстрый выход на целевую скорость: без мгновенных скачков при старте и смене направления
             Vector3 target = isMoving ? GetIsometricMoveDirection() * currentSpeed : Vector3.zero;
@@ -241,23 +200,6 @@ namespace StealthCastle.Isometric3D.Player
         }
 
         /// <summary>
-        /// Проверка нахождения на земле
-        /// </summary>
-        private void CheckGround()
-        {
-            if (groundCheckPoint == null) return;
-
-            RaycastHit hit;
-            isGrounded = Physics.Raycast(
-                groundCheckPoint.position,
-                Vector3.down,
-                out hit,
-                groundCheckDistance,
-                groundLayer
-            );
-        }
-
-        /// <summary>
         /// Обновление визуальной модели игрока
         /// </summary>
         private void UpdateVisual()
@@ -295,12 +237,6 @@ namespace StealthCastle.Isometric3D.Player
             {
                 moveInput = Vector2.zero;
                 rb.linearVelocity = Vector3.zero;
-
-                // Сброс маскировки при отключении ввода
-                if (disguiseSystem != null && disguiseSystem.IsDisguised)
-                {
-                    disguiseSystem.RemoveDisguise("Input disabled", "input_off");
-                }
             }
         }
 
@@ -318,14 +254,6 @@ namespace StealthCastle.Isometric3D.Player
         public void SetRunSpeed(float speed)
         {
             runSpeed = speed;
-        }
-
-        /// <summary>
-        /// Установка скорости в маскировке
-        /// </summary>
-        public void SetCrawlSpeed(float speed)
-        {
-            crawlSpeed = speed;
         }
 
         /// <summary>
@@ -361,25 +289,6 @@ namespace StealthCastle.Isometric3D.Player
         }
 
         /// <summary>
-        /// Проверка, смотрит ли игрок на объект
-        /// </summary>
-        public bool IsFacingObject(GameObject obj, float angleThreshold = 45f)
-        {
-            if (obj == null) return false;
-
-            Vector3 toObject = obj.transform.position - transform.position;
-            toObject.y = 0f;
-            toObject.Normalize();
-
-            Vector3 facing = GetFacingDirection();
-            facing.y = 0f;
-            facing.Normalize();
-
-            float angle = Vector3.Angle(facing, toObject);
-            return angle <= angleThreshold;
-        }
-
-        /// <summary>
         /// Рисование отладочных линий
         /// </summary>
         private void OnDrawGizmosSelected()
@@ -390,14 +299,6 @@ namespace StealthCastle.Isometric3D.Player
             Gizmos.color = Color.cyan;
             Vector3 moveDirection = GetIsometricMoveDirection();
             Gizmos.DrawRay(transform.position, moveDirection * 2f);
-
-            // Позиция ground check
-            if (groundCheckPoint != null)
-            {
-                Gizmos.color = isGrounded ? Color.green : Color.red;
-                Gizmos.DrawSphere(groundCheckPoint.position, 0.1f);
-                Gizmos.DrawLine(groundCheckPoint.position, groundCheckPoint.position + Vector3.down * groundCheckDistance);
-            }
         }
     }
 }

@@ -20,10 +20,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             lib.fogPuffs = Ensure(lib.fogPuffs, "FX_FogPuffs", BuildFogPuffs, made);
             lib.anchutkaVisual = Ensure(lib.anchutkaVisual, "FX_Anchutka", BuildAnchutka, made);
             lib.anchutkaDispel = Ensure(lib.anchutkaDispel, "FX_AnchutkaDispel", BuildAnchutkaDispel, made);
-            lib.visionCone = Ensure(lib.visionCone, "FX_VisionCone", BuildVisionCone, made);
-            lib.suspicionIndicator = Ensure(lib.suspicionIndicator, "FX_SuspicionIndicator", BuildSuspicion, made);
             lib.noiseRing = Ensure(lib.noiseRing, "FX_NoiseRing", BuildNoiseRing, made);
-            if (lib.propHighlight == null) lib.propHighlight = PropHighlight();
         }
 
         // --- Светлячок (значения — бывший LightingProfile3D → «Светлячок героини») -------------------------
@@ -237,99 +234,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             return m;
         }
 
-        // --- Стелс ------------------------------------------------------------------------------------------
-
-        /// <summary>Прозрачный двусторонний URP Unlit (конус зрения, шкала подозрения)</summary>
-        public static Material CreateConeMaterial()
-        {
-            var material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "VisionCone" };
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetFloat("_Cull", (float)CullMode.Off);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            return material;
-        }
-
-        /// <summary>Конус: материал — тот, что был у стража (Prefabs/Isometric3D/Materials/VisionCone.mat)</summary>
-        private static GameObject BuildVisionCone()
-        {
-            var root = new GameObject("FX_VisionCone");
-            root.AddComponent<MeshFilter>();
-            var r = root.AddComponent<MeshRenderer>();
-            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
-            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Prefabs/Isometric3D/Materials/VisionCone.mat");
-            if (mat == null)
-            {
-                mat = CreateConeMaterial();
-                AssetDatabase.CreateAsset(mat, $"{MatFolder}/M_FX_VisionCone.mat");
-            }
-            r.sharedMaterial = mat;
-            return root;
-        }
-
-        private static GameObject BuildSuspicion()
-        {
-            const float width = 1.3f, height = 0.18f;
-            var root = new GameObject("FX_SuspicionIndicator");
-            var rig = root.AddComponent<Enemies.SuspicionIndicatorRig3D>();
-            // Очередь по слоям: прозрачные квады в миллиметре друг от друга иначе сортируются как попало
-            var back = SuspicionMat("M_FX_SuspicionBack", new Color(0.05f, 0.05f, 0.06f, 0.75f), 0);
-            var fill = SuspicionMat("M_FX_SuspicionFill", new Color(1f, 0.9f, 0.3f, 1f), 1);
-            var tick = SuspicionMat("M_FX_SuspicionTick", Color.white, 2);
-            Quad(root.transform, "Back", back, 1f).transform.localScale = new Vector3(width + 0.06f, height + 0.06f, 1f);
-            root.transform.Find("Back").localPosition = new Vector3(0f, 0f, 0.002f);
-            var anchor = new GameObject("FillAnchor").transform;
-            anchor.SetParent(root.transform, false);
-            anchor.localPosition = new Vector3(-width * 0.5f, 0f, 0f);
-            rig.fillAnchor = anchor;
-            rig.fill = Quad(anchor, "Fill", fill, 1f);
-            rig.fill.transform.localPosition = new Vector3(width * 0.5f, 0f, 0f);
-            rig.fill.transform.localScale = new Vector3(width, height, 1f);
-            var tr = Quad(root.transform, "CheckTick", tick, 1f).transform;
-            tr.localPosition = new Vector3(0f, 0f, -0.002f); tr.localScale = new Vector3(0.03f, height + 0.08f, 1f);
-            rig.tick = tr;
-            var iconGo = new GameObject("Icon");
-            iconGo.transform.SetParent(root.transform, false);
-            iconGo.transform.localPosition = new Vector3(0f, 0.48f, 0f);
-            var icon = iconGo.AddComponent<TextMeshPro>();
-            icon.fontSize = 8f; icon.fontStyle = FontStyles.Bold; icon.alignment = TextAlignmentOptions.Center;
-            icon.rectTransform.sizeDelta = new Vector2(2f, 0.8f);
-            icon.textWrappingMode = TextWrappingModes.NoWrap;
-            // Обводка значка — материалом-ассетом (копия материала шрифта): иначе TMP делает копию в сцене, и в префаб она не попадает
-            string iconPath = $"{MatFolder}/M_FX_SuspicionIcon.mat";
-            var iconMat = AssetDatabase.LoadAssetAtPath<Material>(iconPath);
-            if (iconMat == null && icon.font != null)
-            {
-                iconMat = new Material(icon.font.material) { name = "M_FX_SuspicionIcon" };
-                iconMat.EnableKeyword("OUTLINE_ON");
-                iconMat.SetFloat("_OutlineWidth", 0.2f);
-                iconMat.SetColor("_OutlineColor", new Color32(0, 0, 0, 200));
-                AssetDatabase.CreateAsset(iconMat, iconPath);
-            }
-            if (iconMat != null) icon.fontSharedMaterial = iconMat;
-            icon.text = "";
-            rig.icon = icon;
-            rig.width = width;
-            return root;
-        }
-
-        private static Material SuspicionMat(string name, Color color, int layer)
-        {
-            string path = $"{MatFolder}/{name}.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null) return m;
-            m = CreateConeMaterial();
-            m.name = name; m.color = color;
-            m.renderQueue = (int)RenderQueue.Overlay + layer;
-            AssetDatabase.CreateAsset(m, path);
-            return m;
-        }
+        // --- Шум ------------------------------------------------------------------------------------------
 
         private static GameObject BuildNoiseRing()
         {
@@ -345,18 +250,6 @@ namespace StealthCastle.Isometric3D.EditorTools
             ring.enabled = false;
             root.AddComponent<Player.NoiseRing3D>();
             return root;
-        }
-
-        /// <summary>Подсветка предмета для маскировки: URP Lit, цвет задаёт DisguisableProp3D (highlightColor / selectedColor)</summary>
-        private static Material PropHighlight()
-        {
-            string path = $"{MatFolder}/M_FX_PropHighlight.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_FX_PropHighlight" };
-            m.SetColor("_BaseColor", new Color(1f, 0.9f, 0.6f, 1f));
-            AssetDatabase.CreateAsset(m, path);
-            return m;
         }
     }
 }

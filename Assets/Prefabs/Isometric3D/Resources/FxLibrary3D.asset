@@ -21,7 +21,4 @@ MonoBehaviour:
   fogPuffs: {fileID: 4733783345902334609, guid: 93e667f0397aa3a4388e6cb9de99cc4a, type: 3}
   anchutkaVisual: {fileID: 6811163909734249460, guid: 19f70295528c3c74b873290c48760ae5, type: 3}
   anchutkaDispel: {fileID: 2929920885368583006, guid: bc482d8aa9bef044ebafeef530b3b99d, type: 3}
-  visionCone: {fileID: 8617258772247117193, guid: 17b0374e5eac64e46b1ff897254b1951, type: 3}
-  suspicionIndicator: {fileID: 492996604180798390, guid: 73d185a5132e20b4fbb8241f408de4dc, type: 3}
   noiseRing: {fileID: 7074945497432979647, guid: 4fdbe7d6acb74194dab04aab2fc5361a, type: 3}
-  propHighlight: {fileID: 2100000, guid: 7392a3d006b62114e9527dd6c81c504d, type: 2}

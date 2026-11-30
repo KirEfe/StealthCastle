@@ -6,7 +6,7 @@ namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
     /// Первое заклинание — огненная искра (дар Рябины, CONCEPT «Магия и бой»). ЛКМ — бросить искру туда, куда
-    /// указывает курсор. Стоит маны. Попала во врага — снимает с него морок (враг развеивается, вернётся
+    /// указывает курсор. Стоит маны. Попала в морока (Morok3D) — развеивает его (вернётся
     /// со сменой суток); попала в алтарь с задутой свечой — зажигает её; в стену или дерево — гаснет.
     /// Добавляется в игре сам (World3D). Числа полёта и попадания — WitchcraftProfile3D;
     /// вид — префаб FX_FireSpark (Assets/Prefabs/Isometric3D/FX, ссылка — FxLibrary3D)
@@ -18,7 +18,6 @@ namespace StealthCastle.Isometric3D.World
 
         private static WitchcraftProfile3D P => WitchcraftProfile3D.Default;
         private Player.PlayerController3D player;
-        private Mechanics.DisguiseSystem3D disguise;
         private Core.InputSystem3D input;
         private float readyAt;
         private readonly List<Spark> sparks = new List<Spark>();
@@ -42,7 +41,6 @@ namespace StealthCastle.Isometric3D.World
         {
             player = FindFirstObjectByType<Player.PlayerController3D>();
             if (player == null) { enabled = false; return; }
-            disguise = player.GetComponent<Mechanics.DisguiseSystem3D>();
             input = FindFirstObjectByType<Core.InputSystem3D>();
         }
 
@@ -50,7 +48,7 @@ namespace StealthCastle.Isometric3D.World
         {
             var world = World3D.Current;
             bool pressed = input != null ? input.AttackPressed : Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-            bool blocked = (world != null && world.Busy) || (disguise != null && (disguise.IsSelecting || disguise.IsDisguised));
+            bool blocked = world != null && world.Busy;
             if (pressed && !blocked) TryCast();
             for (int i = sparks.Count - 1; i >= 0; i--)
             {
@@ -134,23 +132,11 @@ namespace StealthCastle.Isometric3D.World
                     morok.Dispel("spark");
                     return Flight.Hit;
                 }
-                var enemy = c.GetComponentInParent<Enemies.EnemyAI3D>();
-                if (enemy != null) { Dispel(enemy); return Flight.Hit; }
                 var altar = c.GetComponentInParent<Altar3D>();
                 if (altar != null) { if (altar.Relight()) Note("Искра зажгла свечу на алтаре"); return Flight.Hit; }
                 if (!c.isTrigger) return Flight.Hit; // Стена, дерево, камень
             }
             return Flight.Flying;
-        }
-
-        /// <summary>Снять морок: враг развеивается (монстр вернётся со сменой суток)</summary>
-        private void Dispel(Enemies.EnemyAI3D enemy)
-        {
-            Core.Telemetry3D.Event("spell_hit").Str("target", enemy.name).At(enemy.transform.position).Send();
-            Note("Морок развеян");
-            var monster = enemy.GetComponent<Monster3D>();
-            if (monster != null) { enemy.GiveUpChase(); monster.gameObject.SetActive(false); }
-            else enemy.SilentKill();
         }
 
         private void Note(string text) { note = text; noteTime = Time.time; }

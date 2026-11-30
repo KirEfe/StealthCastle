@@ -26,7 +26,6 @@ namespace StealthCastle.Isometric3D.World
         private static WitchcraftProfile3D P => WitchcraftProfile3D.Default;
         private static GameSession3D S => GameSession3D.Instance;
         private Player.PlayerController3D player;
-        private Mechanics.DisguiseSystem3D disguise;
         private FxLight3D flameLight;
         private Transform flame;
         private string lastEvent;
@@ -39,7 +38,6 @@ namespace StealthCastle.Isometric3D.World
         {
             player = FindFirstObjectByType<Player.PlayerController3D>();
             if (player == null) { enabled = false; return; }
-            disguise = player.GetComponent<Mechanics.DisguiseSystem3D>();
             S.FitCandleStock();
 
             // Пламя и свет — префаб FX_CandleFlame у руки
@@ -60,8 +58,7 @@ namespace StealthCastle.Isometric3D.World
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame && (world == null || !world.Busy)) Toggle();
 
-            bool disguised = disguise != null && disguise.IsDisguised;
-            Burning = S.CandleLit && S.CandleTier >= 0 && !disguised;
+            Burning = S.CandleLit && S.CandleTier >= 0;
             if (Burning && (!home || p.burnAtHome))
             {
                 S.CandleLeft -= Time.deltaTime;

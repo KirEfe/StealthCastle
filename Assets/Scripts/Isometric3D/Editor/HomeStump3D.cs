@@ -70,9 +70,8 @@ namespace StealthCastle.Isometric3D.EditorTools
 
         public static Parts Build(Transform root, bool interior = true)
         {
-            var kit = LevelKit3D.Find();
-            wallLayer = PieceAuthoring3D.LayerOrDefault(kit.wallLayer);
-            groundLayer = PieceAuthoring3D.LayerOrDefault(kit.groundLayer);
+            wallLayer = EditorUtil3D.WallLayer;
+            groundLayer = EditorUtil3D.GroundLayer;
             interiorOn = interior;
             mats.Clear();
             shell = AssetDatabase.LoadAssetAtPath<GameObject>(ShellPath);
@@ -903,7 +902,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             if ((p - StumpCenter).magnitude < ROut + 2.5f || FromStump(AnnexLocal).Contains(p)) return true;
             if (Expand(GardenRect, 0.8f).Contains(p) || (p - RitualCenter).sqrMagnitude < 4.2f * 4.2f || (p - SpringCenter).sqrMagnitude < 2.5f * 2.5f) return true;
             if ((p - BeehiveCenter).sqrMagnitude < 1.5f * 1.5f) return true;
-            foreach (var (a, b) in PathSegments) if (HomeLayout3D.DistToSegment(p, a, b) < 1.8f) return true;
+            foreach (var (a, b) in PathSegments) if (EditorUtil3D.DistToSegment(p, a, b) < 1.8f) return true;
             return false;
         }
 
@@ -1017,6 +1016,6 @@ namespace StealthCastle.Isometric3D.EditorTools
             return go;
         }
 
-        private static Material Mat(string name, Color color) => LevelPieces3DBuilder.BuildAssets.Lit(name, color);
+        private static Material Mat(string name, Color color) => EditorUtil3D.Lit(name, color);
     }
 }

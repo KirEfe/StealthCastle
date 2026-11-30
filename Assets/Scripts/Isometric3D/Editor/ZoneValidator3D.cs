@@ -13,14 +13,15 @@ namespace StealthCastle.Isometric3D.EditorTools
     /// L10: проверка правил левел-дизайна на открытой сцене зоны (ручной — после каждой правки руками).
     /// По меткам LevelMarker3D: пути по NavMesh от входа до мест паспорта и время шагом; духи держатся дальше
     /// 8,5 м от безопасных мест (О5); высокое не стоит у тропы со стороны камеры (К1, тропы — из раскладки зоны).
+    /// Только сцена Isometric3D_Z1_v2test и её раскладка z1_opushka_v2test.json (T11: старая Z1 давала ложные ошибки).
+    /// Проверка О5 по маршрутам стражей (PatrolRoute3D) убрана вместе со стражем (Р12); для мороков — сделать заново.
     /// </summary>
     public static class ZoneValidator3D
     {
-        private const string LayoutFile = "Tools/LevelDesign/zones/z1_opushka.json";
-
         [MenuItem("StealthCastle/3D/World/Validate Zone (open scene)")]
         public static void ValidateMenu()
         {
+            if (!EditorUtil3D.RequireActiveScene(EditorUtil3D.ZoneScenePath, "Zone")) return;
             string report = Validate();
             Debug.Log(report);
             EditorUtility.DisplayDialog("Проверка зоны", report.Length > 1500 ? report.Substring(0, 1500) + "…\n(полностью — в консоли)" : report, "OK");
@@ -28,6 +29,8 @@ namespace StealthCastle.Isometric3D.EditorTools
 
         public static string Validate()
         {
+            if (EditorUtil3D.ActiveScenePath != EditorUtil3D.ZoneScenePath)
+                return $"[Zone] Откройте {EditorUtil3D.ZoneScenePath} — раскладка проверки только для неё";
             var sb = new StringBuilder("[Zone] Проверка правил\n");
             var markers = Object.FindObjectsByType<LevelMarker3D>(FindObjectsSortMode.None);
             LevelMarker3D entry = null;
@@ -65,28 +68,11 @@ namespace StealthCastle.Isometric3D.EditorTools
                 }
             }
 
-            // 2. Духи не караулят безопасные места (О5): петля дальше 8,5 м
-            sb.AppendLine("Духи и безопасные места (≥ 8,5 м):");
-            foreach (var route in Object.FindObjectsByType<PatrolRoute3D>(FindObjectsSortMode.None))
-            {
-                if (route.Count < 2) continue;
-                foreach (var m in markers)
-                {
-                    if (!m.protectedFromSpirits) continue;
-                    float d = float.MaxValue;
-                    for (int i = 0; i < route.Count; i++)
-                    {
-                        var a = route.GetPoint(i); var b = route.GetPoint((i + 1) % route.Count);
-                        d = Mathf.Min(d, SegDist(Flat(m.transform.position), Flat(a), Flat(b)));
-                    }
-                    if (d < 8.5f) { sb.AppendLine($"  ✘ {route.name} — {m.kind} {m.id}: {d:F1} м"); problems++; }
-                }
-            }
-
-            // 3. К1: высокое (> 4 м) ближе 3 м к тропе со стороны камеры (юго-запад)
-            string layout = Path.Combine(Directory.GetParent(Application.dataPath).FullName, LayoutFile);
+            // 2. К1: высокое (> 4 м) ближе 3 м к тропе со стороны камеры (юго-запад)
+            string layout = Path.Combine(Directory.GetParent(Application.dataPath).FullName, EditorUtil3D.ZoneLayoutFile);
             int k1 = 0;
-            if (File.Exists(layout))
+            if (!File.Exists(layout)) { sb.AppendLine($"  ✘ нет раскладки {EditorUtil3D.ZoneLayoutFile}"); problems++; }
+            else
             {
                 var lines = new List<(Vector2[] line, float half)>();
                 foreach (var o in Arr(Get(Obj(Parse(File.ReadAllText(layout))), "paths")))
@@ -128,7 +114,5 @@ namespace StealthCastle.Isometric3D.EditorTools
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
             return a + ab * t;
         }
-
-        private static float SegDist(Vector2 p, Vector2 a, Vector2 b) => Vector2.Distance(p, Closest(p, a, b));
     }
 }

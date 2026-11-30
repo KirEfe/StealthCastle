@@ -3,16 +3,16 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Сила тумана (M1a): общая сила × ночь × местные круги. Общая живёт в сессии (спасённые духи) и переживает
+    /// Сила тумана (M1a): общая сила × ночь × местные круги. Общая живёт в сессии (спасённые Хранители) и переживает
     /// переходы между сценами; числа — FogProfile3D. Читают: Mana3D (расход маны), HUD, F1; позже — вид тумана (M1b),
-    /// «морок забирает» (M2), появление духов
+    /// «морок забирает» (M2), появление мороков
     /// </summary>
     public static class Fog3D
     {
         private static FogProfile3D P => FogProfile3D.Default;
 
-        /// <summary>Общая сила на весь лес: начальная × savedSpiritFactor^спасённых духов</summary>
-        public static float Global => P.baseStrength * Mathf.Pow(P.savedSpiritFactor, GameSession3D.Instance.SpiritsSaved);
+        /// <summary>Общая сила на весь лес: начальная × savedKeeperFactor^спасённых Хранителей</summary>
+        public static float Global => P.baseStrength * Mathf.Pow(P.savedKeeperFactor, GameSession3D.Instance.KeepersSaved);
 
         /// <summary>Ночью — nightMultiplier, днём — 1</summary>
         public static float PhaseFactor => GameSession3D.Instance.IsNight ? P.nightMultiplier : 1f;

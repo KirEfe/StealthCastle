@@ -9,7 +9,7 @@ namespace StealthCastle.Isometric3D.World
     /// открывается только объект, в чей габарит попал луч, и только окно по форме тела. Ничего не закрывает —
     /// ничего не режется. Углы стен и домов не режутся — там героиню показывает силуэт сквозь стену.
     /// Проверка — по габаритам моделей (Renderer.bounds), а не по коллайдерам: крона и крыша больше коллайдера.
-    /// Только картинка: коллайдеры и зрение стражей не меняются. На общем плане срезано всё выше цоколя.
+    /// Только картинка: коллайдеры не меняются.
     /// Деревья (CutawayOccluder3D, режим «крона») не режутся окном, а растворяются целиком до crownMinOpacity:
     /// у крупной кроны узкое окно оставляло тёмные осколки ветвей. Проверка для них — эллипсоид кроны.
     /// Все числа — в CutawayProfile3D (Resources), правятся в инспекторе и в Play mode.
@@ -73,12 +73,10 @@ namespace StealthCastle.Isometric3D.World
         private readonly Vector3[] probes = new Vector3[6];
         private MaterialPropertyBlock block;
         private Camera cachedCamera;
-        private Core.CameraSystem3D cameraSystem;
         private Transform player;
         private Collider playerCollider;
         private float searchTimer;
         private float strength;
-        private float overview;
 
         /// <summary>Контроллер на сцену (создаётся при первом помеченном объекте)</summary>
         public static void Ensure()
@@ -135,9 +133,7 @@ namespace StealthCastle.Isometric3D.World
             FindTargets();
             var p = P;
             float dt = Time.unscaledDeltaTime * p.fadeSpeed;
-            bool overviewOn = cameraSystem != null && cameraSystem.IsOverview;
-            strength = Mathf.MoveTowards(strength, player != null && !overviewOn ? 1f : 0f, dt);
-            overview = Mathf.MoveTowards(overview, overviewOn ? 1f : 0f, dt);
+            strength = Mathf.MoveTowards(strength, player != null ? 1f : 0f, dt);
 
             if (cachedCamera == null)
             {
@@ -155,12 +151,13 @@ namespace StealthCastle.Isometric3D.World
             var flat = new Vector3(cam.forward.x, 0f, cam.forward.z);
             flat = flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
 
-            if (player != null && !overviewOn) Probe(cam, ortho, feet, origin);
+            if (player != null) Probe(cam, ortho, feet, origin);
             UpdateAmounts();
 
             Shader.SetGlobalVector(OriginId, new Vector4(origin.x, origin.y, origin.z, feet.y + p.plinthHeight));
             Shader.SetGlobalVector(AxisId, new Vector4(axis.x, axis.y, axis.z, p.windowHalfWidth));
-            Shader.SetGlobalVector(ParamsId, new Vector4(p.softEdge, strength, overview, distance));
+            // z — бывший «общий план уровня» роглайта (удалён 2026-11-30): всегда 0, шейдер его просто не применяет
+            Shader.SetGlobalVector(ParamsId, new Vector4(p.softEdge, strength, 0f, distance));
             Shader.SetGlobalVector(ExtraId, new Vector4(ortho ? 1f : 0f, p.frontMargin, flat.x, flat.z));
             Shader.SetGlobalVector(ShapeId, new Vector4(p.feetBelow, p.headAbove, p.cornerKeep, p.cornerSoft));
         }
@@ -423,7 +420,6 @@ namespace StealthCastle.Isometric3D.World
             if (cachedCamera == null)
             {
                 cachedCamera = Camera.main;
-                cameraSystem = cachedCamera != null ? cachedCamera.GetComponent<Core.CameraSystem3D>() : null;
             }
             if (player == null)
             {

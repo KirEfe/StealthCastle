@@ -89,7 +89,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (material != null) return material;
-            PieceAuthoring3D.EnsureFolder("Assets/Art/Generated/Materials");
+            EditorUtil3D.EnsureFolder("Assets/Art/Generated/Materials");
             material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(0.35f, 0.65f, 1f) };
             AssetDatabase.CreateAsset(material, MaterialPath);
             return material;
