@@ -1,0 +1,230 @@
+<title>Ведьмин дом — дорожная карта</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: одна колонка-«книга»: шкала этапов сверху, затем этапы как главы с задачами-строками */
+:root {
+  --bg: #f1ece1; --paper: #f8f4ea; --ink: #2b2a24; --muted: #6f6a5c; --line: #d9d0bd;
+  --moss: #4f6b3a; --moss-soft: #e2e8d3; --amber: #b5782a; --amber-soft: #f3e3c6; --idle: #a39c8a;
+  --display: "Old Standard TT", "PT Serif", Georgia, serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17191a; --paper: #1f2221; --ink: #e6e1d3; --muted: #a29d8e; --line: #34382f;
+  --moss: #9cbf7f; --moss-soft: #263022; --amber: #e0a654; --amber-soft: #3a2e1b; --idle: #6d6a60; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #17191a; --paper: #1f2221; --ink: #e6e1d3; --muted: #a29d8e; --line: #34382f;
+  --moss: #9cbf7f; --moss-soft: #263022; --amber: #e0a654; --amber-soft: #3a2e1b; --idle: #6d6a60; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 56px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 42px); margin: 0; line-height: 1.1; text-wrap: balance; }
+.lead { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+.now { background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 10px; padding: 14px 18px; display: grid; gap: 4px; }
+.now b { font-family: var(--display); font-size: 20px; }
+.label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.track { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+.seg { border-top: 4px solid var(--line); padding-top: 6px; font-size: 12px; color: var(--muted); }
+.seg.done { border-color: var(--moss); color: var(--ink); }
+.seg.active { border-color: var(--amber); color: var(--ink); font-weight: 600; }
+.seg .pct { font-family: var(--mono); font-size: 11px; display: block; color: var(--muted); font-weight: 500; }
+.chapter { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; }
+.chapter.archived { opacity: .85; }
+.chhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.chhead h2 { font-family: var(--display); font-size: 24px; margin: 0; font-weight: 700; }
+.chhead .meta { font-size: 13px; color: var(--muted); }
+.goal { color: var(--muted); margin: 0; font-size: 14px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+li { display: grid; grid-template-columns: 22px 54px 1fr; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); }
+li:first-child { border-top: 0; }
+.id { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.txt { min-width: 0; }
+.txt small { display: block; color: var(--muted); font-size: 12.5px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--idle); align-self: center; }
+li.done .dot { background: var(--moss); border-color: var(--moss); }
+li.active .dot { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+li.done .txt { color: var(--ink); }
+li.todo .txt { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 2px solid var(--idle); }
+.legend i.d { background: var(--moss); border-color: var(--moss); } .legend i.a { background: var(--amber); border-color: var(--amber); }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+footer { color: var(--muted); font-size: 12.5px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="label">StealthCastle · журнал проекта</div>
+    <h1>Ведьмин дом: дорожная карта</h1>
+    <p class="lead">Что сделано, где мы сейчас и что дальше. Источник — DEVLOG_3D.md и CONCEPT_WITCH_HOUSE.md; обновляется после каждой задачи.</p>
+  </header>
+
+  <section class="now" id="now"></section>
+
+  <section>
+    <div class="label" style="margin-bottom:8px">Этапы</div>
+    <div class="track" id="track"></div>
+  </section>
+
+  <div class="legend"><span><i class="d"></i>готово</span><span><i class="a"></i>в работе</span><span><i></i>впереди</span></div>
+
+  <div id="chapters" style="display:grid; gap:16px"></div>
+
+  <footer id="updated"></footer>
+</div>
+
+<script>
+const UPDATED = "24 ноября 2026";
+// status: done | active | todo
+const PHASES = [
+  { key: "proto", title: "Роглайт-прототип", meta: "2–16 ноября", archived: true,
+    goal: "Первая версия: забег по замку из сгенерированных комнат. Механики стелса перешли в нынешнюю игру.",
+    tasks: [
+      ["0", "Проходимость: сетка, валидатор кусков, проверка уровня", "done"],
+      ["A", "Смерть → хаб, телеметрия, профиль баланса с ползунками", "done"],
+      ["G–N", "Генератор с развилкой, кладовые, стражи на NavMesh", "done"],
+      ["B1–B3", "Форма-маскировка, шум, шкала подозрения", "done"],
+      ["V, M1", "Манекены и анимации, лестница скоростей", "done"],
+      ["H1", "Переходы и пороги между зонами", "done"],
+    ] },
+  { key: "world", title: "Мир дня и ночи", meta: "17–19 ноября", archived: true,
+    goal: "Одна большая локация, смена суток, монстры ночью, сон, ресурсы, задания. Проверено плейтестом.",
+    tasks: [
+      ["W1", "Мир серыми коробками: дом, луг, лес, деревня, руины", "done"],
+      ["W2", "Цикл дня и ночи 8/6 мин, часы, кнопки в F1", "done"],
+      ["W3", "Монстры по времени суток, безопасный участок", "done"],
+      ["W4", "Сон в кровати, поимка → утро дома", "done"],
+      ["W5", "Ресурсы дня и ночи, сундук", "done"],
+      ["W6", "Доска заданий", "done"],
+      ["W7", "Плейтест автора и разбор телеметрии", "done"],
+      ["+", "Баг с E, мана и светлячок, сохранение мира", "done"],
+      ["✎", "Анализ Winter Burrow, концепт «Ведьмин дом»", "done"],
+    ] },
+  { key: "ld", title: "Правки по левел-дизайну", meta: "21 ноября",
+    goal: "Кадр и зрение под рельеф и метрики уровней.",
+    tasks: [
+      ["Т1", "Фиксированный зум: колесо и сохранённый вид убраны, кадр из сцены", "done"],
+      ["Т2", "Зрение духа по высоте; «крадучись» опускает силуэт; присед на месте", "done"],
+      ["Т3", "Зрение 4,5 м, героиня 1,2 / 2,5 / 4,5, погоня = бег; шаг — смесь ходьба ↔ бег", "done"],
+      ["Т4", "Сдвиг кадра: сзади видно 5,7 м", "done"],
+    ] },
+  { key: "a", title: "Этап A. Дизайн до постройки", meta: "сейчас",
+    goal: "Новый концепт (24 ноября): туман, ковен из 13, 6–8 зон, 12 могил. Сначала связи и персонажи, потом постройка.",
+    tasks: [
+      ["A1", "Схема связей: 7 зон, 12 могил, дары-ключи — 192 порядка, тупиков нет (ZONES_MAP.md)", "done"],
+      ["A0", "12 даров ковена (школы магии) и медальон с родовым древом", "done"],
+      ["A2", "12 ведьм: имена, характеры, места в доме, станки, кусочки истории (WITCHES.md, черновик)", "done"],
+      ["A3", "Духи и враги: 3 духа на 6 зон (Леший, Сова, Ворон), светлячок-проводник; враги — искажённые звери и мороки (SPIRITS.md)", "done"],
+      ["A4", "История тумана: источник, хронология наступления", "todo"],
+    ] },
+  { key: "s", title: "Этап S. Дом и переходы", meta: "",
+    goal: "Дом и участок — своя сцена с калиткой в лес; важные моменты — страницы гримуара.",
+    tasks: [
+      ["S1", "Общее состояние между сценами: часы, мана, рюкзак, сундук, сохранение", "done"],
+      ["S2", "Сцена «Дом и участок» по композиции арта", "done"],
+      ["S3", "Дом в лесу и калитка-переход; деревня убрана", "done"],
+      ["S4", "Сон и «морок забирает» ведут в дом; у калитки честно", "todo"],
+      ["S5", "Уборка: доска заданий, монеты, остатки деревни", "todo"],
+      ["S6", "Страница гримуара для важных моментов (гравюра, перелистывание)", "todo"],
+    ] },
+  { key: "m", title: "Этап M. Туман и магия", meta: "",
+    goal: "Новое ядро: туман тянет ману днём и ночью, свечи и места силы, простой бой без убийств.",
+    tasks: [
+      ["M1", "Туман: общая сила × ночь, сжигание маны, вид тумана; без свечи — плотный", "done"],
+      ["M2", "«Морок забирает» при нуле — сделано (светлячок уводит домой); предупреждения о мане — нет", "active"],
+      ["M3", "Свеча-расходник (F, островок по силе) и алтари (мороки гасят) — прототип; крафт и рецепты — нет", "active"],
+      ["M4", "Огненная искра (ЛКМ) снимает морок и зажигает алтари; светлячок-проводник (G). Касание врага — нет", "active"],
+      ["M5", "Смягчить стелс: подозрение медленнее, погоня короче", "todo"],
+    ] },
+  { key: "p", title: "Этап P. Пролог", meta: "",
+    goal: "Дневник, первая свеча, первый дух рода, медальон, скрытый гримуар — дом просыпается.",
+    tasks: [
+      ["P1", "Дом открыт, пуст и заброшен; дневник с инструкцией", "todo"],
+      ["P2", "Разбитый улей и старая прялка → первая свеча", "todo"],
+      ["P3", "Обряд: первый дух рода, медальон", "todo"],
+      ["P4", "Скрытый гримуар → первая страница → дом просыпается", "todo"],
+      ["P5", "Гримуар-книга: 12 мест, карта наступления тумана, кусочки истории", "todo"],
+    ] },
+  { key: "z", title: "Этап Z. Первая зона целиком", meta: "вертикальный срез",
+    goal: "Один полный круг: дух леса, могилы, призрак дома, заклинание-ключ — и плейтест.",
+    tasks: [
+      ["Z1", "Зона 1 серыми коробками по схеме связей", "todo"],
+      ["Z2", "Спасение духа леса → туман слабеет, подсказка к могиле", "todo"],
+      ["Z3", "Могила → страница → призыв медальоном → призрак идёт домой", "todo"],
+      ["Z4", "Призрак в доме: место, занятие, станок; дом меняется", "todo"],
+      ["Z5", "Заклинание-ключ открывает путь в зону 2", "todo"],
+      ["Z6", "Плейтест среза", "todo"],
+    ] },
+  { key: "h", title: "Этап H. Хозяйство", meta: "",
+    goal: "Огород, рюкзак, сарай, зелья.",
+    tasks: [
+      ["H1", "Огород: семена, рост, полив, урожай", "todo"],
+      ["H2", "Рюкзак с лимитом и прокачкой", "todo"],
+      ["H3", "Сарай с инструментами", "todo"],
+      ["H4", "Зелья в котле", "todo"],
+    ] },
+  { key: "f", title: "Этап F. Лес", meta: "",
+    goal: "Живой лес и все зоны по схеме связей.",
+    tasks: [
+      ["F1", "Живность: птицы, олени, звери днём", "todo"],
+      ["F2", "Виды одичавших духов", "todo"],
+      ["F3", "Зоны 2–8, их духи и могилы", "todo"],
+      ["F4", "Заклинания-ключи и препятствия", "todo"],
+    ] },
+  { key: "e", title: "Этап E. Финал", meta: "",
+    goal: "Ковен из 13 изгоняет туман; лес свободен.",
+    tasks: [
+      ["E1", "Источник тумана и страница первой ведьмы", "todo"],
+      ["E2", "Финальный ритуал ковена", "todo"],
+      ["E3", "Лес без тумана после финала", "todo"],
+    ] },
+  { key: "debt", title: "Техдолг", meta: "в любой момент, лучше до этапа M",
+    goal: "Правило автора: все настройки игры доступны для правки, не в коде.",
+    tasks: [
+      ["Т5", "Вынести настройки Т2–Т4 из кода в профили (силуэт, глаза духа, сдвиг кадра, зум)", "done"],
+    ] },
+];
+const PARKED = "Отложено: бот для плейтестов, отчёт по телеметрии. Убрано: деревня, доска заданий и монеты (S5). Концепт — CONCEPT_WITCH_HOUSE.md.";
+const NAMES = { done: "готово", active: "в работе", todo: "впереди" };
+
+function phaseState(p) {
+  const s = p.tasks.map(t => t[2]);
+  if (s.every(x => x === "done")) return "done";
+  if (s.some(x => x !== "todo")) return "active";
+  return "todo";
+}
+const track = document.getElementById("track");
+const chapters = document.getElementById("chapters");
+let current = null;
+for (const p of PHASES) {
+  const st = phaseState(p);
+  const done = p.tasks.filter(t => t[2] === "done").length;
+  const seg = document.createElement("div");
+  seg.className = "seg " + st;
+  seg.innerHTML = `${p.title.replace(/^Этап \d+\. /, "")}<span class="pct">${done}/${p.tasks.length}</span>`;
+  track.appendChild(seg);
+
+  const sec = document.createElement("section");
+  sec.className = "chapter" + (p.archived ? " archived" : "");
+  const items = p.tasks.map(([id, text, s]) =>
+    `<li class="${s}"><span class="dot" aria-label="${NAMES[s]}"></span><span class="id">${id}</span><span class="txt">${text}${s === "active" ? "<small>в работе</small>" : ""}</span></li>`).join("");
+  const list = p.archived
+    ? `<details><summary>Показать ${p.tasks.length} пунктов</summary><ul style="margin-top:8px">${items}</ul></details>`
+    : `<ul>${items}</ul>`;
+  sec.innerHTML = `<div class="chhead"><h2>${p.title}</h2><span class="meta">${p.meta ? p.meta + " · " : ""}${done} из ${p.tasks.length}</span></div><p class="goal">${p.goal}</p>${list}`;
+  chapters.appendChild(sec);
+  if (!current) { const a = p.tasks.find(t => t[2] === "active"); if (a) current = { p, a }; }
+}
+const now = document.getElementById("now");
+let next = null;
+if (!current) for (const p of PHASES) { const t = p.tasks.find(t => t[2] === "todo"); if (t) { next = { p, a: t }; break; } }
+now.innerHTML = current
+  ? `<span class="label">Сейчас</span><b>${current.a[0]} · ${current.a[1]}</b><span>${current.p.title}</span>`
+  : next
+    ? `<span class="label">Следующая задача</span><b>${next.a[0]} · ${next.a[1]}</b><span>${next.p.title} · ждёт отмашки</span>`
+    : `<span class="label">Сейчас</span><b>Все задачи выполнены</b>`;
+document.getElementById("updated").textContent = `Обновлено: ${UPDATED}. ${PARKED}`;
+</script>
