@@ -49,6 +49,26 @@ namespace StealthCastle.Isometric3D.EditorTools
             {
                 issues = PieceAuthoring3D.Validate(piece);
             }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button(new GUIContent("▶ Играть этот кусок", "Тестовый забег: старт → этот кусок → выход. После выхода из Play mode вернёт сюда")))
+                {
+                    var data = SyncedData(piece);
+                    if (data != null) TestRun3DLauncher.Play(new[] { data });
+                    GUIUtility.ExitGUI(); // Сцена сменилась — дорисовывать старый инспектор нельзя
+                }
+                if (GUILayout.Button(new GUIContent("+ В тестовую цепочку", "Добавить в конец цепочки; цепочка и запуск — в инспекторе генератора сцены забега")))
+                {
+                    var data = SyncedData(piece);
+                    if (data != null)
+                    {
+                        var chain = TestRun3D.LoadChain();
+                        chain.Add(data);
+                        TestRun3D.SaveChain(chain);
+                        Debug.Log($"[TestRun] Цепочка: {string.Join(" → ", chain.ConvertAll(p => p.name))}");
+                    }
+                }
+            }
             if (issues != null)
             {
                 if (issues.Count == 0) EditorGUILayout.HelpBox("Проблем не найдено.", MessageType.Info);
@@ -142,6 +162,18 @@ namespace StealthCastle.Isometric3D.EditorTools
         private void OnDisable()
         {
             if (walkabilityMesh != null) DestroyImmediate(walkabilityMesh);
+        }
+
+        /// <summary>PieceData куска, обновлённые перед игрой (проёмы и тег могли поменяться)</summary>
+        private static PieceData3D SyncedData(LevelPiece3D piece)
+        {
+            var path = PieceAuthoring3D.PrefabPathOf(piece.gameObject);
+            if (string.IsNullOrEmpty(path))
+            {
+                EditorUtility.DisplayDialog("Кусок не сохранён", "Сначала сохрани кусок как префаб (или открой префаб двойным кликом).", "OK");
+                return null;
+            }
+            return PieceAuthoring3D.SyncData(piece, path);
         }
 
         private static void AddButton(LevelPiece3D piece, string label, GameObject prefab, Vector3 localPosition)

@@ -16,8 +16,8 @@ namespace StealthCastle.Isometric3D.Hub
         }
 
         [SerializeField] private Kind kind = Kind.StartRun;
-        [SerializeField] private string title = "Map Table";
-        [SerializeField] private string prompt = "Plan the heist";
+        [SerializeField] private string title = "Стол с картой";
+        [SerializeField] private string prompt = "Спланировать вылазку";
         [SerializeField] private float radius = 2.2f;
 
         public Kind StationKind => kind;

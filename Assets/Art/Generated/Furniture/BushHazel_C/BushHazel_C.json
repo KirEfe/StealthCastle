@@ -1,0 +1,7 @@
+{
+ "collider": "capsule",
+ "like": "BushHazel",
+ "ink": "nature",
+ "radius": 0.38,
+ "sockets": {}
+}

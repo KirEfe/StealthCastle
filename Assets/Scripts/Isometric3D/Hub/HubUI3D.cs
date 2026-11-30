@@ -74,8 +74,8 @@ namespace StealthCastle.Isometric3D.Hub
 
         public void SetStatus(int stash, string artifactName)
         {
-            stashText.text = $"Stash: {stash} loot";
-            artifactText.text = $"Artifact: {(string.IsNullOrEmpty(artifactName) ? "none" : artifactName)}";
+            stashText.text = $"Тайник: {stash} добычи";
+            artifactText.text = $"Артефакт: {(string.IsNullOrEmpty(artifactName) ? "нет" : artifactName)}";
         }
 
         /// <summary>Подсказка внизу экрана; null — скрыть</summary>

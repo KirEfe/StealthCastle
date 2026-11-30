@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 860" width="1180" height="860" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1180" height="860" fill="#faf6ee"/>
+<text x="20" y="30" font-size="18" font-weight="600">Дом v5 — дом в пне (L9.3)</text>
+<text x="20" y="50" font-size="11" fill="#555">Пень Ø 12 м, комната Ø 10 м, пол +0,45 м. Север вверху; камера смотрит на северо-восток (↗). 1 клетка = 1 м</text>
+<line x1="60" y1="700" x2="60" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="700" x2="660" y2="700" stroke="#000" stroke-opacity="0.05"/>
+<line x1="90" y1="700" x2="90" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="670" x2="660" y2="670" stroke="#000" stroke-opacity="0.05"/>
+<line x1="120" y1="700" x2="120" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="640" x2="660" y2="640" stroke="#000" stroke-opacity="0.05"/>
+<line x1="150" y1="700" x2="150" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="610" x2="660" y2="610" stroke="#000" stroke-opacity="0.05"/>
+<line x1="180" y1="700" x2="180" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="580" x2="660" y2="580" stroke="#000" stroke-opacity="0.05"/>
+<line x1="210" y1="700" x2="210" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="550" x2="660" y2="550" stroke="#000" stroke-opacity="0.05"/>
+<line x1="240" y1="700" x2="240" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="520" x2="660" y2="520" stroke="#000" stroke-opacity="0.05"/>
+<line x1="270" y1="700" x2="270" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="490" x2="660" y2="490" stroke="#000" stroke-opacity="0.05"/>
+<line x1="300" y1="700" x2="300" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="460" x2="660" y2="460" stroke="#000" stroke-opacity="0.05"/>
+<line x1="330" y1="700" x2="330" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="430" x2="660" y2="430" stroke="#000" stroke-opacity="0.05"/>
+<line x1="360" y1="700" x2="360" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="400" x2="660" y2="400" stroke="#000" stroke-opacity="0.05"/>
+<line x1="390" y1="700" x2="390" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="370" x2="660" y2="370" stroke="#000" stroke-opacity="0.05"/>
+<line x1="420" y1="700" x2="420" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="340" x2="660" y2="340" stroke="#000" stroke-opacity="0.05"/>
+<line x1="450" y1="700" x2="450" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="310" x2="660" y2="310" stroke="#000" stroke-opacity="0.05"/>
+<line x1="480" y1="700" x2="480" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="280" x2="660" y2="280" stroke="#000" stroke-opacity="0.05"/>
+<line x1="510" y1="700" x2="510" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="250" x2="660" y2="250" stroke="#000" stroke-opacity="0.05"/>
+<line x1="540" y1="700" x2="540" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="220" x2="660" y2="220" stroke="#000" stroke-opacity="0.05"/>
+<line x1="570" y1="700" x2="570" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="190" x2="660" y2="190" stroke="#000" stroke-opacity="0.05"/>
+<line x1="600" y1="700" x2="600" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<line x1="60" y1="160" x2="660" y2="160" stroke="#000" stroke-opacity="0.05"/>
+<g transform="rotate(-45 330 430)"><rect x="45.0" y="-32.0" width="570" height="630" fill="none" stroke="#b03030" stroke-dasharray="6 4" opacity="0.45"/></g>
+<text x="495.0" y="688.0" font-size="10" fill="#b03030">кадр 19 × 21 м от героини в центре (повёрнут к ↗)</text>
+<rect x="492.0" y="355.0" width="135.0" height="150.0" fill="#e3d3ec" stroke="#4a3b2a" stroke-width="2"/>
+<text x="568.5" y="418.0" font-size="11" text-anchor="middle">пристройка</text>
+<text x="568.5" y="439.0" font-size="10" text-anchor="middle">кабинет Омелы</text>
+<text x="568.5" y="457.0" font-size="9" text-anchor="middle" fill="#555">стол обряда</text>
+<circle cx="330" cy="430" r="180.0" fill="#8a6a4a" stroke="#4a3b2a" stroke-width="2"/>
+<circle cx="330" cy="430" r="150.0" fill="#f3e6cf" stroke="#4a3b2a"/>
+<path d="M 213.32738110421968 313.3273811042196 A 165.0 165.0 0 0 0 446.6726188957803 546.6726188957804" fill="none" stroke="#f0c060" stroke-width="8" opacity="0.7"/>
+<text x="183.62889629438462" y="576.3711037056154" font-size="10" text-anchor="end" fill="#8a6a10">ближняя дуга 135–315°: цоколь 0,64 м (Д19)</text>
+<polygon points="478,404 475,391 471,379 466,367 460,355 453,344 445,334 436,324 426,315 416,307 405,300 393,294 381,289 369,285 356,282 343,281 335,370 340,371 346,372 351,374 355,376 360,378 364,381 369,384 372,388 376,391 379,396 382,400 384,405 386,409 388,414 389,420" fill="#c8b08a" fill-opacity="0.55" stroke="#6a4a2a" stroke-dasharray="5 3"/>
+<text x="522.0" y="232.0" font-size="10">полати +2,6 м (стремянка у камина)</text>
+<text x="522.0" y="246.0" font-size="10">наверху: травы Ветреницы, прялка, зеркало Земляники</text>
+<line x1="436.06601717798213" y1="323.93398282201787" x2="519.0" y2="232.0" stroke="#6a4a2a" stroke-width="1"/>
+<path d="M 300.460120384739 592.33420931004 A 165.0 165.0 0 0 0 359.53987961526104 592.33420931004" fill="none" stroke="#f3e6cf" stroke-width="34"/>
+<rect x="285.0" y="610.0" width="90" height="66.0" fill="#bfa98a" stroke="#4a3b2a"/>
+<text x="330" y="646.0" font-size="10" text-anchor="middle">крыльцо на корнях, 3 ступени · дверь 1,8 м ↓ юг</text>
+<rect x="303.0" y="490.0" width="54.0" height="90" fill="#fff8e8" fill-opacity="0.7" stroke="#b0a070" stroke-dasharray="3 2"/>
+<text x="330" y="532.0" font-size="9" text-anchor="middle">свободно 3 м</text>
+<circle cx="396.0" cy="622.0" r="18.0" fill="#5a4a6a"/>
+<text x="418.0" y="626.0" font-size="9">ниша в корнях: котёл-примета (декор)</text>
+<circle cx="330" cy="430" r="54.0" fill="#e9d9a8" stroke="#a08850"/>
+<text x="330" y="434" font-size="10" text-anchor="middle">круглый ковёр</text>
+<text x="330" y="447" font-size="9" text-anchor="middle" fill="#555">середина свободна</text>
+<circle cx="318.7569091855521" cy="301.49088394616484" r="19.5" fill="#d9784a" stroke="#333"/>
+<text x="304.7569091855521" y="305.49088394616484" font-size="10" text-anchor="end">камин · котёл · гримуар в нише</text>
+<circle cx="314.8926085429771" cy="344.3217254879379" r="16.5" fill="#e0a040" stroke="#333"/>
+<text x="300.8926085429771" y="348.3217254879379" font-size="10" text-anchor="end">Рябина</text>
+<circle cx="208.49335934427785" cy="378.42349103941586" r="13.5" fill="#9cc49a" stroke="#333"/>
+<text x="194.49335934427785" y="382.42349103941586" font-size="10" text-anchor="end">полки, лечебница</text>
+<circle cx="205.96057405626007" cy="475.1466589189883" r="13.5" fill="#8fbf6a" stroke="#333"/>
+<text x="191.96057405626007" y="479.1466589189883" font-size="10" text-anchor="end">окно: рассада (Земляника)</text>
+<circle cx="252.42665410896706" cy="529.2893549544469" r="12.0" fill="#b98c5a" stroke="#333"/>
+<text x="238.42665410896706" y="533.2893549544469" font-size="10" text-anchor="end">стол: дневник (пролог)</text>
+<circle cx="416.31784822029266" cy="525.8656824865839" r="12.0" fill="#a88a64" stroke="#333"/>
+<text x="430.31784822029266" y="529.8656824865839" font-size="10" text-anchor="start">сундук · карта леса</text>
+<circle cx="421.92533317427734" cy="352.8654868376153" r="13.5" fill="#c9a0a0" stroke="#333"/>
+<text x="435.92533317427734" y="356.8654868376153" font-size="10" text-anchor="start">под полатями: кровать героини</text>
+<circle cx="360.3683923364218" cy="298.46004125399327" r="7.5" fill="#c8b08a" stroke="#333"/>
+<circle cx="264.435663811973" cy="351.86346680186426" r="9.0" fill="#7a8aa8" stroke="#333"/>
+<text x="250.43566381197297" y="355.86346680186426" font-size="10" text-anchor="end">люк ↓ погреб</text>
+<path d="M 300.49462885831264 319.8844558030462 A 114.0 114.0 0 0 0 216.433804417541 420.064245326767" fill="none" stroke="#7a8aa8" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="274.8448000954336" y="383.71929210256917" font-size="9" fill="#4a5a78" text-anchor="middle">погреб в корнях −2,6 м: алтарь Калины</text>
+<line x1="90" y1="670" x2="150" y2="610" stroke="#b03030" stroke-width="2"/>
+<text x="78.0" y="679.0" font-size="10" fill="#b03030">камера ↗</text>
+<text x="760" y="332.0" font-size="14" font-weight="600">Участок 30 × 24 м (масштаб 1:3)</text>
+<rect x="760" y="350" width="300" height="240" fill="#cfe0b4" stroke="#4a3b2a"/>
+<rect x="984" y="435" width="45" height="50" fill="#e3d3ec" stroke="#4a3b2a"/>
+<circle cx="930" cy="460" r="60" fill="#8a6a4a" stroke="#4a3b2a"/>
+<circle cx="930" cy="460" r="50" fill="#e7cfa4" stroke="#4a3b2a"/>
+<text x="930" y="407" font-size="9" text-anchor="middle">пень</text>
+<rect x="915" y="520" width="30" height="22" fill="#bfa98a" stroke="#4a3b2a"/>
+<rect x="775" y="440" width="60" height="70" fill="#a6c97a" stroke="#4a3b2a"/>
+<text x="805" y="478" font-size="9" text-anchor="middle">огород</text>
+<circle cx="815" cy="395" r="12" fill="#8cc0dc" stroke="#4a3b2a"/>
+<text x="815" y="380" font-size="9" text-anchor="middle">колодец</text>
+<circle cx="829" cy="374" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="818" cy="383" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="811" cy="396" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="808" cy="410" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="811" cy="424" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="818" cy="437" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="829" cy="446" r="4" fill="#9a9aa8" stroke="#4a3b2a"/>
+<circle cx="850" cy="410" r="6" fill="#d9c8e8" stroke="#4a3b2a"/>
+<text x="850" y="401" font-size="9" text-anchor="middle">круг камней · могила Рябины</text>
+<circle cx="800" cy="550" r="7" fill="#e0b860" stroke="#4a3b2a"/>
+<text x="800" y="540" font-size="9" text-anchor="middle">улей</text>
+<rect x="864" y="587" width="30" height="6" fill="#7a5a32" stroke="#4a3b2a"/>
+<text x="879" y="593" font-size="9" text-anchor="middle">калитка</text>
+<polyline points="879,590 930,542" stroke="#d8c9a8" stroke-width="6" fill="none"/>
+<text x="760" y="608.0" font-size="10" fill="#555">Высокое (обломанный край пня 6–7 м, конус 8 м) — к северо-востоку; двор — к западу и югу (К1, Д13)</text>
+</svg>

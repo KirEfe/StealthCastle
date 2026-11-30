@@ -168,7 +168,7 @@ namespace StealthCastle.Isometric3D.Setup
             textRect.anchoredPosition = Vector2.zero;
             
             var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.text = "Level: 1";
+            text.text = "Уровень: 1";
             text.fontSize = 24;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
@@ -209,7 +209,7 @@ namespace StealthCastle.Isometric3D.Setup
             textRect.sizeDelta = Vector2.zero;
 
             var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.text = "Loot: 0";
+            text.text = "Добыча: 0";
             text.fontSize = 22;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
@@ -301,7 +301,7 @@ namespace StealthCastle.Isometric3D.Setup
             textRect.anchoredPosition = Vector2.zero;
             
             var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.text = "Game Over!\n\nPress Space to restart";
+            text.text = "Поймали!\n\nПРОБЕЛ — заново";
             text.fontSize = 36;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
@@ -342,7 +342,7 @@ namespace StealthCastle.Isometric3D.Setup
             textRect.anchoredPosition = Vector2.zero;
             
             var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.text = "Level Complete!\n\nPress Space to continue";
+            text.text = "Уровень пройден!\n\nПРОБЕЛ — дальше";
             text.fontSize = 36;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
@@ -383,7 +383,7 @@ namespace StealthCastle.Isometric3D.Setup
             textRect.anchoredPosition = Vector2.zero;
             
             var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.text = "PAUSED\n\nPress ESC to continue";
+            text.text = "ПАУЗА\n\nESC — продолжить";
             text.fontSize = 36;
             text.color = Color.white;
             text.alignment = TextAlignmentOptions.Center;
@@ -428,7 +428,7 @@ namespace StealthCastle.Isometric3D.Setup
             nameRect.anchoredPosition = new Vector2(0f, -8f);
             
             var nameText = nameGo.AddComponent<TextMeshProUGUI>();
-            nameText.text = "Artifact Name";
+            nameText.text = "Название артефакта";
             nameText.fontSize = 20;
             nameText.color = new Color(1f, 0.8f, 0f); // Золотой
             nameText.alignment = TextAlignmentOptions.Center;
@@ -445,7 +445,7 @@ namespace StealthCastle.Isometric3D.Setup
             descRect.anchoredPosition = new Vector2(0f, 8f);
             
             var descText = descGo.AddComponent<TextMeshProUGUI>();
-            descText.text = "Artifact description goes here...";
+            descText.text = "Описание артефакта";
             descText.fontSize = 16;
             descText.color = Color.white;
             descText.alignment = TextAlignmentOptions.Top;

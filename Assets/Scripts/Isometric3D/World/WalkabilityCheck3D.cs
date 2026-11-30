@@ -72,6 +72,15 @@ namespace StealthCastle.Isometric3D.World
                 points.Add(("спавн", grid.NearestWalkable(spawn.transform.position, TargetSearchRadius)));
             foreach (var exit in piece.GetComponentsInChildren<LevelExit3D>(true))
                 points.Add(("выход", grid.NearestWalkable(exit.transform.position, TargetSearchRadius)));
+            foreach (var closet in piece.GetComponentsInChildren<Closet3D>(true))
+            {
+                // Свободная клетка внутри комнаты: путь к ней идёт только через проём кладовой
+                // Цель — любое место внутри, где можно стоять свободно; узкую клетку берём, только если других нет
+                var inside = grid.NearestWalkable(closet.WorldBounds.center, 2f,
+                                 c => closet.Contains(grid.CellCenter(c)) && grid[c] == WalkabilityGrid3D.Cell.Free)
+                             ?? grid.NearestWalkable(closet.WorldBounds.center, 2f, c => closet.Contains(grid.CellCenter(c)));
+                points.Add(("кладовая", inside));
+            }
 
             Connect(report, points);
             CheckReach(piece, report, points.Count > 0 ? points[0].cell : null);
@@ -157,7 +166,7 @@ namespace StealthCastle.Isometric3D.World
             var report = new Report();
             if (pieces.Count == 0)
             {
-                report.issues.Add("No level pieces");
+                report.issues.Add("Нет кусков уровня");
                 return report;
             }
 
@@ -176,9 +185,9 @@ namespace StealthCastle.Isometric3D.World
             var grid = WalkabilityGrid3D.Build(pieces[0].gameObject.scene.GetPhysicsScene(), area, settings);
             report.grid = grid;
 
-            var points = new List<(string name, Vector2Int? cell)> { ("start", grid.NearestWalkable(start, TargetSearchRadius)) };
+            var points = new List<(string name, Vector2Int? cell)> { ("старт", grid.NearestWalkable(start, TargetSearchRadius)) };
             for (int i = 0; i < exits.Count; i++)
-                points.Add((exits.Count > 1 ? $"exit {i + 1}" : "exit", grid.NearestWalkable(exits[i], TargetSearchRadius)));
+                points.Add((exits.Count > 1 ? $"выход {i + 1}" : "выход", grid.NearestWalkable(exits[i], TargetSearchRadius)));
             Connect(report, points);
             return report;
         }

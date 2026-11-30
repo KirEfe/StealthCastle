@@ -19,6 +19,12 @@ namespace StealthCastle.Isometric3D.Mechanics
 
         [Header("Timing Settings")]
         [SerializeField] private float disguiseDuration = 6f; // Время маскировки
+
+        [Header("Cooldown (GDD 4.1)")]
+        [SerializeField] private float cooldownBase = 2f;          // Откат после любой формы
+        [SerializeField] private float cooldownPerSecond = 1f;     // + за каждую секунду в форме: ранний выход — короткий откат
+        [SerializeField] private float forcedRevealPenalty = 2f;   // + если форму сорвал таймер
+        [SerializeField] private float shakeWarning = 1.5f;        // Форма дрожит последние N секунд
         [SerializeField] private bool allowCrawling = true; // GDD: медленное движение в маскировке разрешено
         [SerializeField] private float scanRadius = 2f; // Радиус сканирования предметов
 
@@ -47,6 +53,12 @@ namespace StealthCastle.Isometric3D.Mechanics
         private DisguisableProp3D activeProp;
 
         private float scanTimer;
+        private float formStartTime;
+        private float cooldownTimer;
+        private float cooldownTotal;
+        private string denial = "";
+        private float denialTime = -10f;
+        private bool formInClosetChase; // Форма взята в кладовой во время погони — откат её не касался
 
         /// <summary>Замаскирован ли игрок</summary>
         public bool IsDisguised => phase == DisguisePhase.Disguised;
@@ -66,6 +78,21 @@ namespace StealthCastle.Isometric3D.Mechanics
         /// <summary>Радиус поиска предметов для маскировки</summary>
         public float ScanRadius => scanRadius;
 
+        /// <summary>Сколько секунд ещё нельзя превратиться (0 — можно)</summary>
+        public float CooldownRemaining => Mathf.Max(0f, cooldownTimer);
+        public float CooldownTotal => cooldownTotal;
+        /// <summary>Последний отказ в превращении (для HUD): текст и время</summary>
+        public string Denial => denial;
+        public bool DenialVisible => Time.time - denialTime < 1.5f;
+
+        public void SetCooldown(float baseSeconds, float perSecond, float timeoutPenalty, float shakeSeconds)
+        {
+            cooldownBase = baseSeconds;
+            cooldownPerSecond = perSecond;
+            forcedRevealPenalty = timeoutPenalty;
+            shakeWarning = shakeSeconds;
+        }
+
         private void Awake()
         {
             playerController = GetComponent<Player.PlayerController3D>();
@@ -75,7 +102,7 @@ namespace StealthCastle.Isometric3D.Mechanics
             // Кэшируем слои
             originalPlayerLayer = gameObject.layer;
             disguisedPlayerLayer = LayerMask.NameToLayer(disguisedLayerName);
-            
+
             if (disguisedPlayerLayer == -1)
             {
                 Debug.LogError($"[DisguiseSystem3D] Layer '{disguisedLayerName}' not found! Create it in Project Settings -> Tags & Layers.");
@@ -100,16 +127,17 @@ namespace StealthCastle.Isometric3D.Mechanics
 
         private void Update()
         {
+            if (cooldownTimer > 0f) cooldownTimer -= Time.deltaTime;
             switch (phase)
             {
                 case DisguisePhase.Idle:
                     TryBeginScanning();
                     break;
-                
+
                 case DisguisePhase.Scanning:
                     UpdateScanning();
                     break;
-                
+
                 case DisguisePhase.Disguised:
                     UpdateDisguised();
                     break;
@@ -121,30 +149,106 @@ namespace StealthCastle.Isometric3D.Mechanics
         /// </summary>
         private void TryBeginScanning()
         {
-            if (inputSystem == null) return;
+            if (inputSystem == null || !inputSystem.InteractPressed) return;
+            // E у кровати, сундука, доски — это их действие, не маскировка (баг плейтеста W7)
+            if (World.WorldInteractable3D.AnyNear) return;
 
-            // Начало сканирования при зажатии Interact
-            if (inputSystem.InteractHeld)
+            // Одна кнопка: нажал и отпустил — превращение в ближайший предмет (кандидаты отсортированы по дистанции).
+            // Держишь — можно выбрать другой стрелками, превращение при отпускании
+            if (!CanTransform(out string reason))
             {
-                scanTimer += Time.deltaTime;
-                
-                // Периодическое сканирование
-                if (scanTimer >= scanInterval)
-                {
-                    scanTimer = 0f;
-                    RefreshCandidates();
-                }
-
-                // Если есть кандидаты, начинаем выбор
-                if (candidates.Count > 0)
-                {
-                    BeginSelection();
-                }
+                Deny(reason);
+                return;
             }
+            scanTimer = 0f;
+            RefreshCandidates();
+            if (candidates.Count > 0) BeginSelection();
+            else Deny("nothing_near");
+        }
+
+        private void TryConfirmSelected()
+        {
+            if (selectedIndex < 0 || selectedIndex >= candidates.Count)
+            {
+                CancelToIdle();
+                return;
+            }
+            if (CanTransform(out string reason)) ConfirmDisguise(candidates[selectedIndex]);
             else
             {
-                scanTimer = 0f;
+                CancelToIdle();
+                Deny(reason);
             }
+        }
+
+        /// <summary>Кандидат под курсором: сначала луч по коллайдерам, при промахе — ближайший к курсору на экране (до 60 px при 720p)</summary>
+        private int CandidateUnderMouse(Vector2 screenPoint)
+        {
+            var cam = Camera.main;
+            if (cam == null) return -1;
+
+            var hits = Physics.RaycastAll(cam.ScreenPointToRay(screenPoint), 200f, ~0, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
+            {
+                var prop = hit.collider.GetComponentInParent<DisguisableProp3D>();
+                int index = prop != null ? candidates.IndexOf(prop) : -1;
+                if (index >= 0) return index;
+            }
+
+            float limit = 60f * Screen.height / 720f;
+            float bestSqr = limit * limit;
+            int best = -1;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (candidates[i] == null) continue;
+                var screen = cam.WorldToScreenPoint(candidates[i].transform.position + Vector3.up * 0.5f);
+                if (screen.z < 0f) continue;
+                float sqr = ((Vector2)screen - screenPoint).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = i;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Идёт выбор предмета (E зажата)</summary>
+        public bool IsSelecting => phase == DisguisePhase.Scanning;
+
+        /// <summary>
+        /// Правила ГДД: в погоне превратиться можно только в кладовой, и откат там не действует;
+        /// вне погони — только когда прошёл откат
+        /// </summary>
+        public bool CanTransform(out string reason)
+        {
+            bool chasing = Enemies.EnemyAI3D.AnyChasing;
+            bool inCloset = InCloset();
+            reason = "";
+            if (chasing && !inCloset) { reason = "chase"; return false; }
+            if (chasing) return true;
+            if (cooldownTimer > 0f) { reason = "cooldown"; return false; }
+            return true;
+        }
+
+        private bool InCloset()
+        {
+            foreach (var closet in FindObjectsByType<World.Closet3D>(FindObjectsSortMode.None))
+                if (closet.Contains(transform.position)) return true;
+            return false;
+        }
+
+        private void Deny(string reason)
+        {
+            denial = reason switch
+            {
+                "chase" => "Погоня: форма только в кладовой",
+                "cooldown" => $"Откат: ещё {CooldownRemaining:0.0} с",
+                _ => "Рядом нет предметов",
+            };
+            denialTime = Time.time;
+            Core.Telemetry3D.Event("form_denied").Str("reason", reason).Num("cooldown", CooldownRemaining).At(transform.position).Send();
         }
 
         /// <summary>
@@ -158,7 +262,7 @@ namespace StealthCastle.Isometric3D.Mechanics
             phaseTimer = selectionDuration;
             selectedIndex = 0;
             UpdateHighlights();
-            
+
             Debug.Log($"[DisguiseSystem3D] Scanning: {candidates.Count} props found. Release Interact to disguise.");
         }
 
@@ -167,17 +271,31 @@ namespace StealthCastle.Isometric3D.Mechanics
         /// </summary>
         private void UpdateScanning()
         {
+            // Мышь (как в 2D-версии): курсор над подсвеченным предметом выбирает его, левый клик — превращение.
+            // Выбор меняется только когда мышь двигается — Q / Tab продолжают работать
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                if (mouse.delta.ReadValue().sqrMagnitude > 0.01f)
+                {
+                    int hovered = CandidateUnderMouse(mouse.position.ReadValue());
+                    if (hovered >= 0 && hovered != selectedIndex)
+                    {
+                        selectedIndex = hovered;
+                        UpdateHighlights();
+                    }
+                }
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    TryConfirmSelected();
+                    return;
+                }
+            }
+
             // Отпускание Interact - маскировка в выбранный предмет
             if (inputSystem != null && inputSystem.InteractReleased)
             {
-                if (selectedIndex >= 0 && selectedIndex < candidates.Count)
-                {
-                    ConfirmDisguise(candidates[selectedIndex]);
-                }
-                else
-                {
-                    CancelToIdle();
-                }
+                TryConfirmSelected();
                 return;
             }
 
@@ -187,7 +305,7 @@ namespace StealthCastle.Isometric3D.Mechanics
             {
                 scanTimer = 0f;
                 RefreshCandidates();
-                
+
                 if (candidates.Count == 0)
                 {
                     CancelToIdle();
@@ -226,20 +344,24 @@ namespace StealthCastle.Isometric3D.Mechanics
             phaseTimer -= Time.deltaTime;
             if (phaseTimer <= 0f)
             {
-                RemoveDisguise("Disguise time expired.");
+                RemoveDisguise("Disguise time expired.", "timeout");
                 return;
             }
+
+            // Последние секунды форма дрожит — предупреждение до принудительного раскрытия
+            if (disguiseVisual != null)
+                disguiseVisual.SetShake(shakeWarning > 0f ? Mathf.Clamp01(1f - phaseTimer / shakeWarning) : 0f);
 
             // Снятие маскировки по нажатию
             if (inputSystem != null && inputSystem.InteractPressed)
             {
-                RemoveDisguise("Disguise removed manually.");
+                RemoveDisguise("Disguise removed manually.", "manual");
             }
 
             // Снятие маскировки при движении — только если ползание выключено
             if (!allowCrawling && IsMoving)
             {
-                RemoveDisguise("Disguise broken by movement.");
+                RemoveDisguise("Disguise broken by movement.", "moved");
             }
         }
 
@@ -269,6 +391,11 @@ namespace StealthCastle.Isometric3D.Mechanics
 
             phase = DisguisePhase.Disguised;
             phaseTimer = disguiseDuration;
+            formStartTime = Time.time;
+            formInClosetChase = Enemies.EnemyAI3D.AnyChasing && InCloset();
+            Core.Telemetry3D.CountForm();
+            Core.Telemetry3D.Event("form_start").Str("prop", FormName(prop)).Bool("chase", formInClosetChase)
+                .At(transform.position).Send();
 
             // Переключаем физический слой
             if (disguisedPlayerLayer != -1)
@@ -283,9 +410,34 @@ namespace StealthCastle.Isometric3D.Mechanics
         /// <summary>
         /// Снятие маскировки
         /// </summary>
-        public void RemoveDisguise(string reason)
+        /// <summary>Имя формы для телеметрии: проп часто висит на дочернем «Mesh», а смысл несёт родитель (Crate, Barrel)</summary>
+        private static string FormName(DisguisableProp3D prop)
+        {
+            var t = prop.transform;
+            while (t.parent != null && (t.name == "Mesh" || t.name == "Model")) t = t.parent;
+            return t.name.Replace("(Clone)", "");
+        }
+
+        /// <param name="end">Код причины для телеметрии: timeout, manual, moved, forced, input_off</param>
+        public void RemoveDisguise(string reason, string end = "other")
         {
             Debug.Log($"[DisguiseSystem3D] {reason}");
+            bool wasDisguised = phase == DisguisePhase.Disguised;
+            if (wasDisguised)
+            {
+                // Откат: база + время в форме (ранний выход — короткий откат) + штраф, если сорвал таймер
+                float used = Time.time - formStartTime;
+                cooldownTotal = cooldownBase + cooldownPerSecond * used + (end == "timeout" ? forcedRevealPenalty : 0f);
+                cooldownTimer = cooldownTotal;
+                Core.Telemetry3D.Event("form_end")
+                    .Str("end", end)
+                    .Str("prop", activeProp != null ? FormName(activeProp) : "")
+                    .Num("duration", used)
+                    .Num("cooldown", cooldownTotal)
+                    .Bool("chase", formInClosetChase)
+                    .At(transform.position)
+                    .Send();
+            }
 
             // Возвращаем физический слой
             if (layerSwitched && originalPlayerLayer != -1)
@@ -294,10 +446,12 @@ namespace StealthCastle.Isometric3D.Mechanics
             }
             layerSwitched = false;
 
-            // Очищаем визуал
+            // Очищаем визуал; сорванная таймером форма лопается — комичное раскрытие (ГДД 4.1)
             if (disguiseVisual != null)
             {
+                disguiseVisual.SetShake(0f);
                 disguiseVisual.ClearDisguise();
+                if (wasDisguised && end == "timeout") disguiseVisual.PlayRevealPop();
             }
 
             // Освобождаем проп
@@ -424,7 +578,7 @@ namespace StealthCastle.Isometric3D.Mechanics
         {
             if (IsDisguised)
             {
-                RemoveDisguise("Forced disguise removal.");
+                RemoveDisguise("Forced disguise removal.", "forced");
             }
         }
 

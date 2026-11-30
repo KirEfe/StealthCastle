@@ -230,6 +230,8 @@ namespace StealthCastle.Isometric3D.EditorTools
 
         // --- Проверка ---------------------------------------------------------------------------
 
+        public const int MinClosetProps = 3;
+
         /// <summary>Проблемы куска, из-за которых он соберётся неправильно или будет неиграбельным</summary>
         public static List<string> Validate(LevelPiece3D piece)
         {
@@ -247,6 +249,34 @@ namespace StealthCastle.Isometric3D.EditorTools
                 issues.Add("Стартовый кусок без точки спавна игрока.");
             if (piece.PieceTag == PieceData3D.Tag.Exit && piece.GetComponentInChildren<LevelExit3D>(true) == null)
                 issues.Add("Кусок-выход без LevelExit.");
+            if (piece.PieceTag == PieceData3D.Tag.Fork)
+            {
+                // Вход + три выхода с наградами: у развилки все четыре проёма и табличка над каждым
+                if (doors.Count < 4) issues.Add("Развилке нужны все 4 проёма: один вход и три выхода.");
+                var signs = new HashSet<ConnectionPoint3D.Dir>();
+                foreach (var sign in piece.GetComponentsInChildren<ExitSign3D>(true)) signs.Add(sign.Door);
+                foreach (var dir in doors)
+                    if (!signs.Contains(dir)) issues.Add($"Развилка: нет таблички награды над проёмом {dir} (ExitSign3D).");
+            }
+            if (piece.PieceTag == PieceData3D.Tag.Closet)
+            {
+                // Точка спасения: комната с проёмом и минимум 3 предмета внутри — иначе обыск почти всегда находит
+                var closet = piece.GetComponentInChildren<Closet3D>(true);
+                if (closet == null) issues.Add("Кусок-кладовая без Closet3D (комната кладовой).");
+                else
+                {
+                    int inside = 0;
+                    foreach (var prop in piece.GetComponentsInChildren<Mechanics.DisguisableProp3D>(true))
+                        if (closet.Contains(prop.transform.position)) inside++;
+                    if (inside < MinClosetProps) issues.Add($"Кладовая: внутри {inside} предмет(ов), нужно не меньше {MinClosetProps}.");
+                }
+            }
+            if (piece.PieceTag == PieceData3D.Tag.Corridor)
+            {
+                // Переход — отдых между комнатами со стражей (H1): стражи нет, проходов минимум два
+                if (piece.GetComponentInChildren<EnemyAI3D>(true) != null) issues.Add("В переходе стоит страж — переход должен быть пустым (отдых между комнатами).");
+                if (doors.Count < 2) issues.Add("Переходу нужно минимум 2 проёма.");
+            }
             if (piece.PieceTag == PieceData3D.Tag.Start && piece.GetComponentInChildren<EnemyAI3D>(true) != null)
                 issues.Add("В стартовом куске стоит страж — старт должен быть безопасным.");
 

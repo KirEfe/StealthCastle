@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efff30dbb4bc8d44a8a15e4b252cc9bd, type: 3}
+  m_Name: BalanceProfile3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Core.BalanceProfile3D
+  overrideGuards: 1
+  visionRange: 4.5
+  fovDegrees: 70
+  patrolSpeed: 2
+  chaseSpeed: 4.5
+  waitAtWaypoint: 2
+  lookBackDuration: 1
+  turnSpeed: 200
+  loseSightTime: 2
+  searchDuration: 4
+  crawlDetectDistance: 2
+  spiritEyeHeight: 2
+  guardEyeHeight: 1.6
+  visionVerticalRange: 3
+  silhouetteChest: 0.65
+  silhouetteHead: 0.85
+  crouchLow: 0.35
+  crouchHigh: 0.5
+  formLow: 0.35
+  formHigh: 0.75
+  suspicionNear: 0.5
+  suspicionFar: 2.5
+  suspicionEdge: 0.5
+  suspicionForm: 1.5
+  suspicionCheck: 0.25
+  suspicionReaction: 0.6
+  suspicionAlerted: 1.5
+  suspicionDecayDelay: 1.5
+  suspicionDecay: 0.15
+  walkSpeed: 2.5
+  runSpeed: 4.5
+  crawlSpeed: 1.5
+  slowSpeed: 1.2
+  noiseSlow: 0.5
+  noiseWalk: 3.5
+  noiseRun: 6.5
+  noiseCheckMin: 5
+  noiseCheckMax: 8
+  breath: 6
+  formCooldownBase: 2
+  formCooldownPerSecond: 1
+  forcedRevealPenalty: 2
+  shakeWarning: 1.5
+  scanRadius: 2
+  dayLength: 480
+  nightLength: 360
+  duskTransition: 8
+  duskWarning: 30
+  manaMax: 100
+  fireflyDrain: 0.8
+  manaRegenHome: 25
+  manaRegenDay: 0
+  moonflowerMana: 15
+  piecesFirstLevel: 4
+  piecesPerLevel: 0.5
+  maxPieces: 9
+  piecesSpread: 1
+  targetDifficulty:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 0.2
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 6
+      value: 0.75
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  difficultyFocus: 0.3
+  visionGrowthPerLevel: 0.04
+  speedGrowthPerLevel: 0.03
+  growthCapLevel: 8

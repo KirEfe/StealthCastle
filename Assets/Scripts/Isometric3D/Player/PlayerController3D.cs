@@ -14,6 +14,11 @@ namespace StealthCastle.Isometric3D.Player
         [SerializeField] private float walkSpeed = 5f;
         [SerializeField] private float runSpeed = 8f;
         [SerializeField] private float crawlSpeed = 1.5f; // Скорость в маскировке
+        [SerializeField] private float slowSpeed = 2f;    // Медленный шаг (Ctrl): почти беззвучно
+
+        /// <summary>Режим движения — по нему считаются шум (B2) и время по режимам в телеметрии</summary>
+        public enum MoveMode { Still, Slow, Walk, Run, Form }
+        public MoveMode CurrentMode { get; private set; }
         [SerializeField] private float moveThreshold = 0.1f;
         [SerializeField] private float acceleration = 60f; // м/с² — до полной скорости шага за ~0.1 с
         [SerializeField] private float deceleration = 80f; // м/с² — остановка без скольжения
@@ -48,6 +53,8 @@ namespace StealthCastle.Isometric3D.Player
 
         /// <summary>Замаскирован ли игрок</summary>
         public bool IsDisguised => disguiseSystem != null && disguiseSystem.IsDisguised;
+        /// <summary>Пригнулась (держит «крадучись», идёт или стоит): дух видит ниже силуэт — прячут низкие укрытия (T2)</summary>
+        public bool IsCrouching => inputSystem != null && inputSystem.CrouchHeld && !IsDisguised;
 
         /// <summary>Скорость ходьбы</summary>
         public float WalkSpeed => walkSpeed;
@@ -57,6 +64,8 @@ namespace StealthCastle.Isometric3D.Player
 
         /// <summary>Скорость в маскировке</summary>
         public float CrawlSpeed => crawlSpeed;
+        public float SlowSpeed => slowSpeed;
+        public void SetSlowSpeed(float speed) => slowSpeed = speed;
 
         /// <summary>Текущая скорость</summary>
         public float CurrentSpeed => currentSpeed;
@@ -80,12 +89,13 @@ namespace StealthCastle.Isometric3D.Player
             inputSystem = FindObjectOfType<Core.InputSystem3D>();
             disguiseSystem = GetComponent<Mechanics.DisguiseSystem3D>();
             cameraSystem = FindObjectOfType<Core.CameraSystem3D>();
+            if (GetComponent<PlayerNoise3D>() == null) gameObject.AddComponent<PlayerNoise3D>(); // Шум шагов во всех сценах
 
             // Настройка физики для изометрии (без гравитации)
             rb.useGravity = false;
-            // Движение только по полу: толчок от столкновения (край ящика, угол стены) без гравитации
-            // и демпфирования иначе уносит капсулу вверх навсегда
-            rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY;
+            // Высоту задаёт земля (GroundFollow3D, L10): без заморозки по Y можно ходить по склонам, а толчок
+            // от угла ящика больше не уносит капсулу вверх — каждый шаг физики тело возвращается на землю
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
             rb.linearDamping = 0f; // Скорость задаём сами (ApplyMovement), демпфирование бы с ней спорило
             // Физика идёт на 50 Гц, кадры чаще: без интерполяции модель и камера двигаются рывками
             rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -97,15 +107,19 @@ namespace StealthCastle.Isometric3D.Player
             }
         }
 
+        // Ходьба по рельефу (GroundFollow3D): высота центра, которую держим, и расстояние от ног до центра
+        private float groundCenterY = float.NaN;
+        private float groundCenterOffset = 0.9f;
+
         private void CreateGroundCheckPoint()
         {
             var checkPoint = new GameObject("GroundCheckPoint");
             checkPoint.transform.SetParent(transform, false);
-            
+
             // Позиционируем внизу коллайдера
             float colliderBottom = -capsuleCollider.height / 2f + capsuleCollider.radius;
             checkPoint.transform.localPosition = new Vector3(0f, colliderBottom, 0f);
-            
+
             groundCheckPoint = checkPoint.transform;
         }
 
@@ -115,7 +129,7 @@ namespace StealthCastle.Isometric3D.Player
 
             // Чтение ввода
             ReadInput();
-            
+
             // Обновление состояния
             UpdateState();
 
@@ -129,7 +143,7 @@ namespace StealthCastle.Isometric3D.Player
 
             // Применение движения
             ApplyMovement();
-            
+
             // Проверка земли
             CheckGround();
         }
@@ -159,18 +173,28 @@ namespace StealthCastle.Isometric3D.Player
         private void ApplyMovement()
         {
             // Определяем текущую скорость
+            MoveMode mode;
             if (disguiseSystem != null && disguiseSystem.IsDisguised)
             {
                 currentSpeed = crawlSpeed; // Медленнее в маскировке
+                mode = MoveMode.Form;
+            }
+            else if (inputSystem != null && inputSystem.CrouchHeld)
+            {
+                currentSpeed = slowSpeed; // Медленный шаг: почти без шума
+                mode = MoveMode.Slow;
             }
             else if (inputSystem != null && inputSystem.SprintPressed)
             {
                 currentSpeed = runSpeed;
+                mode = MoveMode.Run;
             }
             else
             {
                 currentSpeed = walkSpeed;
+                mode = MoveMode.Walk;
             }
+            CurrentMode = !isMoving && mode != MoveMode.Form ? MoveMode.Still : mode;
 
             // Плавный, но быстрый выход на целевую скорость: без мгновенных скачков при старте и смене направления
             Vector3 target = isMoving ? GetIsometricMoveDirection() * currentSpeed : Vector3.zero;
@@ -179,8 +203,13 @@ namespace StealthCastle.Isometric3D.Player
 
             float rate = isMoving ? acceleration : deceleration;
             Vector3 velocity = Vector3.MoveTowards(current, target, rate * Time.fixedDeltaTime);
-            velocity.y = 0f; // Только по полу
-            rb.linearVelocity = velocity;
+            if (float.IsNaN(groundCenterY))
+            {
+                groundCenterY = rb.position.y;
+                groundCenterOffset = capsuleCollider != null ? rb.position.y - capsuleCollider.bounds.min.y : 0.9f;
+            }
+            rb.linearVelocity = Core.GroundFollow3D.Follow(rb, velocity, groundCenterOffset, ref groundCenterY,
+                capsuleCollider != null ? capsuleCollider.radius * transform.lossyScale.x : 0.3f);
         }
 
         /// <summary>
@@ -194,9 +223,9 @@ namespace StealthCastle.Isometric3D.Player
                 Vector3 cameraForward = cameraSystem.GetCameraForwardDirection();
                 cameraForward.y = 0f;
                 cameraForward.Normalize();
-                
+
                 Vector3 cameraRight = Vector3.Cross(Vector3.up, cameraForward);
-                
+
                 // Преобразуем 2D ввод в 3D направление относительно камеры
                 return (cameraRight * moveInput.x + cameraForward * moveInput.y).normalized;
             }
@@ -243,7 +272,7 @@ namespace StealthCastle.Isometric3D.Player
                 {
                     // Вычисляем целевой угол поворота
                     float targetAngle = Mathf.Atan2(moveDirection.x, moveDirection.z) * Mathf.Rad2Deg;
-                    
+
                     // Плавный поворот
                     Quaternion targetRotation = Quaternion.Euler(0f, targetAngle, 0f);
                     visualTransform.rotation = Quaternion.Slerp(
@@ -261,16 +290,16 @@ namespace StealthCastle.Isometric3D.Player
         public void SetInputEnabled(bool enabled)
         {
             inputEnabled = enabled;
-            
+
             if (!enabled)
             {
                 moveInput = Vector2.zero;
                 rb.linearVelocity = Vector3.zero;
-                
+
                 // Сброс маскировки при отключении ввода
                 if (disguiseSystem != null && disguiseSystem.IsDisguised)
                 {
-                    disguiseSystem.RemoveDisguise("Input disabled");
+                    disguiseSystem.RemoveDisguise("Input disabled", "input_off");
                 }
             }
         }
@@ -308,6 +337,7 @@ namespace StealthCastle.Isometric3D.Player
             rb.position = position;
             transform.position = position;
             rb.linearVelocity = Vector3.zero;
+            groundCenterY = float.NaN; // Высоту держать от новой точки
         }
 
         /// <summary>
@@ -340,11 +370,11 @@ namespace StealthCastle.Isometric3D.Player
             Vector3 toObject = obj.transform.position - transform.position;
             toObject.y = 0f;
             toObject.Normalize();
-            
+
             Vector3 facing = GetFacingDirection();
             facing.y = 0f;
             facing.Normalize();
-            
+
             float angle = Vector3.Angle(facing, toObject);
             return angle <= angleThreshold;
         }

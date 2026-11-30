@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 680 830" width="680" height="830" font-family="Segoe UI, Arial, sans-serif">
+  <!-- 1 px = 1 м; север вверху; y экрана = 600 − y мира -->
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#5f6b5a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#4a5446" stroke-width="3"/>
+    </pattern>
+    <pattern id="fogp" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#e6e8ee" opacity="0.6"/><circle cx="5" cy="5" r="2" fill="#ffffff"/>
+    </pattern>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3b2f2f"/></marker>
+  </defs>
+  <rect x="-20" y="-50" width="680" height="830" fill="#f7f3ea"/>
+  <text x="0" y="-25" font-size="20" font-weight="600" fill="#2b2b2b">Карта мира: 7 зон по ZONES_MAP (черновик L4)</text>
+
+  <!-- граница мира: чаща и обрывы -->
+  <rect x="-12" y="28" width="644" height="584" fill="url(#hatch)"/>
+
+  <!-- зоны (цвет: от живого у дома к мёртвому у источника) -->
+  <rect x="0" y="420" width="240" height="180" fill="#cfe3b0" stroke="#3b2f2f"/>
+  <rect x="0" y="160" width="180" height="260" fill="#a9c98f" stroke="#3b2f2f"/>
+  <rect x="180" y="240" width="200" height="180" fill="#b8d6cc" stroke="#3b2f2f"/>
+  <rect x="180" y="60" width="220" height="180" fill="#9fb3a8" stroke="#3b2f2f"/>
+  <rect x="400" y="40" width="200" height="200" fill="#b3aa9b" stroke="#3b2f2f"/>
+  <rect x="380" y="240" width="140" height="180" fill="#a39b90" stroke="#3b2f2f"/>
+  <rect x="520" y="240" width="100" height="180" fill="#6f6470" stroke="#3b2f2f"/>
+  <rect x="240" y="420" width="380" height="180" fill="url(#hatch)" stroke="#3b2f2f"/>
+
+  <!-- названия зон -->
+  <g font-size="14" font-weight="600" fill="#2b2b2b">
+    <text x="110" y="590">Z1 Опушка</text>
+    <text x="10" y="180">Z2 Бор</text>
+    <text x="222" y="398">Z3 Пойма</text>
+    <text x="190" y="80">Z4 Низина</text>
+    <text x="470" y="60">Z5 Руины</text>
+    <text x="388" y="412">Z6 Мёртвая</text><text x="388" y="428" font-size="12">роща</text>
+    <text x="528" y="262" fill="#f3eef6">Z7 Сердце</text><text x="528" y="278" fill="#f3eef6">тумана</text>
+  </g>
+  <text x="330" y="560" font-size="12" fill="#eef0ea">резерв: 8-я зона (болото, «Пойма-2»)</text>
+  <text x="330" y="575" font-size="12" fill="#eef0ea">или непроходимая чаща</text>
+
+  <!-- рельеф: подписи -->
+  <g font-size="11" fill="#4b4b4b" font-style="italic">
+    <text x="10" y="378">возвышенность, сосны</text>
+    <text x="190" y="100">низина, топь — исток реки</text>
+    <text x="430" y="80">холм, руины старого святилища</text>
+    <text x="10" y="478">луг, опушка</text>
+  </g>
+
+  <!-- река: из топи Z4 вниз вдоль Z2|Z3, вдоль Z1|Z3, на юго-восток -->
+  <path d="M300,120 C250,170 200,200 192,240 L188,300 C186,360 190,395 205,410 C240,425 300,410 360,428 C420,445 520,470 640,480" fill="none" stroke="#4f86c6" stroke-width="7" opacity="0.85"/>
+  <text x="196" y="330" font-size="11" fill="#2f5f96" transform="rotate(-88 196 330)">река</text>
+  <!-- пруд с островком (Исцеление) -->
+  <ellipse cx="330" cy="285" rx="30" ry="18" fill="#4f86c6" opacity="0.85"/>
+  <ellipse cx="330" cy="285" rx="8" ry="5" fill="#d9cfa3"/>
+  <!-- овраг: граница Z1|Z2 -->
+  <path d="M10,420 L170,420" stroke="#5a3d26" stroke-width="9" stroke-dasharray="40 6"/>
+  <!-- ложбина тумана в Z1 -->
+  <ellipse cx="100" cy="522" rx="16" ry="12" fill="url(#fogp)" stroke="#9aa0b0"/>
+
+  <!-- главные тропы -->
+  <path d="M55,565 C100,530 140,510 150,500 C175,470 195,450 210,420 M150,500 C120,470 90,450 80,420 M80,420 C85,360 90,320 90,300 C120,300 160,300 185,300 C220,310 250,320 280,330 C285,290 288,260 290,240 C290,200 290,170 290,150 C330,150 370,150 400,150 C440,140 470,135 500,130 M280,330 C330,330 360,330 380,330 C410,325 430,322 450,320 C480,325 500,330 520,330" fill="none" stroke="#e9dcc0" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- дом -->
+  <rect x="25" y="545" width="55" height="40" fill="#e8a64a" stroke="#3b2f2f" stroke-width="2"/>
+  <text x="30" y="570" font-size="13" font-weight="700" fill="#3b2f2f">Дом</text>
+
+  <!-- ворота-дары -->
+  <g font-size="11" font-weight="600">
+    <circle cx="80" cy="420" r="11" fill="#6b8e3a" stroke="#fff" stroke-width="2"/><text x="95" y="415" fill="#3d5a1a">овраг — Земля</text>
+    <circle cx="185" cy="300" r="11" fill="#3a6fb0" stroke="#fff" stroke-width="2"/><text x="120" y="290" fill="#1f4c86">ручей — Вода</text>
+    <circle cx="290" cy="240" r="11" fill="#d7dae6" stroke="#55596a" stroke-width="2"/><text x="300" y="236" fill="#474b5c">стена тумана — Воздух</text>
+    <circle cx="400" cy="150" r="11" fill="#7a4fb0" stroke="#fff" stroke-width="2"/><text x="412" y="168" fill="#5a3290">валун — Психокинез</text>
+    <circle cx="380" cy="330" r="11" fill="#b4b445" stroke="#fff" stroke-width="2"/><text x="388" y="350" fill="#6e6e1e">засохшая стена</text><text x="388" y="363" fill="#6e6e1e">— Исцеление</text>
+    <circle cx="520" cy="330" r="11" fill="#f2e4b0" stroke="#7a6a30" stroke-width="2"/><text x="526" y="356" fill="#f3eef6">печать — 11 сестёр</text>
+  </g>
+
+  <!-- срезки (открываются изнутри дальней зоны) и лаз -->
+  <g stroke="#3b2f2f" stroke-width="2.5" fill="none" stroke-dasharray="6 4">
+    <path d="M210,398 L210,443" marker-end="url(#arr)"/>
+    <path d="M200,200 L160,200" marker-end="url(#arr)"/>
+    <path d="M450,225 C420,330 300,500 236,530" marker-end="url(#arr)"/>
+  </g>
+  <g font-size="11" fill="#3b2f2f">
+    <text x="150" y="458">срезка Z3 → Z1 (мост)</text>
+    <text x="105" y="194">срезка Z4 → Z2</text>
+    <text x="292" y="500" fill="#ffffff">лаз Z1 ↔ Z5 под рощей (Превращение)</text>
+  </g>
+
+  <!-- алтари (точки Телепортации) -->
+  <g fill="#f0a030" stroke="#7a4a10" stroke-width="1.5">
+    <circle cx="195" cy="480" r="6"/><circle cx="90" cy="300" r="6"/><circle cx="280" cy="330" r="6"/>
+    <circle cx="290" cy="150" r="6"/><circle cx="500" cy="130" r="6"/><circle cx="450" cy="320" r="6"/>
+  </g>
+
+  <!-- могилы -->
+  <g fill="#2b2b2b" font-size="10.5">
+    <path d="M52,532 l4,-6 l4,6 l-4,6z"/><text x="62" y="536">Огонь</text>
+    <path d="M50,442 l4,-6 l4,6 l-4,6z"/><text x="60" y="446">Земля</text>
+    <path d="M98,522 l4,-6 l4,6 l-4,6z"/><text x="120" y="526">Превращение</text>
+    <path d="M50,250 l4,-6 l4,6 l-4,6z"/><text x="60" y="254">Вода</text>
+    <path d="M60,215 l4,-6 l4,6 l-4,6z"/><text x="70" y="230">Зельеварение (валун)</text>
+    <path d="M345,385 l4,-6 l4,6 l-4,6z"/><text x="336" y="405">Воздух</text>
+    <path d="M326,285 l4,-6 l4,6 l-4,6z"/><text x="290" y="270">Исцеление</text>
+    <path d="M240,100 l4,-6 l4,6 l-4,6z"/><text x="215" y="125">Психокинез</text>
+    <path d="M370,80 l4,-6 l4,6 l-4,6z"/><text x="322" y="73">Ментальность</text>
+    <path d="M565,100 l4,-6 l4,6 l-4,6z"/><text x="520" y="120">Некромантия</text>
+    <path d="M470,180 l4,-6 l4,6 l-4,6z"/><text x="440" y="200">Телепортация (круг)</text>
+    <path d="M540,392 l4,-6 l4,6 l-4,6z" fill="#f3eef6"/><text x="552" y="396" fill="#f3eef6">Сотворение</text>
+  </g>
+
+  <!-- легенда -->
+  <g transform="translate(0,630)" font-size="12" fill="#2b2b2b">
+    <rect x="0" y="-6" width="12" height="10" fill="url(#hatch)"/><text x="18" y="4">чаща и обрывы — граница мира</text>
+    <circle cx="6" cy="20" r="6" fill="#f0a030" stroke="#7a4a10"/><text x="18" y="24">алтарь (точка Телепортации)</text>
+    <path d="M2,40 l4,-6 l4,6 l-4,6z"/><text x="18" y="44">могила сестры</text>
+    <circle cx="6" cy="60" r="7" fill="#6b8e3a"/><text x="18" y="64">ворота — дар</text>
+    <path d="M0,80 L14,80" stroke="#3b2f2f" stroke-width="2.5" stroke-dasharray="6 4"/><text x="18" y="84">срезка / лаз (одностороннее открытие)</text>
+    <path d="M0,100 L14,100" stroke="#e9dcc0" stroke-width="5"/><text x="18" y="104">главная тропа</text>
+    <text x="0" y="128" font-size="11" fill="#555">1 px = 1 м, мир ~620 × 560 м. Цвет зон — от живого у дома к мёртвому у источника (Л8).</text>
+  </g>
+  <!-- стороны света и экран -->
+  <g transform="translate(560,690)">
+    <line x1="0" y1="20" x2="0" y2="-20" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arr)"/><text x="-4" y="-26" font-size="12">С</text>
+    <line x1="-20" y1="20" x2="18" y2="-18" stroke="#c0392b" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="-70" y="48" font-size="11" fill="#c0392b">красная — «вверх по экрану»</text>
+    <text x="-70" y="62" font-size="11" fill="#c0392b">(камера смотрит на СВ)</text>
+  </g>
+</svg>

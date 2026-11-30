@@ -1,0 +1,7 @@
+{
+ "collider": "capsule",
+ "like": "TreeLinden",
+ "ink": "nature",
+ "radius": 0.4,
+ "sockets": {}
+}

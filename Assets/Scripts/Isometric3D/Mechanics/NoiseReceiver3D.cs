@@ -30,7 +30,7 @@ namespace StealthCastle.Isometric3D.Mechanics
         /// <summary>
         /// Обработка услышанного шума
         /// </summary>
-        private void HandleNoise(Vector3 noisePosition, float radius, float intensity)
+        private void HandleNoise(Vector3 noisePosition, float radius, float intensity, bool alarm)
         {
             if (enemyAI == null) return;
 
@@ -38,8 +38,8 @@ namespace StealthCastle.Isometric3D.Mechanics
             float distance = Vector3.Distance(transform.position, noisePosition);
             if (distance <= radius * intensity)
             {
-                // Враг услышал шум и идёт investigate
-                enemyAI.HearNoise(noisePosition);
+                // Услышал: обычный шум — идёт проверять, тревожный (бег) — погоня
+                enemyAI.HearNoise(noisePosition, alarm);
             }
         }
     }

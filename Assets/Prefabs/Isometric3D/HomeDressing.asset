@@ -1,0 +1,770 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a920ff6c737df84f866a76b9dbfe42a, type: 3}
+  m_Name: HomeDressing
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::StealthCastle.Isometric3D.EditorTools.HomeDressing3D
+  captureOnSave: 1
+  items:
+  - note: "\u041A\u0430\u043C\u0438\u043D \u0441 \u043A\u043E\u0442\u043B\u043E\u043C
+      (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    prefab: {fileID: 4207032514908731408, guid: 823fe548692eed8409eb538ff145e586, type: 3}
+    level: 0
+    place: 0
+    angle: 95
+    radius: 4.5
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041A\u0430\u043C\u0438\u043D (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    - "\u041A\u043E\u0442\u0451\u043B \u0432 \u043A\u0430\u043C\u0438\u043D\u0435"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 1.607799, y: 0.45, z: 6.9828763}
+    sceneEuler: {x: 0, y: 355, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u0440\u0435\u0441\u043B\u043E \u0438\u0437 \u0432\u0435\u0442\u0432\u0435\u0439
+      \u2014 \u043A \u043E\u0433\u043D\u044E"
+    prefab: {fileID: 8251322927949334475, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
+    level: 0
+    place: 0
+    angle: 113
+    radius: 3.3
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 4.4
+    lookAngle: 95
+    scale: 1
+    hide: []
+    keepCollider: 1
+    fromScene: 1
+    scenePosition: {x: 0.71058726, y: 0.45, z: 5.5376663}
+    sceneEuler: {x: 0, y: 213.95067, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0411\u0443\u0444\u0435\u0442 \u043C\u0435\u0436\u0434\u0443 \u043A\u0430\u043C\u0438\u043D\u043E\u043C
+      \u0438 \u043F\u043E\u043B\u043A\u0430\u043C\u0438"
+    prefab: {fileID: 3992752473654563046, guid: fab4d2141f2d17a4a88acbbf350eed23, type: 3}
+    level: 0
+    place: 0
+    angle: 124
+    radius: 4.7
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -0.62820625, y: 0.45, z: 6.3964767}
+    sceneEuler: {x: 0, y: 326, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u043E\u043B\u043A\u0438 \u043F\u043E \u0434\u0443\u0433\u0435 \u2014
+      \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430 (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    prefab: {fileID: 8786184134871354385, guid: 32f9feb3427d8b34ebc584b31ad853cf, type: 3}
+    level: 0
+    place: 0
+    angle: 157
+    radius: 4.55
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041F\u043E\u043B\u043A\u0438, \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430
+      (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -2.1882973, y: 0.45, z: 4.277827}
+    sceneEuler: {x: 0, y: 293, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0421\u0442\u043E\u043B\u0438\u043A \u0441 \u043A\u043D\u0438\u0433\u043E\u0439
+      \u2014 \u0434\u043D\u0435\u0432\u043D\u0438\u043A \u0441 \u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D\u043E\u043C
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    prefab: {fileID: 8688294628148981321, guid: 2aeece88fcac8714bb1a08341013e897, type: 3}
+    level: 0
+    place: 0
+    angle: 232
+    radius: 4.1
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0442\u043E\u043B \u0441 \u043A\u043D\u0438\u0433\u043E\u0439"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -0.5242121, y: 0.45, z: -0.7308438}
+    sceneEuler: {x: 0, y: 218, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0422\u0430\u0431\u0443\u0440\u0435\u0442 \u0443 \u0441\u0442\u043E\u043B\u0438\u043A\u0430"
+    prefab: {fileID: 8639800753353530577, guid: 72f0041057e83754d967c9cb5fc43ab9, type: 3}
+    level: 0
+    place: 0
+    angle: 226
+    radius: 3.3
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 1
+    fromScene: 1
+    scenePosition: {x: -0.29237247, y: 0.45, z: 0.1261785}
+    sceneEuler: {x: 0, y: 224, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0420\u0443\u043A\u043E\u043C\u043E\u0439\u043D\u0438\u043A-\u0431\u043E\u0447\u043A\u0430
+      \u0443 \u0434\u0432\u0435\u0440\u0438"
+    prefab: {fileID: 1064473350827412215, guid: 6260c81ea1cfa8847a6a57860538143e, type: 3}
+    level: 0
+    place: 0
+    angle: 290
+    radius: 4.55
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 3.5561914, y: 0.45, z: -1.7756014}
+    sceneEuler: {x: -0, y: 160, z: -0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0421\u0443\u043D\u0434\u0443\u043A \u0443 \u0434\u0432\u0435\u0440\u0438"
+    prefab: {fileID: 1893972956595092022, guid: ea88147da441c964fac3ee0c3e22f5c1, type: 3}
+    level: 0
+    place: 0
+    angle: 312
+    radius: 4.4
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0443\u043D\u0434\u0443\u043A \u0443 \u0434\u0432\u0435\u0440\u0438"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 4.9441752, y: 0.45, z: -0.7698369}
+    sceneEuler: {x: -0, y: 138, z: -0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u0440\u043E\u0432\u0430\u0442\u044C \u0432 \u043D\u0438\u0448\u0435
+      (\u0433\u0435\u0440\u043E\u0438\u043D\u044F)"
+    prefab: {fileID: 6734094958114890629, guid: 25d03e2e8c718c14f902a9ab1c72a8d0, type: 3}
+    level: 0
+    place: 0
+    angle: 40
+    radius: 4.15
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041A\u0440\u043E\u0432\u0430\u0442\u044C \u0433\u0435\u0440\u043E\u0438\u043D\u0438
+      (\u043D\u0438\u0448\u0430 \u043F\u043E\u0434 \u043F\u043E\u043B\u0430\u0442\u044F\u043C\u0438)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 5.179085, y: 0.45, z: 5.167568}
+    sceneEuler: {x: -0, y: 50.000004, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0421\u0442\u0440\u0435\u043C\u044F\u043D\u043A\u0430 \u043D\u0430 \u043F\u043E\u043B\u0430\u0442\u0438
+      (\u0431\u0435\u0437 \u0441\u0432\u043E\u0435\u0439 \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0438)"
+    prefab: {fileID: 6221068858850522361, guid: bfb59b1af99df9f4a8c0ff09d29f6840, type: 3}
+    level: 0
+    place: 0
+    angle: 60
+    radius: 1.65
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0442\u0440\u0435\u043C\u044F\u043D\u043A\u0430 (\u0432\u0438\u0434)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 2.8249998, y: 0.45, z: 3.928942}
+    sceneEuler: {x: -0, y: 30.000002, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u0440\u0443\u0433\u043B\u044B\u0439 \u043A\u043E\u0432\u0451\u0440
+      \xAB\u041A\u0440\u0443\u0433 \u0433\u043E\u0434\u0430\xBB (3,6 \u043C)"
+    prefab: {fileID: 861599265970402193, guid: 9a9733a6b4eaa2949a66996b21dbdd78, type: 3}
+    level: 0
+    place: 0
+    angle: 0
+    radius: 0
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1.2
+    hide:
+    - "\u041A\u0440\u0443\u0433 \u0433\u043E\u0434\u0430 (\u043A\u043E\u0432\u0451\u0440,
+      \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0430 \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 2, y: 0.45, z: 2.5}
+    sceneEuler: {x: -0, y: 90, z: 0}
+    sceneScale: {x: 1.2, y: 1.2, z: 1.2}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0411\u0440\u0430 \u0443 \u043F\u043E\u043B\u043E\u043A"
+    prefab: {fileID: 6520346235069906018, guid: c50a7c693fe8dbe408c14c05b5e55737, type: 3}
+    level: 0
+    place: 0
+    angle: 140
+    radius: 4.97
+    offset: {x: 0, y: 0}
+    height: 1.6
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -1.8072407, y: 2.05, z: 5.6946545}
+    sceneEuler: {x: 0, y: 310, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0411\u0440\u0430 \u0443 \u0441\u0442\u043E\u043B\u0438\u043A\u0430"
+    prefab: {fileID: 6520346235069906018, guid: c50a7c693fe8dbe408c14c05b5e55737, type: 3}
+    level: 0
+    place: 0
+    angle: 214
+    radius: 4.97
+    offset: {x: 0, y: 0}
+    height: 1.6
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -2.1203165, y: 2.05, z: -0.27918887}
+    sceneEuler: {x: 0, y: 236, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0411\u0440\u0430 \u0443 \u0441\u0443\u043D\u0434\u0443\u043A\u0430"
+    prefab: {fileID: 6520346235069906018, guid: c50a7c693fe8dbe408c14c05b5e55737, type: 3}
+    level: 0
+    place: 0
+    angle: 302
+    radius: 4.97
+    offset: {x: 0, y: 0}
+    height: 1.6
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 4.6336994, y: 2.05, z: -1.7147985}
+    sceneEuler: {x: -0, y: 148, z: -0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0417\u0435\u0440\u043A\u0430\u043B\u043E \u043E\u0431\u043B\u0438\u0447\u0438\u0439
+      \u043D\u0430 \u043F\u043E\u043B\u0430\u0442\u044F\u0445"
+    prefab: {fileID: 5467017598170817602, guid: e01788736d9f54048a8826410977c37a, type: 3}
+    level: 1
+    place: 0
+    angle: 18
+    radius: 4.6
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0417\u0435\u0440\u043A\u0430\u043B\u043E \u043E\u0431\u043B\u0438\u0447\u0438\u0439
+      (\u0417\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 6.37486, y: 3.05, z: 3.9214783}
+    sceneEuler: {x: -0, y: 71.99999, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B
+      \u041E\u043C\u0435\u043B\u044B"
+    prefab: {fileID: 529399908186316078, guid: d639db931b7f3a04a874484cc7b8615e, type: 3}
+    level: 0
+    place: 1
+    angle: 0
+    radius: 0
+    offset: {x: 0.9, y: 1.5}
+    height: 0
+    faceCenter: 0
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0442\u043E\u043B \u043E\u0431\u0440\u044F\u0434\u0430 (\u041E\u043C\u0435\u043B\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 10.549999, y: 0.45, z: 4}
+    sceneEuler: {x: -0, y: 0, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u043D\u0438\u0436\u043D\u044B\u0439 \u0448\u043A\u0430\u0444 \u2014
+      \u043F\u043E\u043B\u043A\u0438 \u0441\u0442\u0440\u0430\u043D\u0438\u0446"
+    prefab: {fileID: 4251373683262077661, guid: 8e5cf9ccd9b38ca458f8029d41bfc8ab, type: 3}
+    level: 0
+    place: 1
+    angle: 0
+    radius: 0
+    offset: {x: 1.75, y: -0.6}
+    height: 0
+    faceCenter: 0
+    yaw: 90
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041F\u043E\u043B\u043A\u0438 \u0441\u0442\u0440\u0430\u043D\u0438\u0446"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 11.4, y: 0.45, z: 1.9}
+    sceneEuler: {x: -0, y: 90, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0412\u0435\u0440\u0441\u0442\u0430\u043A (\u0432\u0435\u0449\u0438 \u043B\u0435\u0442\u0430\u044E\u0442
+      \u0441\u0430\u043C\u0438)"
+    prefab: {fileID: 8943461108871238778, guid: 121d996efe7fc4b48b79d25a61fe00d7, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: 2.8, y: -0.6}
+    height: 0
+    faceCenter: 0
+    yaw: 90
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0412\u0435\u0440\u0441\u0442\u0430\u043A (\u0432\u0435\u0449\u0438 \u043B\u0435\u0442\u0430\u044E\u0442
+      \u0441\u0430\u043C\u0438)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 5.1, y: -2.1499999, z: 2.6}
+    sceneEuler: {x: -0, y: 90, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u043E\u043B\u0430\u0442\u0438: \u043F\u0435\u0440\u0438\u043B\u0430-\u0441\u0443\u0447\u044C\u044F,
+      \u043A\u0440\u043E\u043C\u043A\u0430, \u0441\u0442\u043E\u043B\u0431\u044B,
+      \u0431\u0430\u043B\u043A\u0438, \u0442\u0440\u0430\u0432\u044B"
+    prefab: {fileID: 3406811899505870633, guid: bf4353257d1717b41b9a0066d4e644c3, type: 3}
+    level: 1
+    place: 0
+    angle: 0
+    radius: 0
+    offset: {x: 0, y: 0}
+    height: -2.6
+    faceCenter: 0
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041F\u0435\u0440\u0438\u043B\u0430"
+    - "\u041F\u0435\u0440\u0438\u043B\u0430 \u0442\u043E\u0440\u0446\u0430"
+    - "\u0421\u0442\u043E\u043B\u0431 \u043F\u043E\u043B\u0430\u0442\u0435\u0439"
+    - "\u0422\u0440\u0430\u0432\u044B \u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u044B
+      0"
+    - "\u0422\u0440\u0430\u0432\u044B \u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u044B
+      1"
+    - "\u0422\u0440\u0430\u0432\u044B \u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u044B
+      2"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 2, y: 0.45000005, z: 2.5}
+    sceneEuler: {x: -0, y: 0, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u0440\u044F\u043B\u043A\u0430 \u043D\u0430 \u043F\u043E\u043B\u0430\u0442\u044F\u0445
+      (\u043F\u0440\u043E\u043B\u043E\u0433: \u043D\u0438\u0442\u0438 \u0434\u043B\u044F
+      \u043F\u0435\u0440\u0432\u043E\u0439 \u0441\u0432\u0435\u0447\u0438)"
+    prefab: {fileID: 3080557587343375078, guid: 94b418caf59ae2a41a30fbd7a2b6e7e2, type: 3}
+    level: 1
+    place: 0
+    angle: 50
+    radius: 4.4
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0442\u0430\u0440\u0430\u044F \u043F\u0440\u044F\u043B\u043A\u0430"
+    - "\u041F\u0440\u044F\u043B\u043A\u0430 \u2014 \u043D\u0438\u0442\u0438 \u0434\u043B\u044F
+      \u043F\u0435\u0440\u0432\u043E\u0439 \u0441\u0432\u0435\u0447\u0438 (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 4.8282657, y: 3.05, z: 5.870596}
+    sceneEuler: {x: -0, y: 40.000004, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0422\u0440\u0430\u0432\u044F\u043D\u043E\u0439 \u0441\u0442\u043E\u043B\u0438\u043A
+      \u0443 \u043E\u043A\u043D\u0430 \u2014 \u0440\u0430\u0441\u0441\u0430\u0434\u0430
+      (\u0417\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0430)"
+    prefab: {fileID: 3087473501894167459, guid: f33a5151b3f884f4fa127ffb21a53094, type: 3}
+    level: 0
+    place: 0
+    angle: 200
+    radius: 4.4
+    offset: {x: 0, y: 0}
+    height: 0
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0420\u0430\u0441\u0441\u0430\u0434\u0430 \u043D\u0430 \u043F\u043E\u0434\u043E\u043A\u043E\u043D\u043D\u0438\u043A\u0435
+      (\u0417\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -2.1346474, y: 0.45, z: 0.99511135}
+    sceneEuler: {x: 0, y: 250, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0413\u0440\u0438\u043C\u0443\u0430\u0440 \u043D\u0430 \u043F\u043E\u043B\u043A\u0435
+      \u043A\u0430\u043C\u0438\u043D\u0430 (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    prefab: {fileID: 2078793215154433077, guid: 46eafc4840c77cf449393ce8f5c81f80, type: 3}
+    level: 0
+    place: 0
+    angle: 103
+    radius: 4.25
+    offset: {x: 0, y: 0}
+    height: 1.08
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041D\u0438\u0448\u0430 \u043A\u0430\u043C\u0438\u043D\u0430 \u2014 \u0433\u0440\u0438\u043C\u0443\u0430\u0440
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 1.0439582, y: 1.53, z: 6.6410728}
+    sceneEuler: {x: 0, y: 347, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041C\u0435\u0434\u0430\u043B\u044C\u043E\u043D \u043D\u0430 \u0441\u0442\u043E\u043B\u0438\u043A\u0435
+      \u0441 \u0434\u043D\u0435\u0432\u043D\u0438\u043A\u043E\u043C (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    prefab: {fileID: 2616492101998502034, guid: 8e906acbf0f48b84e9391d0694767947, type: 3}
+    level: 0
+    place: 0
+    angle: 236
+    radius: 4.05
+    offset: {x: 0, y: 0}
+    height: 0.8
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0414\u043D\u0435\u0432\u043D\u0438\u043A \u0441 \u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D\u043E\u043C
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -0.2647314, y: 1.25, z: -0.85760236}
+    sceneEuler: {x: 0, y: 214, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u043E\u043B\u043A\u0430 \u0441 \u0431\u0430\u043D\u043A\u0430\u043C\u0438
+      (\u043F\u043E\u0433\u0440\u0435\u0431)"
+    prefab: {fileID: 7516422790269223842, guid: ffc731227fe5fff4f8210c178d09965e, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: 3, y: -2.4}
+    height: 0
+    faceCenter: 0
+    yaw: 90
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041F\u043E\u043B\u043A\u0438 \u0441 \u0431\u0430\u043D\u043A\u0430\u043C\u0438"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 5.3, y: -2.1499999, z: 0.79999995}
+    sceneEuler: {x: -0, y: 90, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0411\u043E\u0447\u043A\u0430 (\u043F\u043E\u0433\u0440\u0435\u0431)"
+    prefab: {fileID: 8709183623235116386, guid: ab0e0d8529691e74da31dc6645094af2, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: -2.75, y: -2.6}
+    height: 0
+    faceCenter: 0
+    yaw: 20
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0411\u043E\u0447\u043A\u0438 \u0438 \u043A\u043E\u0440\u0437\u0438\u043D\u044B"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -0.45000005, y: -2.1499999, z: 0.60000014}
+    sceneEuler: {x: -0, y: 20.000002, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u043E\u0440\u0437\u0438\u043D\u0430 \u0441 \u0442\u0440\u0430\u0432\u0430\u043C\u0438
+      (\u043F\u043E\u0433\u0440\u0435\u0431)"
+    prefab: {fileID: 281098852602623369, guid: 094118512791e65438d8a1cc284e5d4f, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: -2.1, y: -2.8}
+    height: 0
+    faceCenter: 0
+    yaw: -15
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 0.20000005, y: -2.1499999, z: 0.4000001}
+    sceneEuler: {x: 0, y: 345, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u042F\u0449\u0438\u043A (\u043F\u043E\u0433\u0440\u0435\u0431)"
+    prefab: {fileID: 1753601122811858439, guid: 15343b475a429194ca0efa0ba751b101, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: -2.8, y: -1.9}
+    height: 0
+    faceCenter: 0
+    yaw: 80
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide: []
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: -0.5, y: -2.1499999, z: 1.3000001}
+    sceneEuler: {x: -0, y: 80, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041F\u043E\u0434\u0441\u0432\u0435\u0447\u043D\u0438\u043A \u0443 \u0430\u043B\u0442\u0430\u0440\u044F
+      \u043F\u0430\u043C\u044F\u0442\u0438 (\u043F\u043E\u0433\u0440\u0435\u0431)"
+    prefab: {fileID: 4560214273671413824, guid: 89357589695845a448a33fe938fdfe53, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: 1.9, y: 2.85}
+    height: 0
+    faceCenter: 0
+    yaw: 180
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0421\u0432\u0435\u0447\u0438 \u0443 \u0430\u043B\u0442\u0430\u0440\u044F"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 4.2, y: -2.1499999, z: 6.05}
+    sceneEuler: {x: -0, y: 180, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u0410\u043B\u0442\u0430\u0440\u044C \u043F\u0430\u043C\u044F\u0442\u0438
+      \u041A\u0430\u043B\u0438\u043D\u044B (12 \u043D\u0438\u0448 \u0441\u043E \u0441\u0432\u0435\u0447\u0430\u043C\u0438)"
+    prefab: {fileID: 2049973712231847628, guid: 17b5128e03af2ae4fb51566733de102a, type: 3}
+    level: 2
+    place: 2
+    angle: 0
+    radius: 0
+    offset: {x: 0.6, y: 2.75}
+    height: 0
+    faceCenter: 0
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u0410\u043B\u0442\u0430\u0440\u044C \u043F\u0430\u043C\u044F\u0442\u0438
+      (\u041A\u0430\u043B\u0438\u043D\u0430)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 2.9, y: -2.1499999, z: 5.95}
+    sceneEuler: {x: -0, y: 0, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u043E\u043B\u0435\u0441\u043E \u0433\u043E\u0434\u0430 \u043D\u0430\u0434
+      \u043A\u0430\u043C\u0438\u043D\u043E\u043C (\u0441\u0442\u0435\u043D\u0430
+      \u0440\u043E\u0434\u0430)"
+    prefab: {fileID: 264024818610881532, guid: c778107f504146b448c64c00698d5b18, type: 3}
+    level: 0
+    place: 0
+    angle: 95
+    radius: 4.45
+    offset: {x: 0, y: 0}
+    height: 2.55
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041A\u043E\u043B\u0435\u0441\u043E \u0433\u043E\u0434\u0430 \u043D\u0430\u0434
+      \u043A\u0430\u043C\u0438\u043D\u043E\u043C (\u0441\u0442\u0435\u043D\u0430
+      \u0440\u043E\u0434\u0430, \u041418)"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 1.6121569, y: 3, z: 6.9330664}
+    sceneEuler: {x: 0, y: 355, z: 0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0
+  - note: "\u041A\u0430\u0440\u0442\u0430 \u043B\u0435\u0441\u0430 \u043D\u0430 \u0441\u0442\u0435\u043D\u0435"
+    prefab: {fileID: 8465480006716753701, guid: 582d67417befdfb4bb30b174fb50e8d1, type: 3}
+    level: 0
+    place: 0
+    angle: 325
+    radius: 4.97
+    offset: {x: 0, y: 0}
+    height: 1.6
+    faceCenter: 1
+    yaw: 0
+    lookRadius: 0
+    lookAngle: 0
+    scale: 1
+    hide:
+    - "\u041A\u0430\u0440\u0442\u0430 \u043B\u0435\u0441\u0430 \u043D\u0430 \u0441\u0442\u0435\u043D\u0435"
+    keepCollider: 0
+    fromScene: 1
+    scenePosition: {x: 6.071185, y: 2.05, z: -0.35067534}
+    sceneEuler: {x: -0, y: 124.99999, z: -0}
+    sceneScale: {x: 1, y: 1, z: 1}
+    removedInScene: 0
+    placedOnce: 1
+    resetOnApply: 0

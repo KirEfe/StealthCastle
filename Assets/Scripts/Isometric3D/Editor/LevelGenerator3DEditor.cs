@@ -6,7 +6,7 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.EditorTools
 {
     /// <summary>
-    /// Инспектор генератора: одна кнопка подключает все куски проекта (все ассеты PieceData3D)
+    /// Инспектор генератора: одна кнопка подключает все куски проекта (все ассеты PieceData3D); тестовый забег по цепочке
     /// </summary>
     [CustomEditor(typeof(LevelGenerator3D))]
     public class LevelGenerator3DEditor : Editor
@@ -20,6 +20,9 @@ namespace StealthCastle.Isometric3D.EditorTools
             {
                 Collect(serializedObject);
             }
+
+            EditorGUILayout.Space();
+            TestRun3DLauncher.DrawChainEditor();
         }
 
         public static int Collect(SerializedObject generator)

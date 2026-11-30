@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace StealthCastle.Isometric3D.World
 {
@@ -20,6 +21,8 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private LayerMask wallMask = -1; // Слой стен
         [SerializeField] private LayerMask propMask = -1; // Слой предметов
         [SerializeField] private LayerMask defaultLayer; // Дефолтный слой
+        [Tooltip("Сколько кусков подряд может быть без точки спасения (кладовая, старт, выход). Задаёт длину погони")]
+        [SerializeField, Min(1)] private int maxPiecesWithoutCloset = 3;
 
         [Header("Level Pieces")]
         [SerializeField] private List<PieceData3D> availablePieces = new List<PieceData3D>();
@@ -44,8 +47,25 @@ namespace StealthCastle.Isometric3D.World
         }
 
         public IReadOnlyList<GameObject> SpawnedPieces => spawnedPieces;
+
+        /// <summary>Профиль баланса изменился (панель F1): стражи текущего уровня получают новые значения сразу</summary>
+        public void ReapplyBalance()
+        {
+            foreach (var piece in spawnedPieces)
+            {
+                if (piece == null) continue;
+                foreach (var enemy in piece.GetComponentsInChildren<Enemies.EnemyAI3D>(true))
+                {
+                    enemy.ApplyBalance(Core.BalanceProfile3D.Active);
+                    if (!Mathf.Approximately(GuardVisionMultiplier, 1f)) enemy.ScaleVision(GuardVisionMultiplier);
+                }
+            }
+        }
         public GameObject StartPiece { get; private set; }
-        public GameObject ExitPiece { get; private set; }
+        public GameObject ExitPiece { get; private set; } // Первый из выходов (для совместимости)
+        private readonly List<GameObject> exitPieces = new List<GameObject>();
+        /// <summary>Куски-выходы: три в раскладке с развилкой, один в линейной</summary>
+        public IReadOnlyList<GameObject> ExitPieces => exitPieces;
 
         /// <summary>
         /// Генерация уровня
@@ -89,6 +109,7 @@ namespace StealthCastle.Isometric3D.World
                 if (go != null) Destroy(go);
             }
             spawnedPieces.Clear();
+            exitPieces.Clear();
             StartPiece = null;
             ExitPiece = null;
         }
@@ -135,6 +156,7 @@ namespace StealthCastle.Isometric3D.World
                 DestroySpawned();
                 yield return null; // Destroy срабатывает в конце кадра — иначе старые коллайдеры попадут в следующую проверку
             }
+            BakeNavMesh();
 
             // Раскладка известна до показа — камера успевает отъехать и показать уровень целиком
             onLayout?.Invoke(GetLevelBounds(built));
@@ -160,8 +182,23 @@ namespace StealthCastle.Isometric3D.World
                 return null;
             }
 
-            int levelLength = rng.Next(4, 7); // 4-6 кусков
             const int maxTries = 50;
+
+            // Тестовый забег (кнопка «Играть» в инспекторе куска или генератора): ровно выбранная цепочка
+            if (TestRun3D.Active) return PlanTestLayout(rng, startPiece, exitPiece, maxTries);
+
+            // Развилка есть в наборе — уровень с тремя выходами; не собралось — линейный, как раньше
+            PieceData3D forkPiece = FindPieceByTag(PieceData3D.Tag.Fork);
+            if (forkPiece != null)
+            {
+                for (int attempt = 0; attempt < maxTries; attempt++)
+                {
+                    if (TryBuildForkCandidate(rng, startPiece, forkPiece, exitPiece, out var forked)) return forked;
+                }
+                Debug.LogWarning("[LevelGenerator3D] Fork layout failed 50 times, building a linear level");
+            }
+
+            int levelLength = rng.Next(4, 7); // 4-6 кусков
             for (int attempt = 0; attempt < maxTries; attempt++)
             {
                 if (TryBuildCandidate(rng, levelLength, startPiece, exitPiece, out var candidate)) return candidate;
@@ -169,6 +206,97 @@ namespace StealthCastle.Isometric3D.World
             var fallback = BuildFallbackChain(startPiece, exitPiece);
             fallback.isFallback = true;
             return fallback;
+        }
+
+        /// <summary>
+        /// Тестовая раскладка: старт → куски цепочки по порядку → выход. Куски берутся из цепочки, а не из списка
+        /// генератора, поэтому кусок с весом 0 (не выпадает в обычных уровнях) тоже играется.
+        /// Каждый кусок стыкуется к предыдущему через любой подходящий проём; не стыкуется — старт и выход вплотную
+        /// </summary>
+        private LevelCandidate3D PlanTestLayout(System.Random rng, PieceData3D startPiece, PieceData3D exitPiece, int maxTries)
+        {
+            var chain = TestRun3D.LoadChain();
+            Debug.Log($"[LevelGenerator3D] Test run: Start -> {string.Join(" -> ", chain.ConvertAll(p => p.name))} -> Exit");
+            for (int attempt = 0; attempt < maxTries; attempt++)
+            {
+                var candidate = new LevelCandidate3D();
+                AddStart(candidate, startPiece, rng);
+                int current = 0;
+                bool fits = true;
+                foreach (var piece in chain)
+                {
+                    if (!AttachForced(candidate, current, piece, rng)) { fits = false; break; }
+                    current = candidate.pieces.Count - 1;
+                }
+                if (!fits || !AttachForced(candidate, current, exitPiece, rng)) continue;
+
+                int exitIndex = candidate.pieces.Count - 1;
+                if (!BfsReachable(candidate, 0, exitIndex)) continue;
+                candidate.exitIndices.Add(exitIndex);
+                return candidate;
+            }
+            Debug.LogError("[LevelGenerator3D] Test chain does not fit: neighbouring pieces need facing doors " +
+                           "(a piece needs at least two doors to sit between others). Building start + exit only");
+            var fallback = BuildFallbackChain(startPiece, exitPiece);
+            fallback.isFallback = true;
+            if (fallback.pieces.Count > 1) fallback.exitIndices.Add(fallback.pieces.Count - 1);
+            return fallback;
+        }
+
+        /// <summary>Пристыковать заданный кусок к current через любой его свободный проём</summary>
+        private bool AttachForced(LevelCandidate3D c, int current, PieceData3D piece, System.Random rng)
+        {
+            while (!AllConnsUsed(c, current))
+            {
+                if (PickNextForCurrent(c, current, rng, piece, null) != null) return true;
+                MarkFirstFreeConnUsed(c, current);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// NavMesh всего уровня — по коллайдерам кусков на их местах (скрытые куски на время запекания включаются).
+        /// Стражи строят по нему маршрут в обход стен: патруль, проверка точки, погоня через повороты
+        /// </summary>
+        private void BakeNavMesh()
+        {
+            var surface = NavSurface;
+            var hidden = new List<GameObject>();
+            foreach (var go in spawnedPieces)
+            {
+                if (go == null || go.activeSelf) continue;
+                go.SetActive(true);
+                hidden.Add(go);
+            }
+            Physics.SyncTransforms();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            surface.BuildNavMesh();
+            foreach (var go in hidden) go.SetActive(false);
+            Debug.Log($"[LevelGenerator3D] NavMesh baked in {watch.ElapsedMilliseconds} ms");
+        }
+
+        private Unity.AI.Navigation.NavMeshSurface navSurface;
+
+        /// <summary>Поверхность NavMesh генератора: собирает только куски уровня (дети генератора), без игрока и стражей</summary>
+        public Unity.AI.Navigation.NavMeshSurface NavSurface
+        {
+            get
+            {
+                if (navSurface != null) return navSurface;
+                navSurface = GetComponent<Unity.AI.Navigation.NavMeshSurface>();
+                if (navSurface == null) navSurface = CreateSurface(gameObject);
+                return navSurface;
+            }
+        }
+
+        /// <summary>Настройки запекания для уровня и лаборатории: коллайдеры детей, слои как у сетки проходимости</summary>
+        public static Unity.AI.Navigation.NavMeshSurface CreateSurface(GameObject owner)
+        {
+            var surface = owner.AddComponent<Unity.AI.Navigation.NavMeshSurface>();
+            surface.collectObjects = Unity.AI.Navigation.CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = WalkabilityGrid3D.DefaultObstacleMask();
+            return surface;
         }
 
         /// <summary>Путь от точки спавна до выходов по реальным коллайдерам; скрытые куски на время проверки включаются</summary>
@@ -205,13 +333,25 @@ namespace StealthCastle.Isometric3D.World
             public List<Vector3> positions;
             public List<HashSet<ConnectionPoint3D.Dir>> openDirs;
             public bool isFallback;
+            public int forkIndex = -1;
+            public List<int> exitIndices;
+            public int[] parents; // Родитель каждого куска в дереве раскладки, у старта −1
         }
+
+        public int MaxPiecesWithoutCloset => maxPiecesWithoutCloset;
 
         public LayoutInfo PlanLayoutInfo(System.Random rng)
         {
             var c = PlanLayout(rng);
             if (c == null) return null;
-            return new LayoutInfo { pieces = c.pieces, positions = c.positions, openDirs = c.openDirs, isFallback = c.isFallback };
+            var parents = new int[c.pieces.Count];
+            parents[0] = -1;
+            foreach (var (parent, child) in c.edges) parents[child] = parent;
+            return new LayoutInfo
+            {
+                pieces = c.pieces, positions = c.positions, openDirs = c.openDirs, isFallback = c.isFallback,
+                forkIndex = c.forkIndex, exitIndices = c.exitIndices, parents = parents,
+            };
         }
 
         /// <summary>Границы собранного уровня (куски + высота стен)</summary>
@@ -241,10 +381,29 @@ namespace StealthCastle.Isometric3D.World
             var candidate = new LevelCandidate3D();
             AddStart(candidate, startPiece, rng);
 
-            var current = 0;
-            
             // Растим цепь до (length-2) средних кусков
-            while (candidate.pieces.Count < length - 1)
+            if (!GrowChain(candidate, length - 1, rng, exitPiece, out int current)) return false;
+
+            // Добавляем финишный кусок
+            var exitNext = PickNextForCurrent(candidate, current, rng, exitPiece, exitPiece);
+            if (exitNext == null) return false;
+
+            // Проверяем проходимость (BFS)
+            var exitIndex = candidate.pieces.Count - 1;
+            if (!BfsReachable(candidate, 0, exitIndex)) return false;
+            candidate.exitIndices.Add(exitIndex);
+
+            result = candidate;
+            return true;
+        }
+
+        /// <summary>
+        /// Линейная цепь от старта до targetCount кусков с откатом из тупиков. current — последний кусок цепи
+        /// </summary>
+        private bool GrowChain(LevelCandidate3D candidate, int targetCount, System.Random rng, PieceData3D exitPiece, out int current)
+        {
+            current = 0;
+            while (candidate.pieces.Count < targetCount)
             {
                 var next = PickNextForCurrent(candidate, current, rng, null, exitPiece);
                 if (next != null)
@@ -255,7 +414,7 @@ namespace StealthCastle.Isometric3D.World
 
                 // Не вышло - помечаем текущий проём занятым
                 MarkFirstFreeConnUsed(candidate, current);
-                
+
                 // Если все проёмы заняты - откат
                 if (AllConnsUsed(candidate, current))
                 {
@@ -264,15 +423,49 @@ namespace StealthCastle.Isometric3D.World
                     current--;
                 }
             }
+            return true;
+        }
 
-            // Добавляем финишный кусок
-            var exitNext = PickNextForCurrent(candidate, current, rng, exitPiece, exitPiece);
-            if (exitNext == null) return false;
+        private const int MinPiecesBeforeFork = 2; // Обычных кусков между стартом и развилкой
+        private const int MaxPiecesBeforeFork = 3;
+        private const int ForkBranches = 3;
+        private const int MaxBranchPieces = 1;     // Обычных кусков в ветке перед её выходом
 
-            // Проверяем проходимость (BFS)
-            var exitIndex = candidate.pieces.Count - 1;
-            if (!BfsReachable(candidate, 0, exitIndex)) return false;
+        /// <summary>
+        /// Уровень с выбором ближе к концу: старт → 2–3 куска → развилка → три ветки по 0–1 куску, у каждой свой выход.
+        /// Путь до любого выхода — 5–7 кусков, развилка на 60–80% пути: первую половину уровня игрок разогревается,
+        /// а выбор встаёт, когда стража уже прочитана
+        /// </summary>
+        private bool TryBuildForkCandidate(System.Random rng, PieceData3D startPiece, PieceData3D forkPiece,
+            PieceData3D exitPiece, out LevelCandidate3D result)
+        {
+            result = null;
+            var candidate = new LevelCandidate3D();
+            AddStart(candidate, startPiece, rng);
 
+            int beforeFork = rng.Next(MinPiecesBeforeFork, MaxPiecesBeforeFork + 1);
+            if (!GrowChain(candidate, 1 + beforeFork, rng, exitPiece, out int current)) return false;
+            if (PickNextForCurrent(candidate, current, rng, forkPiece, exitPiece) == null) return false;
+            candidate.forkIndex = candidate.pieces.Count - 1;
+
+            // Ветки растут из свободных проёмов развилки по очереди; ветка не влезла — раскладка не подходит
+            for (int branch = 0; branch < ForkBranches; branch++)
+            {
+                int tail = candidate.forkIndex;
+                int branchPieces = rng.Next(0, MaxBranchPieces + 1);
+                for (int k = 0; k < branchPieces; k++)
+                {
+                    if (PickNextForCurrent(candidate, tail, rng, null, exitPiece) == null) return false;
+                    tail = candidate.pieces.Count - 1;
+                }
+                if (PickNextForCurrent(candidate, tail, rng, exitPiece, exitPiece) == null) return false;
+                candidate.exitIndices.Add(candidate.pieces.Count - 1);
+            }
+
+            foreach (int exit in candidate.exitIndices)
+            {
+                if (!BfsReachable(candidate, 0, exit)) return false;
+            }
             result = candidate;
             return true;
         }
@@ -284,7 +477,7 @@ namespace StealthCastle.Isometric3D.World
         {
             var conns = c.connOrder[idx];
             if (conns == null) return;
-            
+
             foreach (var conn in conns)
             {
                 if (!c.usedDirs[idx].Contains(conn.Direction))
@@ -302,7 +495,7 @@ namespace StealthCastle.Isometric3D.World
         {
             var conns = c.connOrder[idx];
             if (conns == null || conns.Length == 0) return true;
-            
+
             foreach (var conn in conns)
             {
                 if (!c.usedDirs[idx].Contains(conn.Direction)) return false;
@@ -340,12 +533,16 @@ namespace StealthCastle.Isometric3D.World
 
             var needDir = ConnectionPoint3D.Opposite(freeConn.Direction);
 
+            // Без кладовой уже maxPiecesWithoutCloset − 1 кусков: следующий обычный кусок обязан её дать.
+            // Развилка и выход (forced) ставятся как есть: выход сам точка спасения, развилке лимит обеспечили раньше
+            bool closetOnly = forced == null && RunWithoutSafePoint(c, current) + 1 >= maxPiecesWithoutCloset;
+
             // Ищем совместимый кусок
             for (var scan = 0; scan < availablePieces.Count * 2; scan++)
             {
-                var data = forced ?? GetRandomPiece(rng, curData, exitPiece);
+                var data = forced ?? GetRandomPiece(rng, curData, exitPiece, closetOnly);
                 if (data == null) continue;
-                if (data == curData) continue;
+                if (forced == null && data == curData) continue; // Случайный выбор не повторяет кусок подряд; заданный — может
 
                 var match = default(ConnectionPoint3D);
                 var hasMatch = false;
@@ -378,14 +575,32 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>
         /// Случайный средний кусок с учётом веса куска и множителя его тега
         /// </summary>
-        private PieceData3D GetRandomPiece(System.Random rng, PieceData3D exclude1, PieceData3D exclude2)
+        /// <summary>Случайно берутся только обычные куски: старт, выход, развилка и кладовые ставятся по своим правилам</summary>
+        private static bool IsRandomPick(PieceData3D.Tag tag) =>
+            tag != PieceData3D.Tag.Start && tag != PieceData3D.Tag.Exit && tag != PieceData3D.Tag.Fork
+            && tag != PieceData3D.Tag.Corridor; // Переходы ставятся замыслом (мир руками, тестовая цепочка), не случаем
+
+        /// <summary>Где погоня может закончиться: кладовая, старт (без стражи) и выход с уровня</summary>
+        public static bool IsSafePoint(PieceData3D.Tag tag) =>
+            tag == PieceData3D.Tag.Closet || tag == PieceData3D.Tag.Start || tag == PieceData3D.Tag.Exit;
+
+        /// <summary>Сколько кусков подряд без точки спасения заканчиваются на куске index (по пути от старта)</summary>
+        private static int RunWithoutSafePoint(LevelCandidate3D c, int index)
+        {
+            int run = 0;
+            for (int i = index; i >= 0 && !IsSafePoint(c.pieces[i].PieceTag); i = c.parents[i]) run++;
+            return run;
+        }
+
+        private PieceData3D GetRandomPiece(System.Random rng, PieceData3D exclude1, PieceData3D exclude2, bool closetOnly = false)
         {
             var validPieces = new List<PieceData3D>();
             var weights = new List<float>();
             float total = 0f;
             foreach (var piece in availablePieces)
             {
-                if (piece != null && piece != exclude1 && piece != exclude2 && piece.PieceTag != PieceData3D.Tag.Start && piece.PieceTag != PieceData3D.Tag.Exit)
+                if (piece != null && piece != exclude1 && piece != exclude2 && IsRandomPick(piece.PieceTag)
+                    && (!closetOnly || piece.PieceTag == PieceData3D.Tag.Closet) && piece.PieceTag != PieceData3D.Tag.Exit)
                 {
                     float weight = piece.Weight * (tagMultipliers.TryGetValue(piece.PieceTag, out var m) ? m : 1f);
                     validPieces.Add(piece);
@@ -414,12 +629,12 @@ namespace StealthCastle.Isometric3D.World
             var visited = new HashSet<int> { start };
             var queue = new Queue<int>();
             queue.Enqueue(start);
-            
+
             while (queue.Count > 0)
             {
                 var node = queue.Dequeue();
                 if (node == exit) return true;
-                
+
                 foreach (var (from, to) in c.edges)
                 {
                     if (from == node && visited.Add(to)) queue.Enqueue(to);
@@ -475,6 +690,7 @@ namespace StealthCastle.Isometric3D.World
             c.usedDirs.Add(new HashSet<ConnectionPoint3D.Dir>());
             c.openDirs.Add(new HashSet<ConnectionPoint3D.Dir>());
             c.parentDirs.Add(default);
+            c.parents.Add(-1);
         }
 
         /// <summary>
@@ -489,6 +705,7 @@ namespace StealthCastle.Isometric3D.World
             c.usedDirs.Add(new HashSet<ConnectionPoint3D.Dir> { ownDir });
             c.openDirs.Add(new HashSet<ConnectionPoint3D.Dir> { ownDir });
             c.parentDirs.Add(parentDir);
+            c.parents.Add(parent);
             c.usedDirs[parent].Add(parentDir);
             c.openDirs[parent].Add(parentDir);
             c.edges.Add((parent, c.pieces.Count - 1));
@@ -509,6 +726,7 @@ namespace StealthCastle.Isometric3D.World
             c.openDirs.RemoveAt(last);
             c.parentDirs.RemoveAt(last);
             c.connOrder.RemoveAt(last);
+            c.parents.RemoveAt(last);
             c.edges.RemoveAt(c.edges.Count - 1);
         }
 
@@ -578,8 +796,16 @@ namespace StealthCastle.Isometric3D.World
                 var go = SpawnPiece(c.pieces[i], c.positions[i], player, onCaught);
                 ApplyDoorways(go, c.openDirs[i]);
                 if (i == 0) StartPiece = go;
-                if (i == c.pieces.Count - 1) ExitPiece = go;
+                if (c.exitIndices.Contains(i)) exitPieces.Add(go);
+                if (i == c.forkIndex)
+                {
+                    // Над входом в развилку табличка не нужна: награды — только над тремя выходами
+                    var entrance = ConnectionPoint3D.Opposite(c.parentDirs[i]);
+                    foreach (var sign in go.GetComponentsInChildren<ExitSign3D>(true)) sign.SetVisible(sign.Door != entrance);
+                }
             }
+            if (exitPieces.Count == 0 && c.pieces.Count > 0) exitPieces.Add(spawnedPieces[spawnedPieces.Count - 1]);
+            ExitPiece = exitPieces.Count > 0 ? exitPieces[0] : null;
 
             // Игрок начинает в точке спавна стартового куска
             if (player != null && StartPiece != null)
@@ -626,10 +852,10 @@ namespace StealthCastle.Isometric3D.World
             {
                 go = CreatePlaceholderPiece(data, worldPos);
             }
-            
+
             go.SetActive(false);
             spawnedPieces.Add(go);
-            
+
             WireUpPiece(go, player, onCaught);
             return go;
         }
@@ -646,6 +872,7 @@ namespace StealthCastle.Isometric3D.World
                 enemy.PlayerTransform = player != null ? player.transform : null;
                 if (onCaught != null) enemy.OnPlayerCaught += onCaught;
                 enemy.SetWallMask(wallMask);
+                enemy.ApplyBalance(Core.BalanceProfile3D.Active);
                 if (!Mathf.Approximately(GuardVisionMultiplier, 1f)) enemy.ScaleVision(GuardVisionMultiplier);
             }
 
@@ -663,7 +890,7 @@ namespace StealthCastle.Isometric3D.World
             var levelExit = piece.GetComponentInChildren<LevelExit3D>(true);
             if (levelExit != null)
             {
-                levelExit.OnLevelCompleted += HandleLevelCompleted;
+                levelExit.OnLevelCompleted += () => HandleLevelCompleted(levelExit);
             }
         }
 
@@ -694,7 +921,7 @@ namespace StealthCastle.Isometric3D.World
             floor.transform.SetParent(go.transform, false);
             floor.transform.localScale = new Vector3(size.x, size.y, 1f); // Quad повёрнут на 90° по X: локальный Y = мировой Z
             floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            
+
             var floorRenderer = floor.GetComponent<Renderer>();
             floorRenderer.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             floorRenderer.material.color = GetFloorColor(data);
@@ -724,8 +951,15 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>
         /// Обработка завершения уровня
         /// </summary>
-        private void HandleLevelCompleted()
+        private void HandleLevelCompleted(LevelExit3D exit)
         {
+            int branch = -1;
+            for (int i = 0; i < exitPieces.Count; i++)
+            {
+                if (exitPieces[i] != null && exit.transform.IsChildOf(exitPieces[i].transform)) branch = i;
+            }
+            Core.Telemetry3D.Event("exit_pick").Int("branch", branch).Int("exits", exitPieces.Count).At(exit.transform.position).Send();
+
             var gameManager = Core.GameManager3D.Instance;
             if (gameManager != null)
             {
@@ -821,6 +1055,9 @@ namespace StealthCastle.Isometric3D.World
             public readonly List<ConnectionPoint3D[]> connOrder = new List<ConnectionPoint3D[]>(); // Порядок перебора проёмов куска
             public readonly List<(int from, int to)> edges = new List<(int, int)>();
             public bool isFallback; // Не собралось за 50 попыток — старт и выход вплотную
+            public int forkIndex = -1;                            // Развилка (−1 — линейный уровень)
+            public readonly List<int> parents = new List<int>();  // Родитель куска в дереве, у старта −1
+            public readonly List<int> exitIndices = new List<int>(); // Куски-выходы, по веткам
         }
     }
 }

@@ -596,9 +596,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 087005ec031c3de4c87986551eae1200, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Hub.HubController3D
-  baseBreath: 6
-  baseScanRadius: 2
-  baseWalkSpeed: 5
   gameScene: Isometric3D_Game
 --- !u!114 &832296942
 MonoBehaviour:
@@ -1069,8 +1066,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Hub.HubStation3D
   kind: 3
-  title: Trophy Shelf
-  prompt: Look at your trophies
+  title: "\u041F\u043E\u043B\u043A\u0430 \u0442\u0440\u043E\u0444\u0435\u0435\u0432"
+  prompt: "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0442\u0440\u043E\u0444\u0435\u0438"
   radius: 2.2
 --- !u!1001 &1220979310
 PrefabInstance:
@@ -1563,7 +1560,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: The Fence
+  m_text: "\u0421\u043A\u0443\u043F\u0449\u0438\u043A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1572,7 +1569,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4285782527
   m_fontColor: {r: 1, g: 0.85, b: 0.45, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1585,7 +1582,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1757,7 +1754,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Map Table
+  m_text: "\u0421\u0442\u043E\u043B \u0441 \u043A\u0430\u0440\u0442\u043E\u0439"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1766,7 +1763,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4285782527
   m_fontColor: {r: 1, g: 0.85, b: 0.45, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1779,7 +1776,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1928,8 +1925,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Hub.HubStation3D
   kind: 0
-  title: Map Table
-  prompt: Plan the heist
+  title: "\u0421\u0442\u043E\u043B \u0441 \u043A\u0430\u0440\u0442\u043E\u0439"
+  prompt: "\u0421\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u0442\u044C
+    \u0432\u044B\u043B\u0430\u0437\u043A\u0443"
   radius: 2.2
 --- !u!1 &1420458169
 GameObject:
@@ -2090,6 +2088,7 @@ MonoBehaviour:
   walkSpeed: 5
   runSpeed: 8
   crawlSpeed: 1.5
+  slowSpeed: 2
   moveThreshold: 0.1
   acceleration: 60
   deceleration: 80
@@ -2969,8 +2968,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Hub.HubStation3D
   kind: 1
-  title: Workbench
-  prompt: Pick an artifact
+  title: "\u0412\u0435\u0440\u0441\u0442\u0430\u043A"
+  prompt: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0430\u0440\u0442\u0435\u0444\u0430\u043A\u0442"
   radius: 2.2
 --- !u!1 &1752302840
 GameObject:
@@ -3210,7 +3209,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Workbench
+  m_text: "\u0412\u0435\u0440\u0441\u0442\u0430\u043A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3219,7 +3218,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4285782527
   m_fontColor: {r: 1, g: 0.85, b: 0.45, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3232,7 +3231,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3570,7 +3569,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Trophy Shelf
+  m_text: "\u041F\u043E\u043B\u043A\u0430 \u0442\u0440\u043E\u0444\u0435\u0435\u0432"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3579,7 +3578,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4285782527
   m_fontColor: {r: 1, g: 0.85, b: 0.45, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3592,7 +3591,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4019,8 +4018,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Hub.HubStation3D
   kind: 2
-  title: The Fence
-  prompt: Trade loot for upgrades
+  title: "\u0421\u043A\u0443\u043F\u0449\u0438\u043A"
+  prompt: "\u041E\u0431\u043C\u0435\u043D\u044F\u0442\u044C \u0434\u043E\u0431\u044B\u0447\u0443
+    \u043D\u0430 \u0443\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u044F"
   radius: 2.2
 --- !u!1 &2125124960
 GameObject:

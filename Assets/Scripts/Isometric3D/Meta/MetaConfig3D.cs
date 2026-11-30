@@ -13,7 +13,7 @@ namespace StealthCastle.Isometric3D.Meta
     {
         public const string ResourcePath = "MetaConfig3D";
 
-        public enum UpgradeStat { Breath, ScanRadius, WalkSpeed, Pockets }
+        public enum UpgradeStat { Breath, ScanRadius, WalkSpeed }
 
         /// <summary>Постоянное улучшение у скупщика: каждый уровень даёт perLevel к параметру</summary>
         [Serializable]
@@ -41,11 +41,9 @@ namespace StealthCastle.Isometric3D.Meta
         [SerializeField] private int chestLootPerLevel = 10;      // +за каждый следующий уровень забега
         [SerializeField] private int levelClearLootBase = 5;      // За дошедший до выхода уровень
         [SerializeField] private int levelClearLootPerLevel = 5;
-        [SerializeField, Range(0f, 1f)] private float caughtLootKept = 0.25f; // Доля добычи, которую уносишь при поимке
 
         public IReadOnlyList<Core.ArtifactData3D> Artifacts => artifacts;
         public IReadOnlyList<Upgrade> Upgrades => upgrades;
-        public float CaughtLootKept => caughtLootKept;
 
         public int ChestLoot(int level) => chestLootBase + chestLootPerLevel * Mathf.Max(0, level - 1);
         public int LevelClearLoot(int level) => levelClearLootBase + levelClearLootPerLevel * Mathf.Max(0, level - 1);
@@ -70,12 +68,6 @@ namespace StealthCastle.Isometric3D.Meta
                 if (upgrade.stat == stat) bonus += upgrade.perLevel * progress.GetUpgradeLevel(upgrade.id);
             }
             return bonus;
-        }
-
-        /// <summary>Доля добычи, которая остаётся при поимке (база + «Глубокие карманы»)</summary>
-        public float KeptWhenCaught(MetaProgress3D progress)
-        {
-            return Mathf.Clamp01(caughtLootKept + UpgradeBonus(progress, UpgradeStat.Pockets));
         }
 
         private static MetaConfig3D cached;

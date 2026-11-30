@@ -1,0 +1,8 @@
+{
+ "collider": "capsule",
+ "like": "RockTall",
+ "ink": "nature",
+ "single": "frame",
+ "radius": 0.54,
+ "sockets": {}
+}

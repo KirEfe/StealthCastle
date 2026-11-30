@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e175bad455727334fbc6c5534e1aca80, type: 3}
+  m_Name: FxLibrary3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.FxLibrary3D
+  fireSpark: {fileID: 992660894664911205, guid: 2acb604a0bdbf184badca2a09d3f0b8b, type: 3}
+  candleFlame: {fileID: 2630840747625362141, guid: 212a5ac7c7b1aaa4e93b0c928ab05a31, type: 3}
+  altarFire: {fileID: 3436186361970623747, guid: 643829352cec82e45ab9f084775113c4, type: 3}
+  firefly: {fileID: 4138985466530064202, guid: 5554a4723bac22a47b51bd7ede7cf84c, type: 3}
+  guideThread: {fileID: 1431285280964477636, guid: 1691943aca4d19b48a032c93c0bfa0cd, type: 3}
+  guideMote: {fileID: 2800273011037656116, guid: 22f4eab8816deab42949c43f173a2ed5, type: 3}
+  fogPuffs: {fileID: 4733783345902334609, guid: 93e667f0397aa3a4388e6cb9de99cc4a, type: 3}
+  anchutkaVisual: {fileID: 6811163909734249460, guid: 19f70295528c3c74b873290c48760ae5, type: 3}
+  anchutkaDispel: {fileID: 2929920885368583006, guid: bc482d8aa9bef044ebafeef530b3b99d, type: 3}
+  visionCone: {fileID: 8617258772247117193, guid: 17b0374e5eac64e46b1ff897254b1951, type: 3}
+  suspicionIndicator: {fileID: 492996604180798390, guid: 73d185a5132e20b4fbb8241f408de4dc, type: 3}
+  noiseRing: {fileID: 7074945497432979647, guid: 4fdbe7d6acb74194dab04aab2fc5361a, type: 3}
+  propHighlight: {fileID: 2100000, guid: 7392a3d006b62114e9527dd6c81c504d, type: 2}

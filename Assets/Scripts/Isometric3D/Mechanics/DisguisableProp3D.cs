@@ -15,16 +15,18 @@ namespace StealthCastle.Isometric3D.Mechanics
 
         [Header("Outline Settings")]
         [SerializeField] private bool useOutline = true;
-        [SerializeField] private float outlineWidth = 0.02f;
+        [Tooltip("Материал подсветки (ставится первым слотом, цвет — highlightColor / selectedColor); пусто — из FxLibrary3D")]
+        [SerializeField] private Material highlightMaterial;
 
         [Header("Properties")]
         [SerializeField] private string displayName = "Prop"; // Имя предмета
         [SerializeField] private bool isTreasure; // Является ли сокровищем
         [SerializeField] private bool isOccupied; // Занят ли предмет игроком
 
-        private Color originalColor;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private Material outlineMaterial;
         private Material[] originalMaterials;
+        private MaterialPropertyBlock block;
         private bool isHighlighted;
         private bool isSelected;
 
@@ -51,31 +53,12 @@ namespace StealthCastle.Isometric3D.Mechanics
                 propRenderer = GetComponent<Renderer>();
             }
 
-            // Сохраняем оригинальный цвет
-            if (propRenderer != null)
-            {
-                originalColor = propRenderer.material.color;
-                
-                // Сохраняем оригинальные материалы
-                originalMaterials = propRenderer.materials;
-            }
+                        // Сохраняем оригинальные материалы (общие ассеты — без копий)
+            if (propRenderer != null) originalMaterials = propRenderer.sharedMaterials;
 
-            // Создаем материал outline
-            if (useOutline)
-            {
-                outlineMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                outlineMaterial.SetFloat("_OutlineWidth", outlineWidth);
-                outlineMaterial.SetColor("_OutlineColor", highlightColor);
-            }
-        }
-
-        private void OnDestroy()
-        {
-            // Очищаем outline материал
-            if (outlineMaterial != null)
-            {
-                Destroy(outlineMaterial);
-            }
+            // Материал подсветки — ассет (M_FX_PropHighlight); цвет задаётся блоком свойств
+            if (useOutline) outlineMaterial = highlightMaterial != null ? highlightMaterial : World.FxLibrary3D.Default.propHighlight;
+            block = new MaterialPropertyBlock();
         }
 
         /// <summary>
@@ -96,32 +79,22 @@ namespace StealthCastle.Isometric3D.Mechanics
         {
             if (propRenderer == null) return;
 
-            if (useOutline && (isHighlighted || isSelected))
+            if (useOutline && outlineMaterial != null && (isHighlighted || isSelected))
             {
-                // Применяем outline материал
-                Material[] materials = new Material[propRenderer.materials.Length];
-                for (int i = 0; i < propRenderer.materials.Length; i++)
-                {
-                    if (i == 0) // Первый материал - outline
-                    {
-                        materials[i] = outlineMaterial;
-                        var color = isSelected ? selectedColor : highlightColor;
-                        outlineMaterial.SetColor("_OutlineColor", color);
-                        // URP Lit не знает _OutlineColor — подсветка идёт основным цветом,
-                        // пока нет настоящего outline-шейдера
-                        outlineMaterial.color = color;
-                    }
-                    else
-                    {
-                        materials[i] = originalMaterials[i];
-                    }
-                }
-                propRenderer.materials = materials;
+                // Первый слот — материал подсветки; URP Lit не знает _OutlineColor — подсветка идёт основным цветом,
+                // пока нет настоящего outline-шейдера
+                var materials = (Material[])originalMaterials.Clone();
+                materials[0] = outlineMaterial;
+                propRenderer.sharedMaterials = materials;
+                propRenderer.GetPropertyBlock(block, 0);
+                block.SetColor(BaseColorId, isSelected ? selectedColor : highlightColor);
+                propRenderer.SetPropertyBlock(block, 0);
             }
             else
             {
                 // Возвращаем оригинальные материалы
-                propRenderer.materials = originalMaterials;
+                propRenderer.sharedMaterials = originalMaterials;
+                propRenderer.SetPropertyBlock(null, 0);
             }
         }
 

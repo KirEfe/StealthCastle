@@ -12,11 +12,11 @@ namespace StealthCastle.Isometric3D.UI
     {
         [Header("Level Info")]
         [SerializeField] private TextMeshProUGUI levelText;
-        [SerializeField] private string levelFormat = "Level: {0}";
+        [SerializeField] private string levelFormat = "Уровень: {0}";
 
         [Header("Loot")]
         [SerializeField] private TextMeshProUGUI lootText;
-        [SerializeField] private string lootFormat = "Loot: {0}";
+        [SerializeField] private string lootFormat = "Добыча: {0}";
         [SerializeField] private Color lootFlashColor = new Color(1f, 0.82f, 0.25f);
         [SerializeField] private float lootFlashDuration = 1.2f;
 
@@ -24,7 +24,7 @@ namespace StealthCastle.Isometric3D.UI
         [SerializeField] private GameObject disguisePanel;
         [SerializeField] private TextMeshProUGUI disguiseTimerText;
         [SerializeField] private Image disguiseFillImage;
-        [SerializeField] private string timerFormat = "{0:0.0}s";
+        [SerializeField] private string timerFormat = "Форма: {0:0.0} с";
 
         [Header("Game Over")]
         [SerializeField] private GameObject gameOverPanel;
@@ -40,7 +40,7 @@ namespace StealthCastle.Isometric3D.UI
         [Header("Level Intro")]
         [SerializeField] private GameObject introHintPanel;
         [SerializeField] private TextMeshProUGUI introHintText;
-        [SerializeField] private string introHintFormat = "Plan your route   |   SPACE to start ({0:0})";
+        [SerializeField] private string introHintFormat = "Продумай путь   |   ПРОБЕЛ — начать ({0:0})";
 
         [Header("Artifact Selection")]
         [SerializeField] private GameObject artifactPanel;
@@ -139,14 +139,15 @@ namespace StealthCastle.Isometric3D.UI
 
         private void Update()
         {
-            // Панель дыхания видна только в маскировке
-            bool disguised = disguiseSystem != null && disguiseSystem.IsDisguised;
-            if (disguisePanel != null && disguisePanel.activeSelf != disguised)
+            // Панель формы: в форме — сколько осталось, на откате — сколько ждать, при отказе — почему нельзя
+            bool show = disguiseSystem != null && (disguiseSystem.IsDisguised || disguiseSystem.CooldownRemaining > 0f
+                                                   || disguiseSystem.DenialVisible || disguiseSystem.IsSelecting);
+            if (disguisePanel != null && disguisePanel.activeSelf != show)
             {
-                ShowDisguisePanel(disguised);
+                ShowDisguisePanel(show);
             }
 
-            if (disguised)
+            if (show)
             {
                 UpdateDisguiseTimer();
             }
@@ -187,16 +188,21 @@ namespace StealthCastle.Isometric3D.UI
         /// </summary>
         private void UpdateDisguiseTimer()
         {
+            bool disguised = disguiseSystem.IsDisguised;
+            float cooldown = disguiseSystem.CooldownRemaining;
             if (disguiseTimerText != null)
             {
-                float remaining = disguiseSystem.RemainingTime;
-                disguiseTimerText.text = string.Format(timerFormat, remaining);
+                disguiseTimerText.text = disguised ? string.Format(timerFormat, disguiseSystem.RemainingTime)
+                    : disguiseSystem.IsSelecting ? "Выбор: курсор + ЛКМ"
+                    : disguiseSystem.DenialVisible ? disguiseSystem.Denial
+                    : $"Откат: {cooldown:0.0} с";
             }
 
             if (disguiseFillImage != null)
             {
-                float fillAmount = disguiseSystem.IsDisguised ? 
-                    disguiseSystem.RemainingTime / disguiseSystem.TotalTime : 0f;
+                // В форме полоса убывает, на откате — набирается обратно
+                float fillAmount = disguised ? disguiseSystem.RemainingTime / disguiseSystem.TotalTime
+                    : disguiseSystem.CooldownTotal > 0f ? 1f - cooldown / disguiseSystem.CooldownTotal : 1f;
                 disguiseFillImage.fillAmount = Mathf.Clamp01(fillAmount);
                 // Image без спрайта игнорирует fillAmount — сжимаем полосу масштабом (pivot слева)
                 disguiseFillImage.rectTransform.localScale = new Vector3(Mathf.Clamp01(fillAmount), 1f, 1f);
@@ -224,7 +230,7 @@ namespace StealthCastle.Isometric3D.UI
                 gameOverPanel.SetActive(true);
                 if (gameOverText != null)
                 {
-                    gameOverText.text = message ?? "Game Over!\n\nPress Space to restart";
+                    gameOverText.text = message ?? "Поймали!\n\nПРОБЕЛ — заново";
                 }
             }
         }
@@ -250,7 +256,7 @@ namespace StealthCastle.Isometric3D.UI
                 victoryPanel.SetActive(true);
                 if (victoryText != null)
                 {
-                    victoryText.text = message ?? "Level Complete!\n\nPress Space to continue";
+                    victoryText.text = message ?? "Уровень пройден!\n\nПРОБЕЛ — дальше";
                 }
             }
         }
@@ -297,12 +303,12 @@ namespace StealthCastle.Isometric3D.UI
             {
                 artifactPanel.SetActive(true);
             }
-            
+
             if (artifactNameText != null)
             {
                 artifactNameText.text = name;
             }
-            
+
             if (artifactDescriptionText != null)
             {
                 artifactDescriptionText.text = description;

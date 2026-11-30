@@ -593,6 +593,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""75fb8d42-d8f9-4c26-b29f-ff52c7533574"",
+                    ""path"": ""<Keyboard>/leftCtrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""Crouch"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""1a9bd588-4461-4301-8fad-fcf95590bfc8"",
                     ""path"": ""<Keyboard>/s"",
                     ""interactions"": """",

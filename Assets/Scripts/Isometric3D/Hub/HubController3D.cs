@@ -16,14 +16,11 @@ namespace StealthCastle.Isometric3D.Hub
     public class HubController3D : MonoBehaviour
     {
         [Header("Base player stats (preview of the loadout)")]
-        [SerializeField] private float baseBreath = 6f;   // DisguiseSystem3D.disguiseDuration игрока в игровой сцене
-        [SerializeField] private float baseScanRadius = 2f;
-        [SerializeField] private float baseWalkSpeed = 5f;
 
         [Header("Fallback")]
         [SerializeField] private string gameScene = "Isometric3D_Game"; // Если в сцене нет GameManager3D
 
-        private const string DefaultFooter = "W/S - choose     E - confirm     Esc - back";
+        private const string DefaultFooter = "W/S — выбор     E — подтвердить     Esc — назад";
         private const float MessageTime = 2.5f;
 
         private Player.PlayerController3D player;
@@ -165,14 +162,14 @@ namespace StealthCastle.Isometric3D.Hub
         {
             if (openReport != null)
             {
-                ui.ShowWindow(openReport.Escaped ? "Back home safe" : "Caught!", null, -1, ReportText(openReport), "E - continue");
+                ui.ShowWindow(openReport.Escaped ? "Дома (отладка)" : "Поймали!", null, -1, ReportText(openReport), "E — дальше");
                 return;
             }
 
             switch (openStation.StationKind)
             {
                 case HubStation3D.Kind.StartRun:
-                    ui.ShowWindow(openStation.Title, new[] { "Enter the castle", "Not yet" }, cursor, LoadoutText(), DefaultFooter);
+                    ui.ShowWindow(openStation.Title, new[] { "В замок", "Не сейчас" }, cursor, LoadoutText(), DefaultFooter);
                     break;
                 case HubStation3D.Kind.Artifacts:
                     ui.ShowWindow(openStation.Title, ArtifactLines(), cursor, ArtifactDetails(), DefaultFooter);
@@ -181,7 +178,7 @@ namespace StealthCastle.Isometric3D.Hub
                     ui.ShowWindow(openStation.Title, UpgradeLines(), cursor, UpgradeDetails(), DefaultFooter);
                     break;
                 default:
-                    ui.ShowWindow(openStation.Title, null, -1, RecordsText(), "E / Esc - close");
+                    ui.ShowWindow(openStation.Title, null, -1, RecordsText(), "E / Esc — закрыть");
                     break;
             }
         }
@@ -228,23 +225,23 @@ namespace StealthCastle.Isometric3D.Hub
             if (artifact == null)
             {
                 Progress.selectedArtifact = "";
-                ShowMessage("Going in light: no artifact");
+                ShowMessage("Идём налегке: без артефакта");
             }
             else if (Progress.IsUnlocked(artifact))
             {
                 Progress.selectedArtifact = artifact.name;
-                ShowMessage($"{artifact.DisplayName} equipped");
+                ShowMessage($"{artifact.DisplayName}: выбран");
             }
             else if (Progress.loot >= artifact.UnlockCost)
             {
                 Progress.loot -= artifact.UnlockCost;
                 Progress.unlockedArtifacts.Add(artifact.name);
                 Progress.selectedArtifact = artifact.name;
-                ShowMessage($"{artifact.DisplayName} unlocked and equipped!");
+                ShowMessage($"{artifact.DisplayName}: открыт и выбран!");
             }
             else
             {
-                ShowMessage($"Not enough loot: need {artifact.UnlockCost}");
+                ShowMessage($"Не хватает добычи: нужно {artifact.UnlockCost}");
                 return;
             }
             MetaProgress3D.Save();
@@ -255,19 +252,19 @@ namespace StealthCastle.Isometric3D.Hub
             int level = Progress.GetUpgradeLevel(upgrade.id);
             if (level >= upgrade.MaxLevel)
             {
-                ShowMessage($"{upgrade.displayName} is maxed out");
+                ShowMessage($"{upgrade.displayName}: уже максимум");
                 return;
             }
             int cost = upgrade.costs[level];
             if (Progress.loot < cost)
             {
-                ShowMessage($"Not enough loot: need {cost}");
+                ShowMessage($"Не хватает добычи: нужно {cost}");
                 return;
             }
             Progress.loot -= cost;
             Progress.SetUpgradeLevel(upgrade.id, level + 1);
             MetaProgress3D.Save();
-            ShowMessage($"{upgrade.displayName} {level + 1}/{upgrade.MaxLevel} bought");
+            ShowMessage($"{upgrade.displayName} {level + 1}/{upgrade.MaxLevel}: куплено");
         }
 
         private void ShowMessage(string text)
@@ -286,12 +283,12 @@ namespace StealthCastle.Isometric3D.Hub
 
         private List<string> ArtifactLines()
         {
-            var lines = new List<string> { Progress.selectedArtifact == "" ? "No artifact  <color=#8FD18F>(equipped)</color>" : "No artifact" };
+            var lines = new List<string> { Progress.selectedArtifact == "" ? "Без артефакта  <color=#8FD18F>(выбран)</color>" : "Без артефакта" };
             foreach (var artifact in Config.Artifacts)
             {
-                string state = artifact.name == Progress.selectedArtifact ? "  <color=#8FD18F>(equipped)</color>"
+                string state = artifact.name == Progress.selectedArtifact ? "  <color=#8FD18F>(выбран)</color>"
                     : Progress.IsUnlocked(artifact) ? ""
-                    : $"  <color=#9A948C>[{artifact.UnlockCost} loot]</color>";
+                    : $"  <color=#9A948C>[{artifact.UnlockCost} добычи]</color>";
                 lines.Add(artifact.DisplayName + state);
             }
             return lines;
@@ -299,7 +296,7 @@ namespace StealthCastle.Isometric3D.Hub
 
         private string ArtifactDetails()
         {
-            if (cursor == 0) return "Travel light. No bonuses, nothing to lose.";
+            if (cursor == 0) return "Налегке: без бонусов и без платы.";
             var artifact = Config.Artifacts[cursor - 1];
             var text = new StringBuilder();
             text.AppendLine($"<b>{artifact.DisplayName}</b>");
@@ -309,7 +306,7 @@ namespace StealthCastle.Isometric3D.Hub
             if (!Progress.IsUnlocked(artifact))
             {
                 text.AppendLine();
-                text.AppendLine($"Unlock: {artifact.UnlockCost} loot (you have {Progress.loot})");
+                text.AppendLine($"Открыть: {artifact.UnlockCost} добычи (у тебя {Progress.loot})");
             }
             return text.ToString();
         }
@@ -317,11 +314,11 @@ namespace StealthCastle.Isometric3D.Hub
         private static string EffectsText(ArtifactData3D artifact)
         {
             var text = new StringBuilder();
-            if (artifact.DisguiseDurationBonus != 0f) text.AppendLine($"Breath {artifact.DisguiseDurationBonus:+0.#;-0.#} s");
-            if (artifact.ScanRadiusBonus != 0f) text.AppendLine($"Scan radius {artifact.ScanRadiusBonus:+0.#;-0.#} m");
-            if (artifact.MovementSpeedBonus != 0f) text.AppendLine($"Walk speed {artifact.MovementSpeedBonus:+0.#;-0.#} m/s");
-            if (artifact.GuardVisionBonus != 0f) text.AppendLine($"Guard sight {artifact.GuardVisionBonus * 100f:+0;-0}%");
-            if (!Mathf.Approximately(artifact.WeightMultiplier, 1f)) text.AppendLine($"{artifact.AffectedTag} rooms x{artifact.WeightMultiplier:0.#}");
+            if (artifact.DisguiseDurationBonus != 0f) text.AppendLine($"Время формы {artifact.DisguiseDurationBonus:+0.#;-0.#} с");
+            if (artifact.ScanRadiusBonus != 0f) text.AppendLine($"Радиус выбора предмета {artifact.ScanRadiusBonus:+0.#;-0.#} м");
+            if (artifact.MovementSpeedBonus != 0f) text.AppendLine($"Скорость шага {artifact.MovementSpeedBonus:+0.#;-0.#} м/с");
+            if (artifact.GuardVisionBonus != 0f) text.AppendLine($"Зрение стражей {artifact.GuardVisionBonus * 100f:+0;-0}%");
+            if (!Mathf.Approximately(artifact.WeightMultiplier, 1f)) text.AppendLine($"{TagName(artifact.AffectedTag)}: в {artifact.WeightMultiplier:0.#} раза чаще");
             return text.ToString();
         }
 
@@ -331,7 +328,7 @@ namespace StealthCastle.Isometric3D.Hub
             foreach (var upgrade in Config.Upgrades)
             {
                 int level = Progress.GetUpgradeLevel(upgrade.id);
-                string price = level >= upgrade.MaxLevel ? "<color=#8FD18F>MAX</color>" : $"<color=#9A948C>{upgrade.costs[level]} loot</color>";
+                string price = level >= upgrade.MaxLevel ? "<color=#8FD18F>МАКС</color>" : $"<color=#9A948C>{upgrade.costs[level]} добычи</color>";
                 lines.Add($"{upgrade.displayName}  {level}/{upgrade.MaxLevel}   {price}");
             }
             return lines;
@@ -342,54 +339,58 @@ namespace StealthCastle.Isometric3D.Hub
             if (Config.Upgrades.Count == 0) return "";
             var upgrade = Config.Upgrades[cursor];
             int level = Progress.GetUpgradeLevel(upgrade.id);
-            return $"<b>{upgrade.displayName}</b>\n{upgrade.description}\n\nLevel {level}/{upgrade.MaxLevel}\n\n{LoadoutText()}";
+            return $"<b>{upgrade.displayName}</b>\n{upgrade.description}\n\nУровень {level}/{upgrade.MaxLevel}\n\n{LoadoutText()}";
         }
 
         /// <summary>Итоговое снаряжение на забег: базовые параметры + улучшения + артефакт</summary>
         private string LoadoutText()
         {
             var artifact = Config != null ? Config.FindArtifact(Progress.selectedArtifact) : null;
-            var stats = Loadout3D.Compute(baseBreath, baseScanRadius, baseWalkSpeed, artifact, Progress, Config);
+            var balance = Core.BalanceProfile3D.Active; // Те же базовые значения, что получит игрок в забеге
+            var stats = Loadout3D.Compute(balance.breath, balance.scanRadius, balance.walkSpeed, artifact, Progress, Config);
             var text = new StringBuilder();
-            text.AppendLine("<b>Your loadout</b>");
-            text.AppendLine($"Artifact: {(artifact != null ? artifact.DisplayName : "none")}");
-            text.AppendLine($"Breath in disguise: {stats.Breath:0.#} s");
-            text.AppendLine($"Scan radius: {stats.ScanRadius:0.#} m");
-            text.AppendLine($"Walk speed: {stats.WalkSpeed:0.#} m/s");
-            text.AppendLine($"Loot kept if caught: {stats.KeptWhenCaught * 100f:0}%");
+            text.AppendLine("<b>Снаряжение на вылазку</b>");
+            text.AppendLine($"Артефакт: {(artifact != null ? artifact.DisplayName : "нет")}");
+            text.AppendLine($"Время в форме: {stats.Breath:0.#} с");
+            text.AppendLine($"Радиус выбора предмета: {stats.ScanRadius:0.#} м");
+            text.AppendLine($"Скорость шага: {stats.WalkSpeed:0.#} м/с");
             if (artifact != null)
             {
-                if (artifact.GuardVisionBonus != 0f) text.AppendLine($"Guard sight: {artifact.GuardVisionBonus * 100f:+0;-0}%");
-                if (!Mathf.Approximately(artifact.WeightMultiplier, 1f)) text.AppendLine($"{artifact.AffectedTag} rooms x{artifact.WeightMultiplier:0.#}");
+                if (artifact.GuardVisionBonus != 0f) text.AppendLine($"Зрение стражей: {artifact.GuardVisionBonus * 100f:+0;-0}%");
+                if (!Mathf.Approximately(artifact.WeightMultiplier, 1f)) text.AppendLine($"{TagName(artifact.AffectedTag)}: в {artifact.WeightMultiplier:0.#} раза чаще");
             }
             return text.ToString();
         }
 
+        private static string TagName(World.PieceData3D.Tag tag) => tag switch
+        {
+            World.PieceData3D.Tag.Treasure => "Комнаты с сокровищами",
+            World.PieceData3D.Tag.Combat => "Охраняемые залы",
+            World.PieceData3D.Tag.Empty => "Пустые комнаты",
+            _ => tag.ToString(),
+        };
+
         private string RecordsText()
         {
             var p = Progress;
-            return $"Heists: {p.runs}   (came back on your own: {p.escapes})\n" +
-                   $"Deepest level: {p.deepestLevel}\n" +
-                   $"Levels cleared: {p.levelsCleared}\n" +
-                   $"Chests opened: {p.chestsOpened}\n" +
-                   $"Loot brought home: {p.totalLootBanked}\n\n" +
-                   $"Stash now: {p.loot}";
+            return $"Вылазок: {p.runs}\n" +
+                   $"Самый глубокий уровень: {p.deepestLevel}\n" +
+                   $"Уровней пройдено: {p.levelsCleared}\n" +
+                   $"Сундуков открыто: {p.chestsOpened}\n" +
+                   $"Добычи принесено: {p.totalLootBanked}\n\n" +
+                   $"Сейчас в тайнике: {p.loot}";
         }
 
         private string ReportText(RunReport3D report)
         {
-            if (report.Escaped)
-            {
-                return $"You slipped out after level {report.LevelsCleared}.\n\n" +
-                       $"Loot brought home: {report.Kept}\n" +
-                       $"Chests opened: {report.Chests}\n\n" +
-                       $"Stash: {Progress.loot}";
-            }
-            return $"The guards caught you on level {report.Level}.\n" +
-                   $"Levels cleared: {report.LevelsCleared}\n\n" +
-                   $"Loot carried: {report.Carried}\n" +
-                   $"Saved in your pockets: {report.Kept}\n\n" +
-                   $"Stash: {Progress.loot}";
+            string how = report.Escaped
+                ? $"Вылазка прервана на уровне {report.Level} (отладка)."
+                : $"Стража поймала тебя на уровне {report.Level}.";
+            return $"{how}\n" +
+                   $"Уровней пройдено: {report.LevelsCleared}\n\n" +
+                   $"Добычи принесено: {report.Kept}\n" +
+                   $"Сундуков открыто: {report.Chests}\n\n" +
+                   $"В тайнике: {Progress.loot}";
         }
 
         // --- Ввод ---------------------------------------------------------------------

@@ -273,6 +273,22 @@ namespace StealthCastle.Isometric3D.World
                 }
             }
 
+            return BuildOverlayMesh(c =>
+            {
+                if (overrides.TryGetValue(c.y * Width + c.x, out var color)) return color;
+                switch (this[c])
+                {
+                    case Cell.Free: return FreeColor;
+                    case Cell.Narrow: return NarrowColor;
+                    case Cell.Blocked: return BlockedColor;
+                    default: return null;
+                }
+            }, reuse);
+        }
+
+        /// <summary>Меш по клеткам с произвольным цветом; null — клетка не рисуется</summary>
+        public Mesh BuildOverlayMesh(Func<Vector2Int, Color?> colorOf, Mesh reuse = null)
+        {
             var vertices = new List<Vector3>();
             var colors = new List<Color>();
             var triangles = new List<int>();
@@ -282,18 +298,9 @@ namespace StealthCastle.Isometric3D.World
             {
                 for (int x = 0; x < Width; x++)
                 {
-                    int index = z * Width + x;
-                    Color color;
-                    if (!overrides.TryGetValue(index, out color))
-                    {
-                        switch (cells[index])
-                        {
-                            case Cell.Free: color = FreeColor; break;
-                            case Cell.Narrow: color = NarrowColor; break;
-                            case Cell.Blocked: color = BlockedColor; break;
-                            default: continue;
-                        }
-                    }
+                    var maybe = colorOf(new Vector2Int(x, z));
+                    if (maybe == null) continue;
+                    var color = maybe.Value;
                     var min = Origin + new Vector3(x * CellSize + inset, lift, z * CellSize + inset);
                     float size = CellSize - inset * 2f;
                     int v = vertices.Count;

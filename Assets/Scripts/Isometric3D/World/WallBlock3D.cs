@@ -6,8 +6,8 @@ namespace StealthCastle.Isometric3D.World
     /// <summary>
     /// Стена любого размера: коллайдер (режет движение и лучи зрения) + кладка точно под размер.
     /// Пивот — центр основания. Меши кладки генерирует редактор (WallBlocks3D) и хранит в общей библиотеке;
-    /// визуалы — дочерние Visual_Base и Visual_Upper. Высокая стена разделена на цоколь и верх:
-    /// верх «срезается», когда стена закрывает игрока от камеры (WallCutaway3D).
+    /// визуалы — дочерние Visual_Base и Visual_Upper. Высокая стена (≥ CutawayMinHeight) помечается для «дыры»
+    /// вокруг героини (WallCutaway3D, шейдер StealthCastle/OccluderLit); деление на цоколь и верх осталось от прежнего среза.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public class WallBlock3D : MonoBehaviour
@@ -19,7 +19,7 @@ namespace StealthCastle.Isometric3D.World
         }
 
         public const float RowHeight = 0.33f;       // Высота ряда кладки
-        public const float CutawayMinHeight = 1.4f; // Ниже — не срезается
+        public const float CutawayMinHeight = 1.4f; // Ниже — дыра не режет (столы, койки, сундуки)
         public const int BaseRows = 2;              // Цоколь, который остаётся при срезе
 
         [SerializeField] private Vector3 size = new Vector3(2f, 2.6f, 0.5f);
@@ -28,19 +28,10 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private Transform baseVisual;
         [SerializeField] private Transform upperVisual;
 
-        private static readonly List<WallBlock3D> active = new List<WallBlock3D>();
-
-        private float cutaway = 1f;      // 1 — стена целиком, 0 — один цоколь
-        private float cutawayTarget = 1f;
-
-        public static IReadOnlyList<WallBlock3D> Active => active;
         public Vector3 Size => size;
         public Style WallStyle => style;
         public Material[] Materials => materials;
         public bool CanCutaway => upperVisual != null;
-
-        /// <summary>Пятно стены на полу (мировые XZ)</summary>
-        public Bounds Footprint => GetComponent<BoxCollider>().bounds;
 
         /// <summary>Задать размер и стиль (визуалы пересобирает редактор)</summary>
         public void Configure(Vector3 wallSize, Style wallStyle, Material[] wallMaterials)
@@ -57,28 +48,9 @@ namespace StealthCastle.Isometric3D.World
             upperVisual = upperTransform;
         }
 
-        /// <summary>Срезать верх стены (плавно)</summary>
-        public void SetCutaway(bool lowered) => cutawayTarget = lowered ? 0f : 1f;
-
-        private void OnEnable()
+        private void Awake()
         {
-            if (upperVisual == null) return;
-            active.Add(this);
-            WallCutaway3D.Ensure();
-        }
-
-        private void OnDisable()
-        {
-            active.Remove(this);
-        }
-
-        private void Update()
-        {
-            if (upperVisual == null || Mathf.Approximately(cutaway, cutawayTarget)) return;
-            cutaway = Mathf.MoveTowards(cutaway, cutawayTarget, Time.unscaledDeltaTime * 5f);
-            upperVisual.localScale = new Vector3(1f, Mathf.Max(cutaway, 0.001f), 1f);
-            var upperRenderer = upperVisual.GetComponent<Renderer>();
-            if (upperRenderer != null) upperRenderer.enabled = cutaway > 0.01f;
+            if (Application.isPlaying && CanCutaway) WallCutaway3D.MarkOccluder(gameObject);
         }
 
         /// <summary>Высота цоколя для стены этой высоты; 0 — стена не делится</summary>

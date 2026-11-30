@@ -13,7 +13,6 @@ namespace StealthCastle.Isometric3D.Meta
             public float Breath;
             public float ScanRadius;
             public float WalkSpeed;
-            public float KeptWhenCaught;
         }
 
         /// <summary>Итоговые параметры от базовых значений — их же показывает хаб</summary>
@@ -26,7 +25,6 @@ namespace StealthCastle.Isometric3D.Meta
                 stats.Breath += config.UpgradeBonus(progress, MetaConfig3D.UpgradeStat.Breath);
                 stats.ScanRadius += config.UpgradeBonus(progress, MetaConfig3D.UpgradeStat.ScanRadius);
                 stats.WalkSpeed += config.UpgradeBonus(progress, MetaConfig3D.UpgradeStat.WalkSpeed);
-                stats.KeptWhenCaught = config.KeptWhenCaught(progress);
             }
             if (artifact != null)
             {

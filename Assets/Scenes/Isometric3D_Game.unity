@@ -343,6 +343,7 @@ MonoBehaviour:
   mainMenuScene: MainMenu
   gameScene: Isometric3D_Game
   loadingScene: Loading
+  hubScene: Isometric3D_Hub
   playerController: {fileID: 0}
   levelGenerator: {fileID: 0}
   hudController: {fileID: 0}
@@ -572,6 +573,7 @@ MonoBehaviour:
   defaultLayer:
     serializedVersion: 2
     m_Bits: 0
+  maxPiecesWithoutCloset: 3
   availablePieces:
   - {fileID: 11400000, guid: 2aff1fa8e0177394ab74592c10b924ad, type: 2}
   - {fileID: 11400000, guid: 2e99991886529cd4d9499dccaef0e672, type: 2}
@@ -588,6 +590,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c0709e466af9d1d4d92f21189d9d2372, type: 2}
   - {fileID: 11400000, guid: 9ef91bef8024e55448a1df66a4ebb0ec, type: 2}
   - {fileID: 11400000, guid: 1d3e51a9b2f73514ea0fcd8a717e141c, type: 2}
+  - {fileID: 11400000, guid: aabecdff15277a04eb0c7ef88134b152, type: 2}
+  - {fileID: 11400000, guid: 2a6cfd8cacc05014bad223f19d70b2c1, type: 2}
+  - {fileID: 11400000, guid: ee4f20679614e1b4e9ee53cfeb4343f0, type: 2}
+  - {fileID: 11400000, guid: ae40002057988d0499dc6c5c57b77d3a, type: 2}
 --- !u!4 &1530985792
 Transform:
   m_ObjectHideFlags: 0

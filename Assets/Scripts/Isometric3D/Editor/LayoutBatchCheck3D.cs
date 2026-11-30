@@ -22,6 +22,10 @@ namespace StealthCastle.Isometric3D.EditorTools
             EditorUtility.DisplayDialog("Check Level Layouts", report.Length > 1500 ? report.Substring(0, 1500) + "\n…(полный отчёт в консоли)" : report, "OK");
         }
 
+        private static float Mean(List<float> v) { float s = 0f; foreach (var x in v) s += x; return s / v.Count; }
+        private static float Min(List<float> v) { float m = float.MaxValue; foreach (var x in v) m = Mathf.Min(m, x); return m; }
+        private static float Max(List<float> v) { float m = float.MinValue; foreach (var x in v) m = Mathf.Max(m, x); return m; }
+
         public static string Run(int count, int firstSeed)
         {
             var generator = Object.FindFirstObjectByType<LevelGenerator3D>();
@@ -29,7 +33,12 @@ namespace StealthCastle.Isometric3D.EditorTools
 
             var scene = EditorSceneManager.NewPreviewScene();
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            int ok = 0, narrow = 0, failed = 0, fallback = 0;
+            int ok = 0, narrow = 0, failed = 0, fallback = 0, forked = 0;
+            var forkShare = new List<float>(); // Где развилка на пути к выходу: доля пути
+            var pathLengths = new SortedDictionary<int, int>();
+            var closetsPerLayout = new SortedDictionary<int, int>();
+            var longestRuns = new SortedDictionary<int, int>(); // Самый длинный участок без точки спасения на пути к выходу
+            int overLimit = 0;
             long blockedCells = 0, floorCells = 0; // Санитарная проверка: физика сцены видит стены
             var lengths = new SortedDictionary<int, int>();
             var usage = new SortedDictionary<string, int>();
@@ -42,6 +51,28 @@ namespace StealthCastle.Isometric3D.EditorTools
                     var layout = generator.PlanLayoutInfo(new System.Random(seed));
                     if (layout == null) return "Генератор не смог собрать раскладку (нет старта или выхода).";
                     if (layout.isFallback) fallback++;
+                    int Depth(int piece) { int d = 0; for (int p = piece; layout.parents[p] >= 0; p = layout.parents[p]) d++; return d; }
+                    if (layout.forkIndex >= 0) forked++;
+                    int closets = layout.pieces.FindAll(d => d.PieceTag == PieceData3D.Tag.Closet).Count;
+                    closetsPerLayout[closets] = closetsPerLayout.TryGetValue(closets, out var cc) ? cc + 1 : 1;
+                    int worst = 0;
+                    foreach (int exit in layout.exitIndices)
+                    {
+                        int run = 0;
+                        for (int p = exit; p >= 0; p = layout.parents[p])
+                        {
+                            if (LevelGenerator3D.IsSafePoint(layout.pieces[p].PieceTag)) run = 0; else run++;
+                            worst = Mathf.Max(worst, run);
+                        }
+                    }
+                    longestRuns[worst] = longestRuns.TryGetValue(worst, out var lr) ? lr + 1 : 1;
+                    if (worst > generator.MaxPiecesWithoutCloset) overLimit++;
+                    foreach (int exit in layout.exitIndices)
+                    {
+                        int path = Depth(exit) + 1;
+                        pathLengths[path] = pathLengths.TryGetValue(path, out var pl) ? pl + 1 : 1;
+                        if (layout.forkIndex >= 0) forkShare.Add((Depth(layout.forkIndex) + 1f) / path);
+                    }
                     lengths[layout.pieces.Count] = lengths.TryGetValue(layout.pieces.Count, out var n) ? n + 1 : 1;
 
                     var spawned = new List<GameObject>();
@@ -102,7 +133,19 @@ namespace StealthCastle.Isometric3D.EditorTools
             sb.AppendLine($"Layouts: {count} (seeds {firstSeed}..{firstSeed + count - 1}), {watch.ElapsedMilliseconds} ms");
             sb.AppendLine($"OK {ok}, narrow-only {narrow}, FAILED {failed}, fallback (start+exit only) {fallback}");
             sb.AppendLine($"Blocked cells: {(floorCells > 0 ? 100f * blockedCells / floorCells : 0f):0}% of floor (0% = physics saw nothing)");
-            sb.Append("Length:");
+            sb.AppendLine($"With fork: {forked}/{count}" + (forkShare.Count > 0
+                ? $", fork at {Mean(forkShare):P0} of the path (min {Min(forkShare):P0}, max {Max(forkShare):P0})"
+                : ""));
+            sb.Append($"Closets per layout:");
+            foreach (var kv in closetsPerLayout) sb.Append($" {kv.Key}×{kv.Value}");
+            sb.AppendLine();
+            sb.Append($"Longest stretch without a safe point (limit {generator.MaxPiecesWithoutCloset}, over: {overLimit}):");
+            foreach (var kv in longestRuns) sb.Append($" {kv.Key}×{kv.Value}");
+            sb.AppendLine();
+            sb.Append("Path to an exit, pieces:");
+            foreach (var kv in pathLengths) sb.Append($" {kv.Key}×{kv.Value}");
+            sb.AppendLine();
+            sb.Append("Pieces per layout:");
             foreach (var kv in lengths) sb.Append($" {kv.Key}×{kv.Value}");
             sb.AppendLine();
             sb.Append("Pieces:");

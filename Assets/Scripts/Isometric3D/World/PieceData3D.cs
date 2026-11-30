@@ -10,7 +10,8 @@ namespace StealthCastle.Isometric3D.World
     public class PieceData3D : ScriptableObject
     {
         /// <summary>Теги куска для генератора уровней</summary>
-        public enum Tag { Start, Exit, Treasure, Combat, Empty }
+        /// <summary>Fork — развилка перед выходами (G2), Closet — кусок с кладовой-точкой спасения (G3), Corridor — пустой переход между комнатами со стражей (H1). Новые теги — только в конец: индекс хранится в ассетах</summary>
+        public enum Tag { Start, Exit, Treasure, Combat, Empty, Fork, Closet, Corridor }
 
         [Header("Piece Settings")]
         [SerializeField] private GameObject prefab; // Префаб куска

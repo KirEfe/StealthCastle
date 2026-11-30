@@ -246,7 +246,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
 
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"))
+            material = new Material(OccluderMaterials3D.ShaderFor(name))
             {
                 color = Palette.TryGetValue(name, out var color) ? color : Color.gray,
             };

@@ -22,6 +22,9 @@ namespace StealthCastle.Isometric3D.Player
         private PlayerController3D playerController;
         private Mechanics.DisguisableProp3D currentProp;
         private float disguiseVerticalOffset; // Сдвиг модели пропа вниз, к ногам игрока
+        private float shake;                  // 0..1: дрожь формы перед раскрытием
+        private float popTimer;               // «Хлоп» при сорванной форме
+        private const float PopDuration = 0.35f;
 
         /// <summary>Текущая модель маскировки</summary>
         public GameObject CurrentDisguiseModel => currentDisguiseModel;
@@ -106,7 +109,7 @@ namespace StealthCastle.Isometric3D.Player
             // Получаем mesh и материалы из пропа
             var propRenderer = prop.Renderer;
             MeshFilter meshFilter = propRenderer.GetComponent<MeshFilter>();
-            
+
             if (meshFilter != null)
             {
                 // Создаем новый объект для маскировки
@@ -157,6 +160,32 @@ namespace StealthCastle.Isometric3D.Player
         /// <summary>
         /// Очистка маскировки
         /// </summary>
+        /// <summary>Дрожь формы перед концом таймера: 0 — нет, 1 — сильнее всего</summary>
+        public void SetShake(float intensity) => shake = Mathf.Clamp01(intensity);
+
+        /// <summary>Комичное принудительное раскрытие: героиня «выскакивает» из предмета</summary>
+        public void PlayRevealPop() => popTimer = PopDuration;
+
+        private void LateUpdate()
+        {
+            if (currentDisguiseModel != null)
+            {
+                float t = Time.time * 45f;
+                var offset = new Vector3(Mathf.Sin(t * 1.3f), 0f, Mathf.Cos(t * 1.7f)) * (0.05f * shake);
+                currentDisguiseModel.transform.localPosition = Vector3.up * disguiseVerticalOffset + offset;
+                currentDisguiseModel.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t) * 7f * shake);
+            }
+
+            if (popTimer > 0f && modelContainer != null)
+            {
+                popTimer -= Time.deltaTime;
+                float k = Mathf.Clamp01(popTimer / PopDuration);
+                // Вытянулась вверх и сплющилась обратно
+                modelContainer.localScale = new Vector3(1f - 0.25f * k, 1f + 0.45f * k, 1f - 0.25f * k);
+                if (popTimer <= 0f) modelContainer.localScale = Vector3.one;
+            }
+        }
+
         public void ClearDisguise()
         {
             if (currentDisguiseModel != null)
@@ -214,7 +243,7 @@ namespace StealthCastle.Isometric3D.Player
             {
                 currentPlayerModel.SetActive(visible && currentDisguiseModel == null);
             }
-            
+
             if (currentDisguiseModel != null)
             {
                 currentDisguiseModel.SetActive(visible);
@@ -242,7 +271,7 @@ namespace StealthCastle.Isometric3D.Player
                     return renderer.bounds.size;
                 }
             }
-            
+
             return Vector3.one;
         }
 

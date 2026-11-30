@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12a91aa2361c7c84fb1a4ebda944a818, type: 3}
+  m_Name: CutawayProfile3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.CutawayProfile3D
+  windowHalfWidth: 0.9
+  softEdge: 0.4
+  feetBelow: 1
+  headAbove: 0.8
+  plinthHeight: 0.5
+  chestHeight: 1
+  frontMargin: 0.1
+  cornerKeep: 0.7
+  cornerSoft: 0.3
+  fadeSpeed: 5
+  holdTime: 0.3
+  crownMinOpacity: 0.25
+  crownFadeOutSpeed: 3
+  crownFadeInSpeed: 1.5
+  crownHoldTime: 0.6
+  crownRadius: 0
+  crownGridCells: 16
+  crownWidth: 0.85
+  crownStart: 0.25
+  trunkKeep: 1.2
+  trunkKeepSoft: 1
+  probeRange: 30

@@ -236,7 +236,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var ai = guard.AddComponent<Enemies.EnemyAI3D>(); // Rigidbody через RequireComponent
             guard.AddComponent<Mechanics.NoiseReceiver3D>();
             var cone = guard.AddComponent<Enemies.VisionCone3D>();
-            SetField(cone, "coneMaterial", p => p.objectReferenceValue = coneMat);
+            // Конус: вид — префаб FX_VisionCone (FxLibrary3D)
 
             var visual = CreateBody("Visual", bodyMat, markerMat).transform;
             visual.SetParent(guard.transform, false);
@@ -327,7 +327,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             if (material == null)
             {
                 // Ассет нужен, чтобы прозрачный Unlit-шейдер попал в билд
-                material = Enemies.VisionCone3D.CreateDefaultMaterial();
+                material = FxPrefabs3D.CreateConeMaterial();
                 AssetDatabase.CreateAsset(material, path);
             }
             return material;

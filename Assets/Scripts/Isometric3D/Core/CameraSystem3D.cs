@@ -14,6 +14,14 @@ namespace StealthCastle.Isometric3D.Core
         [SerializeField] private Transform target; // Целевой объект (игрок)
         [SerializeField] private float smoothTime = 0.15f; // Время сглаживания
         [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 0.5f, 0f); // Точка взгляда относительно цели
+        [Tooltip("Т4: сдвиг кадра — точка взгляда по земле вдоль оси камеры, м. Минус — к камере: героиня выше центра, " +
+                 "вниз по экрану (за ней) видно больше. Плюс — наоборот. Наклон и дистанцию не меняет")]
+        [SerializeField] private float frameShift = 0f;
+        [Tooltip("Т5: вид из профиля камеры (Resources/CameraProfile3D). None — поля этой камеры")]
+        [SerializeField] private CameraProfile3D.Place place = CameraProfile3D.Place.None;
+        [Tooltip("Пусто — профиль по умолчанию. Назначить другой — сравнить варианты")]
+        [SerializeField] private CameraProfile3D profileOverride;
+        private float appliedPitch = float.NaN, appliedZoom = float.NaN, appliedShift = float.NaN;
 
         [Header("Isometric Settings")]
         [SerializeField] private float rotationAngle = 35f; // Угол наклона изометрической камеры (0-90)
@@ -22,6 +30,8 @@ namespace StealthCastle.Isometric3D.Core
         [SerializeField] private float maxZoom = 30f; // Максимальный зум
         [SerializeField] private float zoomSpeed = 5f; // Скорость зума
         [SerializeField] private float rotationSpeed = 2f; // Скорость вращения
+        [Tooltip("Поворот вокруг героини средней кнопкой мыши. Выключен: стороны света постоянны — карту мира легче запомнить")]
+        [SerializeField] private bool allowYawRotation = false;
 
         [Header("Projection Settings")]
         [SerializeField] private bool useOrthographic = false; // Использовать ортографическую проекцию
@@ -93,16 +103,54 @@ namespace StealthCastle.Isometric3D.Core
                 target = value;
                 if (target != null)
                 {
-                    currentZoom = zoomDistance;
+                    currentZoom = Mathf.Clamp(zoomDistance, minZoom, maxZoom);
                     CalculateInitialRotation();
                 }
             }
         }
 
+        // --- Вид камеры для отладки (F1 → «Камера»): текущие углы и запомненный вид сцены -------------
+
+        /// <summary>Наклон, градусы (10 — почти сбоку, 80 — почти сверху)</summary>
+        public float Pitch => currentRotationX;
+        /// <summary>Поворот вокруг героини, градусы</summary>
+        public float Yaw => currentRotationY;
+        /// <summary>Дистанция до героини, м</summary>
+        public float Zoom => currentZoom;
+        public float ScenePitch => rotationAngle;
+        public float SceneZoom => zoomDistance;
+
+        public void SetPitch(float degrees) => currentRotationX = Mathf.Clamp(degrees, 10f, 80f);
+        public void SetYaw(float degrees) => currentRotationY = Mathf.Repeat(degrees, 360f);
+
+        private string ViewKey => "sc.camera." + gameObject.scene.name;
+
+        /// <summary>
+        /// Т1 (TASK_VISION_SPEED_ZOOM): камера фиксирована — наклон, поворот и дистанция всегда из сцены.
+        /// Раньше F1 и колесо запоминали вид в PlayerPrefs; старые ключи удаляем, чтобы чужой кадр не держался
+        /// </summary>
+        private void ForgetSavedView()
+        {
+            try
+            {
+                bool any = false;
+                foreach (var suffix in new[] { ".pitch", ".yaw", ".zoom" })
+                {
+                    if (!PlayerPrefs.HasKey(ViewKey + suffix)) continue;
+                    PlayerPrefs.DeleteKey(ViewKey + suffix);
+                    any = true;
+                }
+                if (any) PlayerPrefs.Save();
+            }
+            catch { }
+        }
+
         private void Awake()
         {
             cameraComponent = GetComponent<Camera>();
-            currentZoom = zoomDistance;
+            ForgetSavedView();
+            SyncProfile();
+            currentZoom = Mathf.Clamp(zoomDistance, minZoom, maxZoom);
             
             // Настройка проекции
             UpdateProjection();
@@ -129,11 +177,9 @@ namespace StealthCastle.Isometric3D.Core
         /// </summary>
         private void CalculateInitialRotation()
         {
-            // Угол по X (наклон вниз)
-            currentRotationX = rotationAngle;
-            
-            // Угол по Y (поворот вокруг вертикальной оси)
-            currentRotationY = 45f; // Классический изометрический угол
+            // Наклон и поворот — из сцены: камера фиксирована, кадр один у всех игроков — метрики уровней держатся
+            currentRotationX = Mathf.Clamp(rotationAngle, 10f, 80f);
+            currentRotationY = 45f; // 45 — классический изометрический угол
         }
 
         /// <summary>
@@ -165,9 +211,9 @@ namespace StealthCastle.Isometric3D.Core
         private void LateUpdate()
         {
             if (target == null) return;
+            SyncProfile(); // Правки ассета профиля — сразу (в том числе в Play mode)
 
-            // Обработка ввода для зума и вращения
-            HandleInput();
+            // Колесо (дистанция) и средняя кнопка (наклон) кадр больше не меняют — Т1; подстройка — только кнопками F1
             
             // Вычисление позиции камеры
             UpdateCameraPosition();
@@ -177,21 +223,13 @@ namespace StealthCastle.Isometric3D.Core
         }
 
         /// <summary>
-        /// Обработка ввода от пользователя
+        /// Бывший ввод мышью (колесо, средняя кнопка). Не вызывается: камера фиксирована (Т1). Оставлен для отладки
         /// </summary>
-        private void HandleInput()
+        private void HandleInputDebug()
         {
             // Проект использует только Input System — legacy Input бросает исключение
             var mouse = Mouse.current;
             if (mouse == null) return;
-
-            // Зум колесиком мыши (знак, т.к. шаг колеса зависит от платформы)
-            float scrollWheel = mouse.scroll.ReadValue().y;
-            if (scrollWheel != 0)
-            {
-                currentZoom -= Mathf.Sign(scrollWheel) * zoomSpeed * 0.1f;
-                currentZoom = Mathf.Clamp(currentZoom, minZoom, maxZoom);
-            }
 
             // Вращение камеры (опционально)
             if (mouse.middleButton.isPressed) // Средняя кнопка мыши
@@ -199,7 +237,7 @@ namespace StealthCastle.Isometric3D.Core
                 // 0.1 — чувствительность, как у legacy "Mouse X/Y"
                 Vector2 mouseDelta = mouse.delta.ReadValue() * 0.1f;
 
-                currentRotationY += mouseDelta.x * rotationSpeed;
+                if (allowYawRotation) currentRotationY += mouseDelta.x * rotationSpeed;
                 currentRotationX -= mouseDelta.y * rotationSpeed;
                 
                 // Ограничиваем углы вращения
@@ -242,7 +280,56 @@ namespace StealthCastle.Isometric3D.Core
         private Vector3 GetDesiredPosition()
         {
             Quaternion rotation = Quaternion.Euler(currentRotationX, currentRotationY, 0f);
-            return target.position + lookAtOffset + rotation * new Vector3(0f, 0f, -currentZoom);
+            Vector3 groundForward = Quaternion.Euler(0f, currentRotationY, 0f) * Vector3.forward;
+            return target.position + lookAtOffset + groundForward * frameShift + rotation * new Vector3(0f, 0f, -currentZoom);
+        }
+
+        public float FrameShift => frameShift;
+
+        /// <summary>
+        /// Т5: взять вид из профиля камеры. Применяется, когда значение в профиле изменилось — подстройка кнопками F1
+        /// держится, пока профиль не тронут
+        /// </summary>
+        private void SyncProfile()
+        {
+            var profile = profileOverride != null ? profileOverride : CameraProfile3D.Default;
+            var view = profile != null ? profile.Get(place) : null;
+            if (view == null) return;
+            if (view.pitch != appliedPitch)
+            {
+                appliedPitch = rotationAngle = view.pitch;
+                currentRotationX = Mathf.Clamp(view.pitch, 10f, 80f);
+            }
+            if (view.zoom != appliedZoom)
+            {
+                appliedZoom = zoomDistance = view.zoom;
+                currentZoom = Mathf.Clamp(view.zoom, minZoom, maxZoom);
+            }
+            if (view.frameShift != appliedShift) appliedShift = frameShift = view.frameShift;
+        }
+        public void SetFrameShift(float meters) => frameShift = meters;
+
+        /// <summary>
+        /// Т4: сколько земли (на высоте ног героини) видно от неё до края кадра: вперёд (вверх по экрану),
+        /// назад (вниз), вбок (по горизонтали через героиню). Для метрик левел-дизайна и сравнения сдвига кадра
+        /// </summary>
+        public Vector3 MeasureGroundView()
+        {
+            if (target == null || cameraComponent == null) return Vector3.zero;
+            var plane = new Plane(Vector3.up, new Vector3(0f, target.position.y - 0.9f, 0f));
+            Vector3 feet = target.position - new Vector3(0f, 0.9f, 0f);
+            Vector3 groundForward = Quaternion.Euler(0f, currentRotationY, 0f) * Vector3.forward;
+            Vector3 screenFeet = cameraComponent.WorldToViewportPoint(feet);
+            float Along(Vector3 viewport)
+            {
+                var ray = cameraComponent.ViewportPointToRay(viewport);
+                return plane.Raycast(ray, out float t) ? Vector3.Dot(ray.GetPoint(t) - feet, groundForward) : 0f;
+            }
+            float forward = Along(new Vector3(screenFeet.x, 1f, 0f));
+            float back = -Along(new Vector3(screenFeet.x, 0f, 0f));
+            var sideRay = cameraComponent.ViewportPointToRay(new Vector3(1f, screenFeet.y, 0f));
+            float side = plane.Raycast(sideRay, out float ts) ? Vector3.Distance(sideRay.GetPoint(ts), feet) : 0f;
+            return new Vector3(forward, back, side);
         }
 
         /// <summary>

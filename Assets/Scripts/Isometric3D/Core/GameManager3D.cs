@@ -109,18 +109,12 @@ namespace StealthCastle.Isometric3D.Core
             gameOverTimer += Time.unscaledDeltaTime;
             bool restartPressed = StartPressed();
 
-            // Забег из хаба: решение за игроком, без таймера
+            // Забег из хаба (роглайт): после уровня — только глубже, домой — только через поимку
             if (Run != null && CanReturnToHub)
             {
-                if (CurrentState == GameState.Victory && levelGenerator != null)
-                {
-                    if (restartPressed) LoadLevel(CurrentLevel + 1); // Глубже: больше добычи, но и рискуешь всей
-                    else if (EscapePressed()) EndRun(escaped: true); // Домой со всей добычей
-                }
-                else if (restartPressed)
-                {
-                    EndRun(escaped: false);
-                }
+                if (!restartPressed) return;
+                if (CurrentState == GameState.Victory && levelGenerator != null) LoadLevel(CurrentLevel + 1);
+                else if (CurrentState == GameState.GameOver) EndRun(escaped: false);
                 return;
             }
 
@@ -299,7 +293,9 @@ namespace StealthCastle.Isometric3D.Core
             var artifact = config != null ? config.FindArtifact(progress.selectedArtifact) : null;
             if (artifact != null && !progress.IsUnlocked(artifact)) artifact = null;
             Run = new Meta.RunState3D(artifact);
+            BalanceProfile3D.Active.ApplyToPlayer(playerController); // База из профиля, снаряжение — поверх
             Meta.Loadout3D.Apply(artifact, progress, config, playerController, levelGenerator);
+            Telemetry3D.BeginRun(runSeed, artifact, progress, playerController);
 
             LoadLevel(CurrentLevel);
         }
@@ -328,16 +324,15 @@ namespace StealthCastle.Isometric3D.Core
         }
 
         /// <summary>
-        /// Конец забега: добыча (вся — если ушёл сам, часть — если поймали) уходит в тайник, статистика — в сохранение,
-        /// итог показывается в хабе
+        /// Конец забега: вся добыча уходит в тайник (по ГДД налога при смерти нет), статистика — в сохранение,
+        /// итог показывается в хабе. escaped — только отладочный выход домой без смерти (F1)
         /// </summary>
         public void EndRun(bool escaped)
         {
             if (Run == null) return;
 
             var progress = Meta.MetaProgress3D.Current;
-            var config = Meta.MetaConfig3D.Load();
-            int kept = escaped ? Run.CarriedLoot : KeptIfCaught();
+            int kept = Run.CarriedLoot;
 
             progress.loot += kept;
             progress.totalLootBanked += kept;
@@ -357,15 +352,9 @@ namespace StealthCastle.Isometric3D.Core
                 Kept = kept,
                 Chests = Run.ChestsOpened,
             };
+            Telemetry3D.EndRun(escaped ? "debug_home" : "death", Run.LevelsCleared, kept);
             Run = null;
             LoadScene(hubScene);
-        }
-
-        private int KeptIfCaught()
-        {
-            var config = Meta.MetaConfig3D.Load();
-            float share = config != null ? config.KeptWhenCaught(Meta.MetaProgress3D.Current) : 0.25f;
-            return Mathf.FloorToInt(Run.CarriedLoot * share);
         }
 
         private void LoadScene(string sceneName)
@@ -424,7 +413,11 @@ namespace StealthCastle.Isometric3D.Core
                 levelGenerator.Clear();
                 var rng = new System.Random(unchecked(runSeed + levelNumber * 7919 + layoutVariant * 104729));
                 levelGenerator.Generate(rng, playerController,
-                    onBuilt: () => introRoutine = StartCoroutine(LevelIntro()),
+                    onBuilt: () =>
+                    {
+                        Telemetry3D.BeginLevel(levelNumber, layoutVariant, levelGenerator.SpawnedPieces);
+                        introRoutine = StartCoroutine(LevelIntro());
+                    },
                     onLayout: bounds => cameraSystem?.ShowOverview(bounds));
             }
             else
@@ -444,6 +437,7 @@ namespace StealthCastle.Isometric3D.Core
             gameOverTimer = 0f;
             SetGameState(GameState.Victory);
             Time.timeScale = 0f; // Уровень пройден — мир замирает, стражи не реагируют под экраном победы
+            Telemetry3D.EndLevel("cleared");
 
             if (Run != null && CanReturnToHub)
             {
@@ -452,9 +446,8 @@ namespace StealthCastle.Isometric3D.Core
                 Run.CarriedLoot += config != null ? config.LevelClearLoot(CurrentLevel) : 0;
                 hudController?.UpdateLoot(Run.CarriedLoot, 0);
                 hudController?.ShowVictoryScreen(
-                    $"Level {CurrentLevel} cleared!\n\nLoot carried: {Run.CarriedLoot}\n" +
-                    $"<size=70%>If caught deeper, you keep only {KeptIfCaught()}</size>\n\n" +
-                    "SPACE - go deeper\nH - escape to the hideout with all loot");
+                    $"Уровень {CurrentLevel} пройден!\n\nДобыча при себе: {Run.CarriedLoot}\n\n" +
+                    "ПРОБЕЛ — глубже");
             }
             else
             {
@@ -473,12 +466,13 @@ namespace StealthCastle.Isometric3D.Core
             gameOverTimer = 0f;
             SetGameState(GameState.GameOver);
             Time.timeScale = 0f; // Мир замирает до перезапуска
+            Telemetry3D.EndLevel("caught");
 
             if (Run != null && CanReturnToHub)
             {
                 hudController?.ShowGameOverScreen(
-                    $"Caught on level {CurrentLevel}!\n\nLoot: you keep {KeptIfCaught()} of {Run.CarriedLoot}\n\n" +
-                    "SPACE - back to the hideout");
+                    $"Поймали на уровне {CurrentLevel}!\n\nДобыча уходит в тайник: {Run.CarriedLoot}\n\n" +
+                    "ПРОБЕЛ — в логово");
             }
             else
             {
@@ -547,12 +541,6 @@ namespace StealthCastle.Isometric3D.Core
                 || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
         }
 
-        private static bool EscapePressed()
-        {
-            return (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame)
-                || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
-        }
-
         /// <summary>
         /// Перезапуск уровня
         /// </summary>
@@ -571,9 +559,23 @@ namespace StealthCastle.Isometric3D.Core
             Meta.MetaProgress3D.Save();
         }
 
+        /// <summary>Профиль баланса изменён в F1: игрок (база + снаряжение) и стражи уровня — сразу</summary>
+        public void ReapplyBalance()
+        {
+            if (playerController != null)
+            {
+                BalanceProfile3D.Active.ApplyToPlayer(playerController);
+                var progress = Meta.MetaProgress3D.Current;
+                Meta.Loadout3D.Apply(Run?.Artifact, progress, Meta.MetaConfig3D.Load(), playerController, null);
+            }
+            if (levelGenerator != null) levelGenerator.ReapplyBalance();
+            World.World3D.Current?.ReapplyBalance(); // Духи дома и леса: правки F8 — вживую
+        }
+
         public void RestartLevel()
         {
             layoutVariant++;
+            Telemetry3D.EndLevel("restart");
             LoadLevel(CurrentLevel);
         }
 

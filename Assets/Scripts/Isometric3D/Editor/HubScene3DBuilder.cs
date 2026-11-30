@@ -85,25 +85,25 @@ namespace StealthCastle.Isometric3D.EditorTools
 
             var artifacts = new List<Core.ArtifactData3D>
             {
-                Artifact("A01_BellowsCharm", "Bellows Charm", "A little leather bellows on a string. You can hold your breath much longer.",
+                Artifact("A01_BellowsCharm", "Мехи-оберег", "Маленькие кожаные мехи на шнурке. Задерживаешь дыхание гораздо дольше.",
                     0, so => so.FindProperty("disguiseDurationBonus").floatValue = 3f),
-                Artifact("A02_OwlLens", "Owl Lens", "See every hiding spot around you: disguise as props further away.",
+                Artifact("A02_OwlLens", "Совиная линза", "Видишь каждое укрытие вокруг: превращаешься в предметы подальше от себя.",
                     0, so => so.FindProperty("scanRadiusBonus").floatValue = 1.5f),
-                Artifact("A03_SoftBoots", "Soft Boots", "Felt soles. Walk faster without making a sound.",
+                Artifact("A03_SoftBoots", "Мягкие сапоги", "Войлочные подошвы. Ходишь быстрее и без единого звука.",
                     40, so => so.FindProperty("movementSpeedBonus").floatValue = 1f, Core.ArtifactData3D.ArtifactRarity.Rare),
-                Artifact("A04_GreedyCompass", "Greedy Compass", "The needle always points to gold: treasure rooms show up far more often.",
+                Artifact("A04_GreedyCompass", "Жадный компас", "Стрелка всегда указывает на золото: комнаты с сокровищами попадаются гораздо чаще.",
                     60, so =>
                     {
                         so.FindProperty("affectedTag").enumValueIndex = (int)PieceData3D.Tag.Treasure;
                         so.FindProperty("weightMultiplier").floatValue = 3f;
                     }, Core.ArtifactData3D.ArtifactRarity.Rare),
-                Artifact("A05_QuietMap", "Quiet Map", "Marks the guard posts. Heavily guarded halls show up less often.",
+                Artifact("A05_QuietMap", "Тихая карта", "Отмечает посты стражи. Сильно охраняемые залы попадаются реже.",
                     50, so =>
                     {
                         so.FindProperty("affectedTag").enumValueIndex = (int)PieceData3D.Tag.Combat;
                         so.FindProperty("weightMultiplier").floatValue = 0.4f;
                     }, Core.ArtifactData3D.ArtifactRarity.Rare),
-                Artifact("A06_ShadowCloak", "Shadow Cloak", "Woven from dusk. Guards notice you from a shorter distance.",
+                Artifact("A06_ShadowCloak", "Плащ из тени", "Соткан из сумерек. Стража замечает тебя с меньшего расстояния.",
                     100, so => so.FindProperty("guardVisionBonus").floatValue = -0.2f, Core.ArtifactData3D.ArtifactRarity.Epic),
             };
 
@@ -122,10 +122,9 @@ namespace StealthCastle.Isometric3D.EditorTools
 
             var upgrades = new[]
             {
-                (id: "breath", name: "Deep Lungs", desc: "+1 s of breath in disguise per level.", stat: MetaConfig3D.UpgradeStat.Breath, per: 1f, costs: new[] { 30, 60, 100 }),
-                (id: "scan", name: "Keen Eye", desc: "+0.5 m scan radius per level.", stat: MetaConfig3D.UpgradeStat.ScanRadius, per: 0.5f, costs: new[] { 25, 50, 90 }),
-                (id: "speed", name: "Light Feet", desc: "+0.4 m/s walking speed per level.", stat: MetaConfig3D.UpgradeStat.WalkSpeed, per: 0.4f, costs: new[] { 40, 80 }),
-                (id: "pockets", name: "Deep Pockets", desc: "Keep 15% more loot per level when caught.", stat: MetaConfig3D.UpgradeStat.Pockets, per: 0.15f, costs: new[] { 35, 70, 120 }),
+                (id: "breath", name: "Глубокий вдох", desc: "+1 с в форме за уровень улучшения.", stat: MetaConfig3D.UpgradeStat.Breath, per: 1f, costs: new[] { 30, 60, 100 }),
+                (id: "scan", name: "Зоркий глаз", desc: "+0,5 м к радиусу выбора предмета за уровень.", stat: MetaConfig3D.UpgradeStat.ScanRadius, per: 0.5f, costs: new[] { 25, 50, 90 }),
+                (id: "speed", name: "Лёгкие ноги", desc: "+0,4 м/с к скорости шага за уровень.", stat: MetaConfig3D.UpgradeStat.WalkSpeed, per: 0.4f, costs: new[] { 40, 80 }),
             };
             var upgradeList = configSo.FindProperty("upgrades");
             upgradeList.arraySize = upgrades.Length;
@@ -239,7 +238,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         private static void BuildStations(Transform room, LevelPieces3DBuilder.BuildAssets assets, HubMaterials mats)
         {
             // Стол с картой замка — вход в забег
-            var map = Station(room, "Station_MapTable", new Vector3(0f, 0f, 2.6f), Kind.StartRun, "Map Table", "Plan the heist");
+            var map = Station(room, "Station_MapTable", new Vector3(0f, 0f, 2.6f), Kind.StartRun, "Стол с картой", "Спланировать вылазку");
             if (!Furniture(map, "HubMapTable", Vector3.zero, 0f))
             {
                 Block(map, "Table", new Vector3(0f, 0.45f, 0f), new Vector3(2.6f, 0.9f, 1.5f), mats.Wood, assets.WallLayer);
@@ -247,21 +246,21 @@ namespace StealthCastle.Isometric3D.EditorTools
             }
 
             // Верстак — артефакты
-            var bench = Station(room, "Station_Workbench", new Vector3(-HalfX + 1.4f, 0f, 0.5f), Kind.Artifacts, "Workbench", "Pick an artifact");
+            var bench = Station(room, "Station_Workbench", new Vector3(-HalfX + 1.4f, 0f, 0.5f), Kind.Artifacts, "Верстак", "Выбрать артефакт");
             if (!Furniture(bench, "HubWorkbench", Vector3.zero, 0f))
             {
                 Block(bench, "Bench", new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 3.2f), mats.Workbench, assets.WallLayer);
             }
 
             // Скупщик — улучшения за добычу
-            var fence = Station(room, "Station_Fence", new Vector3(HalfX - 1.4f, 0f, 0.5f), Kind.Upgrades, "The Fence", "Trade loot for upgrades");
+            var fence = Station(room, "Station_Fence", new Vector3(HalfX - 1.4f, 0f, 0.5f), Kind.Upgrades, "Скупщик", "Обменять добычу на улучшения");
             if (!Furniture(fence, "HubCounter", Vector3.zero, 0f))
             {
                 Block(fence, "Counter", new Vector3(0f, 0.5f, 0f), new Vector3(1.4f, 1f, 3.2f), mats.Counter, assets.WallLayer);
             }
 
             // Полка трофеев — статистика
-            var shelf = Station(room, "Station_Trophies", new Vector3(-4.5f, 0f, -HalfZ + 0.5f), Kind.Records, "Trophy Shelf", "Look at your trophies");
+            var shelf = Station(room, "Station_Trophies", new Vector3(-4.5f, 0f, -HalfZ + 0.5f), Kind.Records, "Полка трофеев", "Посмотреть трофеи");
             if (!Furniture(shelf, "HubTrophyShelf", Vector3.zero, 0f))
             {
                 Block(shelf, "Shelf", new Vector3(0f, 0.75f, 0f), new Vector3(3.4f, 1.5f, 0.6f), mats.Wood, assets.WallLayer);

@@ -1,0 +1,3 @@
+Модели и анимации: Quaternius (https://quaternius.com), лицензия CC0 1.0 (общественное достояние).
+Universal Animation Library 1 и 2 (Standard), женский манекен из UAL2.
+Указывать автора не обязательно, но в титрах будет приятно.

@@ -1,0 +1,111 @@
+using UnityEngine;
+
+namespace StealthCastle.Isometric3D.World
+{
+    /// <summary>
+    /// Туман как правило игры (M1a, CONCEPT_WITCH_HOUSE «Туман», LEVEL_DESIGN_RULES «Туман: как работает»).
+    /// Сила тумана в точке = общая сила (× спасённые духи) × ночь × местные круги (дом, FogClearing3D).
+    /// Вне дома туман тянет ману пропорционально силе. Картинка тумана — отдельно (M1b).
+    /// Активный профиль: Resources/FogProfile3D (Assets/Prefabs/Isometric3D/Resources/FogProfile3D.asset) —
+    /// сам ассет, не копия: правки в инспекторе в Play mode применяются сразу и остаются.
+    /// </summary>
+    [CreateAssetMenu(menuName = "StealthCastle/Fog Profile", fileName = "FogProfile3D")]
+    public class FogProfile3D : ScriptableObject
+    {
+        [Header("Общая сила (одна на весь лес)")]
+        [Tooltip("Сила тумана в начале игры. 1 — базовая")]
+        [Min(0f)] public float baseStrength = 1f;
+        [Tooltip("Ночью туман сильнее во столько раз")]
+        [Min(0f)] public float nightMultiplier = 2f;
+        [Tooltip("Каждый спасённый дух леса умножает общую силу на это число: 0,85 — на 15 % слабее за духа " +
+                 "(7 духов → 0,32 от начальной)")]
+        [Range(0f, 1f)] public float savedSpiritFactor = 0.85f;
+
+        [Header("Мана")]
+        [Tooltip("Сколько маны в секунду тянет туман силой 1 вне дома. Днём (сила 1) 0,6/с — запас 100 за ~2,8 мин: " +
+                 "~68 с от калитки в одну сторону (L7, радиус вылазки); ночью (сила 2) 1,2/с, со светлячком +0,8/с")]
+        [Min(0f)] public float manaDrainPerStrength = 0.6f; // L7: радиус вылазки — днём ~68 с от калитки в одну сторону (LEVEL_DESIGN_RULES, «Радиус вылазки»)
+
+        [Header("Местные круги")]
+        [Tooltip("Множитель силы на участке дома: 0 — туман не заходит (огонь дома отгоняет)")]
+        [Range(0f, 1f)] public float homeFactor = 0f;
+        [Tooltip("Плавный край тумана у забора участка, м (только вид)")]
+        [Min(0f)] public float homeEdge = 3f;
+
+        [Header("Вид (M1b): клочья тумана в мире")]
+        public bool viewEnabled = true;
+        // Материал клочьев (шейдер StealthCastle/FogParticle3D) и атлас форм (Texture Sheet Animation) — префаб FX_FogPuffs
+        // (Assets/Prefabs/Isometric3D/FX)
+        public Color dayColor = new Color(0.80f, 0.84f, 0.86f);
+        public Color nightColor = new Color(0.26f, 0.31f, 0.40f);
+        [Tooltip("Плотность одного клочка на силу тумана 1: плотность на экране = сила в механике (днём 1, ночью 2)")]
+        [Range(0f, 1f)] public float alphaPerStrength = 0.38f;
+        [Tooltip("Потолок плотности клочка — как бы ни был силён туман, мир читается")]
+        [Range(0f, 1f)] public float maxAlpha = 0.6f;
+        [Tooltip("Сколько клочьев живёт в поле при силе 1 (ночью — вдвое больше)")]
+        [Min(0f)] public float countPerStrength = 200f;
+        [Tooltip("Предел клочьев в поле")]
+        [Min(1)] public int maxParticles = 450;
+
+        [Header("Поле вокруг кадра")]
+        [Tooltip("Размер поля по земле, м (x — поперёк камеры, y — вдоль): кадр 19 × 21 м + запас за краями")]
+        public Vector2 fieldSize = new Vector2(44f, 38f);
+        [Tooltip("Сдвиг центра поля от героини вперёд по камере, м: вверх по экрану видно дальше (15 м), вниз — 6 м")]
+        public float fieldForward = 4.5f;
+        [Tooltip("Высота клочка над землёй, м: от и до")]
+        public Vector2 height = new Vector2(0.2f, 1.5f);
+        [Tooltip("Размер клочка, м: от и до")]
+        public Vector2 size = new Vector2(4f, 9f);
+        [Tooltip("Жизнь клочка, с: от и до (появляется и тает плавно)")]
+        public Vector2 lifetime = new Vector2(12f, 20f);
+        [Tooltip("Вращение клочка, °/с (до)")]
+        [Min(0f)] public float spin = 6f;
+        [Tooltip("Мягкий край у земли, стволов и стен, м")]
+        [Min(0.01f)] public float softDistance = 0.8f;
+        [Tooltip("Насколько точечный свет (светлячок, огонь) подсвечивает туман")]
+        [Min(0f)] public float lightGain = 0.5f;
+
+        [Header("Пузырь ясности вокруг героини")]
+        [Tooltip("Радиус, где клочья тают, м: ≥ зрение духа + 1 (правило Т1) — духа видно раньше, чем он тебя")]
+        [Min(0f)] public float bubbleRadius = 5.5f;
+        [Tooltip("Ширина края пузыря, м: за ним клочья полной плотности")]
+        [Min(0.1f)] public float bubbleEdge = 4f;
+        [Tooltip("Светлячок светит — пузырь больше на столько метров (размер пузыря = свет)")]
+        [Min(0f)] public float fireflyBubbleBonus = 2f; // НЕ ИСПОЛЬЗУЕТСЯ с 2026-11-26: островок даёт свеча (WitchcraftProfile3D)
+        [Tooltip("Ниже этой доли маны пузырь начинает сжиматься")]
+        [Range(0f, 1f)] public float lowManaFraction = 0.3f;
+        [Tooltip("Размер пузыря при нуле маны — доля обычного")]
+        [Range(0f, 1f)] public float lowManaBubble = 0.45f;
+
+        [Header("Ветер")]
+        [Tooltip("Ветер, м/с (x — на восток, y — на север): клочья плывут")]
+        public Vector2 wind = new Vector2(0.25f, 0.1f);
+
+        private static FogProfile3D active;
+
+        /// <summary>Профиль по умолчанию — ассет из Resources; в редакторе создаётся, если его нет</summary>
+        public static FogProfile3D Default
+        {
+            get
+            {
+                if (active == null) active = Resources.Load<FogProfile3D>("FogProfile3D");
+#if UNITY_EDITOR
+                if (active == null)
+                {
+                    active = CreateInstance<FogProfile3D>();
+                    const string path = "Assets/Prefabs/Isometric3D/Resources/FogProfile3D.asset";
+                    UnityEditor.AssetDatabase.CreateAsset(active, path);
+                    UnityEditor.AssetDatabase.SaveAssets();
+                    Debug.Log("[FogProfile3D] Created " + path);
+                }
+#endif
+                if (active == null)
+                {
+                    active = CreateInstance<FogProfile3D>();
+                    active.name = "FogProfile3D (default, no asset)";
+                }
+                return active;
+            }
+        }
+    }
+}

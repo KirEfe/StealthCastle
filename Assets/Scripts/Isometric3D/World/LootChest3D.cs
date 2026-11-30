@@ -49,6 +49,15 @@ namespace StealthCastle.Isometric3D.World
         {
             opened = true;
             int amount = gameManager.CollectChest();
+            Core.Telemetry3D.CountChest();
+            float guardDistance = float.MaxValue;
+            foreach (var guard in FindObjectsByType<Enemies.EnemyAI3D>(FindObjectsSortMode.None))
+                guardDistance = Mathf.Min(guardDistance, Vector3.Distance(guard.transform.position, transform.position));
+            Core.Telemetry3D.Event("chest")
+                .Int("amount", amount)
+                .Num("guardDist", guardDistance < float.MaxValue ? guardDistance : -1f)
+                .At(transform.position)
+                .Send();
             if (lid != null)
             {
                 StartCoroutine(OpenLid());

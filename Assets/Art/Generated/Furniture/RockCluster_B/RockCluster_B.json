@@ -1,0 +1,7 @@
+{
+ "collider": "capsule",
+ "like": "RockCluster",
+ "ink": "nature",
+ "radius": 0.36,
+ "sockets": {}
+}

@@ -20,6 +20,9 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 78083d6f2f8e0b042a8736b6c68e0d16, type: 2}
   - {fileID: 2100000, guid: 6eeb7fd93760cc54f84b5e14370de3a6, type: 2}
   - {fileID: 2100000, guid: 36cbfe146c5842e47a1cd728d7410ce2, type: 2}
+  - {fileID: 2100000, guid: 61336516ac261eb4487e57d5f95d46b5, type: 2}
+  - {fileID: 2100000, guid: 73d063f5828b8f046bcade17857ae97d, type: 2}
+  - {fileID: 2100000, guid: 5342c3ab0589bd54ca3192307ef86a70, type: 2}
   guardPrefab: {fileID: 7439840036548330234, guid: 8f26e6f97e2a64746ac42296434a1eb1, type: 3}
   cratePrefab: {fileID: 7316669794248146057, guid: ba253c01a925e724d9ff500d25393e13, type: 3}
   barrelPrefab: {fileID: 1044465287633444075, guid: 335101657999544438534d1f7e0a6b4b, type: 3}

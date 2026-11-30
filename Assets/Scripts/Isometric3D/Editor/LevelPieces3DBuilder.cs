@@ -59,6 +59,60 @@ namespace StealthCastle.Isometric3D.EditorTools
             BuildPieces();
         }
 
+        [MenuItem("StealthCastle/3D/Build Passage Pieces")]
+        public static void BuildPassagePiecesFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Debug.Log("[LevelPieces3DBuilder] " + BuildPassagePieces());
+        }
+
+        /// <summary>Только переходы P20–P29 (H1). Остальные куски не трогаются</summary>
+        public static string BuildPassagePieces()
+        {
+            PieceAuthoring3D.EnsureFolder(PieceAuthoring3D.PiecesFolder);
+            PieceAuthoring3D.EnsureFolder(PieceAuthoring3D.DataFolder);
+            var scene = EditorSceneManager.GetActiveScene().path;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var kit = BuildKit(new BuildAssets()); // Пол нового тега Corridor
+            var built = new List<string>();
+            foreach (var spec in PassageSpecs())
+            {
+                BuildPiece(spec, kit);
+                built.Add(spec.Id);
+            }
+            AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(scene)) EditorSceneManager.OpenScene(scene);
+            return "Built: " + string.Join(", ", built);
+        }
+
+        [MenuItem("StealthCastle/3D/Build Function Pieces (Fork, Closets)")]
+        public static void BuildFunctionPiecesFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildFunctionPieces();
+        }
+
+        /// <summary>Только функциональные куски (развилка, кладовые). Стартовые P01–P15 не трогаются</summary>
+        public static string BuildFunctionPieces()
+        {
+            PieceAuthoring3D.EnsureFolder(PieceAuthoring3D.PiecesFolder);
+            PieceAuthoring3D.EnsureFolder(PieceAuthoring3D.DataFolder);
+            var scene = EditorSceneManager.GetActiveScene().path;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var kit = BuildKit(new BuildAssets()); // Материалы пола для новых тегов
+            var built = new List<string>();
+            foreach (var spec in FunctionSpecs())
+            {
+                BuildPiece(spec, kit);
+                built.Add(spec.Id);
+            }
+            AssetDatabase.SaveAssets();
+            if (!string.IsNullOrEmpty(scene)) EditorSceneManager.OpenScene(scene);
+            return "Built: " + string.Join(", ", built);
+        }
+
         /// <summary>Только куски P01–P15 (набор деталей дополняется недостающим, сцена не трогается)</summary>
         public static void BuildPieces()
         {
@@ -112,6 +166,159 @@ namespace StealthCastle.Isometric3D.EditorTools
             public PieceData3D.Tag Tag;
             public Dir[] Doors;
             public Action<PieceBuilder> Fill;
+            public float Weight = 1f;
+        }
+
+        // --- Переходы (H1) -------------------------------------------------------------------
+
+        private const float PassageHalfWidth = 2f;   // Коридор 4 м: шире проёма (3 м), двое разойдутся
+        private const float ThresholdHalfWidth = 4f; // Порог: ниша 8 м у проёма — встать сбоку от проёма, вне линии взгляда из комнаты
+        private const float ThresholdDepth = 2.5f;
+
+        /// <summary>
+        /// Переходы — пустые коридоры между комнатами со стражей: отдых, взгляд на следующую комнату, бег безопасен.
+        /// У каждого проёма — порог: ниша шире проёма. Встав сбоку от проёма, героиня скрыта стеной от взгляда из соседней
+        /// комнаты, а камера показывает комнату — можно читать патруль и выбирать момент. В нише бочка: укрытие и форма.
+        /// Всё вне коридора и порогов — сплошная кладка. Варианты — повороты одной раскладки на 90°: генератор куски не вращает
+        /// </summary>
+        private static IEnumerable<PieceSpec> PassageSpecs()
+        {
+            var straight = new[] { new Rect(-PassageHalfWidth, -6f, PassageHalfWidth * 2f, 12f) };
+            var corner = new[]   // Юг → центр → восток
+            {
+                new Rect(-PassageHalfWidth, -6f, PassageHalfWidth * 2f, 6f + PassageHalfWidth),
+                new Rect(-PassageHalfWidth, -PassageHalfWidth, 6f + PassageHalfWidth, PassageHalfWidth * 2f),
+            };
+            var tee = new[]      // Запад — восток насквозь, ножка на юг
+            {
+                new Rect(-6f, -PassageHalfWidth, 12f, PassageHalfWidth * 2f),
+                new Rect(-PassageHalfWidth, -6f, PassageHalfWidth * 2f, 6f),
+            };
+
+            yield return Passage("P20_Pass_NS", straight, new[] { Dir.North, Dir.South }, 0);
+            yield return Passage("P21_Pass_WE", straight, new[] { Dir.North, Dir.South }, 1);
+            yield return Passage("P22_Pass_Corner_SE", corner, new[] { Dir.South, Dir.East }, 0);
+            yield return Passage("P23_Pass_Corner_SW", corner, new[] { Dir.South, Dir.East }, 1);
+            yield return Passage("P24_Pass_Corner_NW", corner, new[] { Dir.South, Dir.East }, 2);
+            yield return Passage("P25_Pass_Corner_NE", corner, new[] { Dir.South, Dir.East }, 3);
+            yield return Passage("P26_Pass_T_ESW", tee, new[] { Dir.West, Dir.East, Dir.South }, 0);
+            yield return Passage("P27_Pass_T_NSW", tee, new[] { Dir.West, Dir.East, Dir.South }, 1);
+            yield return Passage("P28_Pass_T_ENW", tee, new[] { Dir.West, Dir.East, Dir.South }, 2);
+            yield return Passage("P29_Pass_T_NES", tee, new[] { Dir.West, Dir.East, Dir.South }, 3);
+        }
+
+        /// <summary>Переход из раскладки коридора, повёрнутой на turns × 90° по часовой (вид сверху, север +z)</summary>
+        private static PieceSpec Passage(string id, Rect[] corridor, Dir[] doors, int turns)
+        {
+            var rotatedDoors = new Dir[doors.Length];
+            for (int i = 0; i < doors.Length; i++) rotatedDoors[i] = RotateDir(doors[i], turns);
+            return new PieceSpec
+            {
+                Id = id, Tag = PieceData3D.Tag.Corridor, Doors = rotatedDoors, Weight = 0f,
+                Fill = b =>
+                {
+                    var open = new List<Rect>();
+                    foreach (var r in corridor) open.Add(RotateRect(r, turns));
+                    foreach (var dir in rotatedDoors) open.Add(ThresholdRect(dir));
+                    b.SolidExcept(open);
+                    // Бочка в нише порога, с одной стороны проёма: другая сторона — чтобы встать и смотреть
+                    foreach (var dir in rotatedDoors)
+                    {
+                        var door = LevelPiece3D.DoorLocalPosition(dir);
+                        var inward = -ConnectionPoint3D.DirectionToVector(dir);
+                        var side = new Vector3(inward.z, 0f, -inward.x); // Вправо, если смотреть из проёма внутрь
+                        var at = new Vector3(door.x, 0f, door.y) + inward * 1.6f + side * 3.1f;
+                        b.Barrel(at.x, at.z);
+                    }
+                },
+            };
+        }
+
+        private static Dir RotateDir(Dir dir, int turns)
+        {
+            var order = new[] { Dir.North, Dir.East, Dir.South, Dir.West }; // По часовой
+            return order[(Array.IndexOf(order, dir) + turns) % 4];
+        }
+
+        /// <summary>Поворот прямоугольника (x, z) вокруг центра куска на turns × 90° по часовой: (x, z) → (z, −x)</summary>
+        private static Rect RotateRect(Rect r, int turns)
+        {
+            for (int i = 0; i < turns % 4; i++) r = Rect.MinMaxRect(r.yMin, -r.xMax, r.yMax, -r.xMin);
+            return r;
+        }
+
+        /// <summary>Ниша порога у проёма: шире коридора, вглубь куска на ThresholdDepth</summary>
+        private static Rect ThresholdRect(Dir dir)
+        {
+            float h = LevelPiece3D.Size * 0.5f;
+            var r = new Rect(-ThresholdHalfWidth, h - ThresholdDepth, ThresholdHalfWidth * 2f, ThresholdDepth); // У северного проёма
+            int turns = dir == Dir.North ? 0 : dir == Dir.East ? 1 : dir == Dir.South ? 2 : 3;
+            return RotateRect(r, turns);
+        }
+
+        /// <summary>Функциональные куски: у каждого своя роль в структуре уровня, генератор ставит их по правилам</summary>
+        private static IEnumerable<PieceSpec> FunctionSpecs()
+        {
+            // Развилка: зал-«плюс» на четыре стороны. Вход — любой, три остальных проёма — выходы с наградами (G2, C1).
+            // Узнаётся сразу: крестообразная форма, бирюзовый пол, таблички над проёмами.
+            // Страж ходит поперёк — пересечь развилку нужно в окно его патруля, пока читаешь таблички
+            yield return new PieceSpec
+            {
+                Id = "P16_Fork", Tag = PieceData3D.Tag.Fork, Doors = new[] { Dir.North, Dir.East, Dir.South, Dir.West },
+                Fill = b =>
+                {
+                    foreach (float x in new[] { -4.25f, 4.25f })
+                    foreach (float z in new[] { -4.25f, 4.25f })
+                        b.Wall(x, z, 3.5f, 3.5f); // Углы «плюса»: рукава шириной 5 м, фартук у проёмов свободен
+                    b.Furniture(0f, 0f, 1f, 1f, 1f); // Постамент-указатель в центре: невысокое укрытие ниже глаз стража
+                    b.Crate(-1.9f, 1.9f);
+                    b.Sack(1.9f, 1.9f);
+                    b.Barrel(-1.9f, -2f); // Ниже коридора стража (z ≈ −1): страж проходит мимо, а не сквозь
+                    b.Guard(RouteMode.PingPong, new Vector2(-4.5f, -1.05f), new Vector2(4.5f, -1.05f));
+                    foreach (var dir in new[] { Dir.North, Dir.East, Dir.South, Dir.West }) b.ExitSign(dir);
+                }
+            };
+
+            // Кладовые: обычный проходной кусок + комната 4×4 м в углу с проёмом к залу и 4 предметами внутри.
+            // В погоне это точка спасения (B4), вне погони — тихая комната. Пол тёплого дерева виден на общем плане
+            yield return new PieceSpec
+            {
+                Id = "P17_Closet_NS", Tag = PieceData3D.Tag.Closet, Doors = new[] { Dir.North, Dir.South },
+                Fill = b =>
+                {
+                    b.ClosetRoom(2f, 2f, 6f, 6f, Dir.West);
+                    b.Crate(4.9f, 4.9f); b.Barrel(3f, 5.2f); b.Sack(4.9f, 3f); b.Keg(3f, 2.8f); // Вход (z 3,2–4,8) свободен
+                    b.Barrel(-4.5f, -3f);
+                    b.Furniture(-3.5f, 1f, 1f, 2.5f, 1f); // Низкий ящик-стеллаж у стены: укрытие на пути к кладовой
+                    b.Guard(RouteMode.PingPong, new Vector2(-1.5f, -4.2f), new Vector2(-1.5f, 4.2f));
+                }
+            };
+
+            yield return new PieceSpec
+            {
+                Id = "P18_Closet_WE", Tag = PieceData3D.Tag.Closet, Doors = new[] { Dir.West, Dir.East },
+                Fill = b =>
+                {
+                    b.ClosetRoom(-6f, -6f, -2f, -2f, Dir.North);
+                    b.Crate(-5f, -5f); b.Barrel(-3.8f, -5.1f); b.Keg(-2.75f, -5f); b.Sack(-2.7f, -3.2f); // Ряд у задней стены, середина и вход свободны
+                    b.Crate(3.5f, 4.5f);
+                    b.Furniture(1.5f, -3.5f, 2.5f, 1f, 1f);
+                    b.Guard(RouteMode.PingPong, new Vector2(-4.2f, 1.5f), new Vector2(4.2f, 1.5f));
+                }
+            };
+
+            yield return new PieceSpec
+            {
+                Id = "P19_Closet_Corner_SE", Tag = PieceData3D.Tag.Closet, Doors = new[] { Dir.South, Dir.East },
+                Fill = b =>
+                {
+                    b.ClosetRoom(-6f, 2f, -2f, 6f, Dir.South);
+                    b.Crate(-5f, 5f); b.Barrel(-3f, 5f); b.Sack(-5.15f, 3.1f); b.Keg(-2.8f, 3f); // Вход (x −4,8…−3,2) свободен
+                    b.Wall(3.5f, 3.5f, 4f, 4f); // Глухой угол напротив кладовой, как у обычных поворотов
+                    b.Crate(-1.2f, -3.5f);
+                    b.Guard(RouteMode.PingPong, new Vector2(0.5f, -4.2f), new Vector2(0.5f, 0.5f), new Vector2(4.2f, 0.5f));
+                }
+            };
         }
 
         private static IEnumerable<PieceSpec> Specs()
@@ -367,7 +574,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         {
             var root = new GameObject(spec.Id);
             var piece = root.AddComponent<LevelPiece3D>();
-            piece.Configure(spec.Tag, spec.Doors);
+            piece.Configure(spec.Tag, spec.Doors, spec.Weight);
             PieceAuthoring3D.RebuildShell(piece, kit, recordUndo: false);
             spec.Fill(new PieceBuilder(piece, kit));
 
@@ -397,6 +604,44 @@ namespace StealthCastle.Isometric3D.EditorTools
             /// <summary>Внутренняя каменная стена во всю высоту: блокирует движение и зрение</summary>
             public void Wall(float x, float z, float sizeX, float sizeZ) => Block("Wall_Inner", x, z, sizeX, sizeZ, WallHeight, WallBlock3D.Style.Stone);
 
+            /// <summary>
+            /// Сплошная кладка везде внутри периметра, кроме открытых прямоугольников (x, z): сетка 0,5 м,
+            /// клетки сливаются в крупные блоки — несколько стен вместо сотни кубиков
+            /// </summary>
+            public void SolidExcept(List<Rect> open)
+            {
+                const float cell = 0.5f;
+                float inner = LevelPiece3D.Size * 0.5f - PieceAuthoring3D.WallThickness; // Внутренняя грань периметра
+                int n = Mathf.RoundToInt(inner * 2f / cell);
+                var solid = new bool[n, n];
+                for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                {
+                    var c = new Vector2(-inner + (i + 0.5f) * cell, -inner + (j + 0.5f) * cell);
+                    bool isOpen = false;
+                    foreach (var r in open) if (r.Contains(c)) { isOpen = true; break; }
+                    solid[i, j] = !isOpen;
+                }
+                for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    if (!solid[i, j]) continue;
+                    int w = 1;
+                    while (i + w < n && solid[i + w, j]) w++;
+                    int h = 1;
+                    while (j + h < n)
+                    {
+                        bool row = true;
+                        for (int k = i; k < i + w; k++) if (!solid[k, j + h]) { row = false; break; }
+                        if (!row) break;
+                        h++;
+                    }
+                    for (int a = i; a < i + w; a++)
+                    for (int c2 = j; c2 < j + h; c2++) solid[a, c2] = false;
+                    Block("Wall_Solid", -inner + (i + w * 0.5f) * cell, -inner + (j + h * 0.5f) * cell, w * cell, h * cell, WallHeight, WallBlock3D.Style.Stone);
+                }
+            }
+
             /// <summary>Невысокая каменная кладка (чаша фонтана, парапет)</summary>
             public void LowWall(float x, float z, float sizeX, float sizeZ, float height) => Block("Wall_Low", x, z, sizeX, sizeZ, height, WallBlock3D.Style.Stone);
 
@@ -424,6 +669,72 @@ namespace StealthCastle.Isometric3D.EditorTools
 
             /// <summary>Страж-экземпляр префаба из набора + маршрут; точки — по полу (x, z)</summary>
             public void Guard(RouteMode mode, params Vector2[] points) => PieceAuthoring3D.AddGuard(piece, kit, mode, points);
+
+            /// <summary>
+            /// Кладовая в углу куска: внутренние стены со стороны зала (стороны у периметра — его стены),
+            /// проём 1,6 м в стене doorSide. Над проёмом подпись.
+            /// Предметы внутрь ставятся отдельно — кладовая должна быть полна вещей
+            /// </summary>
+            public void ClosetRoom(float minX, float minZ, float maxX, float maxZ, Dir doorSide)
+            {
+                const float t = 0.3f, gap = 1.6f; // В погоне зацепиться за косяк — смерть: проём шире порога «узко» с запасом на сетку
+                float half = LevelPiece3D.Size * 0.5f;
+
+                void Side(Dir side, bool alongX, float fixedCoord, float from, float to)
+                {
+                    if (side != doorSide)
+                    {
+                        if (alongX) Wall((from + to) * 0.5f, fixedCoord, to - from, t);
+                        else Wall(fixedCoord, (from + to) * 0.5f, t, to - from);
+                        return;
+                    }
+                    float mid = (from + to) * 0.5f;
+                    float a = mid - gap * 0.5f, b = mid + gap * 0.5f;
+                    if (alongX) { Wall((from + a) * 0.5f, fixedCoord, a - from, t); Wall((b + to) * 0.5f, fixedCoord, to - b, t); }
+                    else { Wall(fixedCoord, (from + a) * 0.5f, t, a - from); Wall(fixedCoord, (b + to) * 0.5f, t, to - b); }
+                }
+                if (minX > -half + 0.01f) Side(Dir.West, false, minX, minZ, maxZ);
+                if (maxX < half - 0.01f) Side(Dir.East, false, maxX, minZ, maxZ);
+                if (minZ > -half + 0.01f) Side(Dir.South, true, minZ, minX, maxX);
+                if (maxZ < half - 0.01f) Side(Dir.North, true, maxZ, minX, maxX);
+
+                var go = new GameObject("Closet");
+                go.transform.SetParent(piece.transform, false);
+                go.transform.localPosition = new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f);
+                var closet = go.AddComponent<Closet3D>();
+                closet.Configure(new Vector3(maxX - minX, WallHeight, maxZ - minZ), doorSide);
+
+                // Подпись над проёмом: точку спасения видно и на общем плане, и в игре
+                var label = new GameObject("ClosetLabel");
+                label.transform.SetParent(go.transform, false);
+                label.transform.position = closet.DoorPoint + Vector3.up * (WallHeight + 0.5f);
+                var text = label.AddComponent<TMPro.TextMeshPro>();
+                text.text = "кладовая";
+                text.fontSize = 5f;
+                text.alignment = TMPro.TextAlignmentOptions.Center;
+                text.color = new Color(1f, 0.75f, 0.35f);
+                text.rectTransform.sizeDelta = new Vector2(4f, 1f);
+                label.AddComponent<Utils.FaceCamera3D>();
+            }
+
+            /// <summary>Табличка награды над проёмом: висит выше стены, без коллайдера, всегда лицом к камере</summary>
+            public void ExitSign(Dir dir)
+            {
+                var door = LevelPiece3D.DoorLocalPosition(dir);
+                var inward = -ConnectionPoint3D.DirectionToVector(dir);
+                var go = new GameObject($"ExitSign_{dir}");
+                go.transform.SetParent(piece.transform, false);
+                go.transform.localPosition = new Vector3(door.x, WallHeight + 0.5f, door.y) + inward * 0.4f;
+                var text = go.AddComponent<TMPro.TextMeshPro>();
+                text.text = "?";
+                text.fontSize = 8f;
+                text.fontStyle = TMPro.FontStyles.Bold;
+                text.alignment = TMPro.TextAlignmentOptions.Center;
+                text.color = new Color(1f, 0.85f, 0.45f);
+                text.rectTransform.sizeDelta = new Vector2(3f, 1.4f);
+                go.AddComponent<Utils.FaceCamera3D>();
+                go.AddComponent<ExitSign3D>().Configure(dir, text);
+            }
 
             private void Part(GameObject prefab, float x, float z)
             {
@@ -579,7 +890,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             var ai = guard.AddComponent<Enemies.EnemyAI3D>();
             guard.AddComponent<Mechanics.NoiseReceiver3D>();
             var cone = guard.AddComponent<Enemies.VisionCone3D>();
-            SetField(cone, "coneMaterial", p => p.objectReferenceValue = assets.ConeMat);
+            // Конус: вид — префаб FX_VisionCone (FxLibrary3D)
 
             var visual = assets.CreateBody("Visual", assets.EnemyMat).transform;
             visual.SetParent(guard.transform, false);
@@ -677,7 +988,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         }
 
         /// <summary>Индекс Universal Renderer в URP-ассете (добавляет TestScene3DBuilder)</summary>
-        private static int FindUniversalRendererIndex()
+        internal static int FindUniversalRendererIndex()
         {
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
             var rendererData = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(RendererPath);
@@ -732,6 +1043,9 @@ namespace StealthCastle.Isometric3D.EditorTools
                 PieceData3D.Tag.Exit => new Color(0.36f, 0.3f, 0.48f),
                 PieceData3D.Tag.Treasure => new Color(0.46f, 0.4f, 0.24f),
                 PieceData3D.Tag.Combat => new Color(0.42f, 0.29f, 0.29f),
+                PieceData3D.Tag.Fork => new Color(0.22f, 0.38f, 0.42f),   // Бирюза: развилку узнаёшь ещё на общем плане
+                PieceData3D.Tag.Closet => new Color(0.42f, 0.33f, 0.22f), // Тёплое дерево кладовой
+                PieceData3D.Tag.Corridor => new Color(0.2f, 0.22f, 0.27f), // Тёмный холодный камень: переход, тут тихо
                 _ => new Color(0.3f, 0.3f, 0.34f),
             };
 
@@ -775,7 +1089,7 @@ namespace StealthCastle.Isometric3D.EditorTools
                 if (material == null)
                 {
                     // Цвет задаётся только новому материалу — правки в проекте не затираются
-                    material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
+                    material = new Material(OccluderMaterials3D.ShaderFor(name)) { color = color };
                     AssetDatabase.CreateAsset(material, path);
                 }
                 return material;
@@ -787,7 +1101,7 @@ namespace StealthCastle.Isometric3D.EditorTools
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material == null)
                 {
-                    material = Enemies.VisionCone3D.CreateDefaultMaterial();
+                    material = FxPrefabs3D.CreateConeMaterial();
                     AssetDatabase.CreateAsset(material, path);
                 }
                 return material;

@@ -36,6 +36,7 @@ namespace StealthCastle.Isometric3D.Core
         private bool attackPressed;
         private bool sprintPressed;
         private bool crouchPressed;
+        private bool crouchHeld;
         private bool jumpPressed;
         private bool previousPressed;
         private bool nextPressed;
@@ -67,6 +68,9 @@ namespace StealthCastle.Isometric3D.Core
 
         /// <summary>Было ли нажатие приседания в этом каdre</summary>
         public bool CrouchPressed => crouchPressed;
+
+        /// <summary>Ctrl зажат — медленный шаг</summary>
+        public bool CrouchHeld => crouchHeld;
 
         /// <summary>Было ли нажатие прыжка в этом каdre</summary>
         public bool JumpPressed => jumpPressed;
@@ -181,7 +185,34 @@ namespace StealthCastle.Isometric3D.Core
             }
         }
 
+        // Автопилот тестов (Testing/LocomotionLab3D): подменяет движение, бег и медленный шаг, пока задан
+        private bool testOverride;
+        private Vector2 testMove;
+        private bool testSprint, testCrouch;
+
+        /// <summary>Тесты: «держать» направление, бег и медленный шаг без клавиатуры</summary>
+        public void SetTestOverride(Vector2 move, bool sprint, bool crouch)
+        {
+            testOverride = true;
+            testMove = move;
+            testSprint = sprint;
+            testCrouch = crouch;
+        }
+
+        public void ClearTestOverride() => testOverride = false;
+
         private void Update()
+        {
+            ReadDevices();
+            if (testOverride && InputEnabled)
+            {
+                moveInput = testMove;
+                sprintPressed = testSprint;
+                crouchHeld = testCrouch;
+            }
+        }
+
+        private void ReadDevices()
         {
             if (!InputEnabled || inputActions == null) return;
 
@@ -208,6 +239,7 @@ namespace StealthCastle.Isometric3D.Core
 
             // Чтение приседания
             crouchPressed = crouchAction != null && crouchAction.WasPressedThisFrame();
+            crouchHeld = crouchAction != null && crouchAction.IsPressed();
 
             // Чтение прыжка
             jumpPressed = jumpAction != null && jumpAction.WasPressedThisFrame();
@@ -260,7 +292,7 @@ namespace StealthCastle.Isometric3D.Core
                 {
                     interactReleased = true;
                 }
-                
+
                 interactHeld = interactAction.IsPressed();
             }
         }
@@ -271,7 +303,7 @@ namespace StealthCastle.Isometric3D.Core
         public void SetInputEnabled(bool enabled)
         {
             InputEnabled = enabled;
-            
+
             if (!enabled)
             {
                 // Сбрасываем значения ввода
@@ -333,6 +365,7 @@ namespace StealthCastle.Isometric3D.Core
             attackPressed = false;
             sprintPressed = false;
             crouchPressed = false;
+            crouchHeld = false;
             jumpPressed = false;
             previousPressed = false;
             nextPressed = false;

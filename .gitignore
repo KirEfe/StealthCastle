@@ -104,3 +104,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# StealthCastle: рабочие исходники арта и резервные копии сцен — не в репозиторий (2026-11-30).
+# Сырьё генератора, промежуточные рендеры и сравнения лежат только локально; история git — бэкап.
+/ArtSource/
+/Backups/
