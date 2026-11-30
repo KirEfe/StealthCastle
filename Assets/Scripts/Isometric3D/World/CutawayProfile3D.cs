@@ -63,6 +63,20 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Объекты дальше от героини не проверяются, м")]
         [Min(1f)] public float probeRange = 30f;
 
+        [Header("Лучи-зонды к телу героини")]
+        [Tooltip("Зонды плеч в стороны от груди, м")]
+        [Min(0f)] public float probeShoulder = 0.28f;
+        [Tooltip("Высоты зондов от ступней: щиколотки, колени, голова, м")]
+        public float probeAnkle = 0.15f, probeKnee = 0.6f, probeHead = 1.6f;
+        [Tooltip("Зонды плеч выше груди на столько, м")]
+        public float probeShoulderLift = 0.2f;
+        [Tooltip("Габарит, в котором стоит сама героиня, не считаем «перед»: луч короче на столько, м")]
+        [Min(0f)] public float probeSelfMargin = 0.15f;
+        [Tooltip("Угол стены: соседняя поперечная стена ищется с запасом, м")]
+        [Min(0f)] public float cornerSearchExpand = 0.7f;
+        [Tooltip("Поиск камеры и героини, пока их нет: раз в столько секунд")]
+        [Min(0.05f)] public float targetSearchInterval = 0.5f;
+
         private static CutawayProfile3D active;
 
         /// <summary>Профиль по умолчанию — ассет из Resources; в редакторе создаётся, если его нет</summary>

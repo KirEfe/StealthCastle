@@ -46,6 +46,9 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Площадь дома по полу (мировые X, Z): внутри — этажность работает")] public Rect footprint;
         [Tooltip("Запас к площади дома, м")] public float margin = 0.3f;
         [Tooltip("Ноги выше пола этажа на столько — уже этот этаж (лестница), м")] public float levelTolerance = 0.6f;
+        [Tooltip("Нет коллайдера героини: ноги ниже её центра на столько, м")] public float feetBelowPivot = 0.9f;
+        [Tooltip("Под галереей: запас к кольцу по радиусу, м")] public float overheadRingMargin = 0.4f;
+        [Tooltip("Под галереей: ноги ниже настила хотя бы на столько, м")] public float overheadClearance = 0.5f;
 
         private Transform player;
         private Collider playerCollider;
@@ -68,12 +71,12 @@ namespace StealthCastle.Isometric3D.World
             int level = -1;
             if (insideHouse)
             {
-                float feet = playerCollider != null ? playerCollider.bounds.min.y : p.y - 0.9f;
+                float feet = playerCollider != null ? playerCollider.bounds.min.y : p.y - feetBelowPivot;
                 for (int i = 0; i < levels.Count; i++) if (feet + levelTolerance >= levels[i].baseY) level = i;
                 if (level < 0) level = 0;
             }
             if (level != current) Apply(level);
-            UpdateOverheads(p2, playerCollider != null ? playerCollider.bounds.min.y : p.y - 0.9f);
+            UpdateOverheads(p2, playerCollider != null ? playerCollider.bounds.min.y : p.y - feetBelowPivot);
         }
 
         private void UpdateOverheads(Vector2 p, float feet)
@@ -84,7 +87,7 @@ namespace StealthCastle.Isometric3D.World
                 var d = p - o.center;
                 float r = d.magnitude, a = Mathf.Repeat(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 360f);
                 bool inArc = Mathf.Repeat(a - o.angleFrom, 360f) <= Mathf.Repeat(o.angleTo - o.angleFrom, 360f);
-                bool under = inArc && r >= o.rMin - 0.4f && r <= o.rMax + 0.4f && feet < o.deckY - 0.5f;
+                bool under = inArc && r >= o.rMin - overheadRingMargin && r <= o.rMax + overheadRingMargin && feet < o.deckY - overheadClearance;
                 bool below = current >= 0 && current < o.level;
                 bool hide = under || below;
                 if (hide == o.hidden) continue;

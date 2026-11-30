@@ -25,6 +25,10 @@ namespace StealthCastle.Isometric3D.Player
         [SerializeField] private float[] nativeSpeeds = new float[6];
         [SerializeField] private float minAnimSpeed = 0.5f;
         [SerializeField] private float maxAnimSpeed = 4f;
+        [Tooltip("Скорость выше этой за кадр — телепорт, а не бег (не разгоняет анимацию), м/с")]
+        [SerializeField] private float teleportSpeed = 30f;
+        [Tooltip("Сглаживание скорости по земле: больше — резче")]
+        [SerializeField] private float speedSmoothing = 12f;
 
         private static readonly int StateId = Animator.StringToHash("State");
         // Скорость по полу для смешивания клипов по скорости (шаг героини: ходьба ↔ бег); есть не у всех контроллеров
@@ -77,8 +81,8 @@ namespace StealthCastle.Isometric3D.Player
                 var d = p - lastPosition;
                 d.y = 0f;
                 float instant = d.magnitude / Time.deltaTime;
-                if (instant > 30f) instant = groundSpeed; // Телепорт — не скорость
-                groundSpeed = Mathf.Lerp(groundSpeed, instant, 1f - Mathf.Exp(-12f * Time.deltaTime));
+                if (instant > teleportSpeed) instant = groundSpeed; // Телепорт — не скорость
+                groundSpeed = Mathf.Lerp(groundSpeed, instant, 1f - Mathf.Exp(-speedSmoothing * Time.deltaTime));
             }
             lastPosition = p;
             hasLast = true;

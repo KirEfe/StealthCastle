@@ -71,7 +71,7 @@ namespace StealthCastle.Isometric3D.World
             readyAt = Time.time + p.fireCooldown;
             var origin = player.transform.position + Vector3.up * p.fireHeight;
             var dir = AimDirection(origin);
-            var spark = Make(origin + dir * 0.4f, dir);
+            var spark = Make(origin + dir * p.fireSpawnAhead, dir);
             if (spark != null) sparks.Add(spark);
             Core.Telemetry3D.Event("spell_fire").Num("mana", mana != null ? mana.Value : -1f).At(player.transform.position).Send();
         }

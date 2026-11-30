@@ -31,10 +31,10 @@ namespace StealthCastle.Isometric3D.Core
         /// </summary>
         public static Vector3 Follow(Rigidbody rb, Vector3 velocity, float centerOffset, ref float refCenterY, float bodyRadius = 0.3f)
         {
-            var profile = BalanceProfile3D.Active;
-            float maxSlope = profile != null ? profile.maxWalkSlope : 30f;
-            float maxStep = profile != null ? profile.maxStepHeight : 0.75f;
-            float probe = profile != null ? profile.groundProbe : 2f;
+            var profile = BalanceProfile3D.Active; // Всегда есть: ассет или значения по умолчанию
+            float maxSlope = profile.maxWalkSlope;
+            float maxStep = profile.maxStepHeight;
+            float probe = profile.groundProbe;
             float dt = Time.fixedDeltaTime;
 
             Vector3 pos = rb.position;
@@ -85,7 +85,7 @@ namespace StealthCastle.Isometric3D.Core
             }
             float vy = (refCenterY - pos.y) / dt;
             vy *= 1f + dt * rb.linearDamping; // Сопротивление тела не должно отставать от земли
-            vy = Mathf.Clamp(vy, -30f, 30f);
+            vy = Mathf.Clamp(vy, -profile.maxVerticalSpeed, profile.maxVerticalSpeed);
             return new Vector3(flat.x, vy, flat.z);
         }
 

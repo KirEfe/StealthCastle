@@ -61,7 +61,7 @@ namespace StealthCastle.Isometric3D.World
             var emit = new ParticleSystem.EmitParams
             {
                 position = new Vector3(point.x, ground + Random.Range(height.x, height.y), point.z),
-                velocity = new Vector3(p.wind.x, 0f, p.wind.y) * Random.Range(0.7f, 1.3f),
+                velocity = new Vector3(p.wind.x, 0f, p.wind.y) * Random.Range(p.windJitter.x, p.windJitter.y),
                 startLifetime = Random.Range(p.lifetime.x, p.lifetime.y),
                 startSize = Random.Range(size.x, size.y),
                 rotation = Random.Range(0f, 360f),
@@ -72,12 +72,12 @@ namespace StealthCastle.Isometric3D.World
         }
 
         /// <summary>Первое заполнение — клочья разного возраста, чтобы не растаяли все разом</summary>
-        public static void ScatterAges(ParticleSystem system)
+        public static void ScatterAges(ParticleSystem system, FogProfile3D p)
         {
             var particles = new ParticleSystem.Particle[system.particleCount];
             int n = system.GetParticles(particles);
             for (int i = 0; i < n; i++)
-                particles[i].remainingLifetime = Random.Range(0.25f, 0.95f) * particles[i].startLifetime;
+                particles[i].remainingLifetime = Random.Range(p.startAge.x, p.startAge.y) * particles[i].startLifetime;
             system.SetParticles(particles, n);
         }
 

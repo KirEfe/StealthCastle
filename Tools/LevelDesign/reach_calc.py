@@ -1,54 +1,80 @@
-"""Радиус вылазки (L7): куда героиня дойдёт и вернётся при данном расходе маны.
+"""Радиус вылазки (04 §4, Т10): куда героиня дойдёт и вернётся, пока хватает маны.
 
-python -I Tools/LevelDesign/reach_calc.py Tools/LevelDesign/zones/z1_opushka.json
+python -I Tools/LevelDesign/reach_calc.py Tools/LevelDesign/zones/z1_opushka_v2test.json
 
-Расход в секунду = туман × время суток (+ светлячок); половина запаса без «времени на дела» — в одну сторону.
-Время пути — по прямой × 1,15 (тропы виляют) шагом. Все числа — стартовые для профиля баланса и тумана.
+Числа игры читаются из профилей (`Assets/Prefabs/Isometric3D/Resources/*Profile3D.asset`):
+шаг — BalanceProfile3D.walkSpeed, запас — manaMax, расход — FogProfile3D.manaDrainPerStrength × baseStrength,
+ночь — nightMultiplier, спасённый Хранитель — savedSpiritFactor.
+Числа самого расчёта — в раскладке зоны, блок "reach": wiggle (тропа длиннее прямой), reserve (секунды на дела
+в точке: бой, сбор, разговор), from (тёплые места, от которых считаем: калитка и алтари по id точки).
+
+Не учитывается: искры Огня и касания мороков (тоже тратят ману) — поэтому «впритык» = «не дойдёт».
+Свеча и Светлячок ману не берегут и не тратят (02 §4), в расчёт не входят.
+Алтарь восполняет ману (altarManaRegen), поэтому от зажжённого алтаря радиус считается заново, как от калитки.
 """
-import json, math, sys
+import json, math, os, re, sys
 
-WALK = 2.5          # м/с, шаг (профиль баланса)
-WIGGLE = 1.15       # тропа длиннее прямой
-RESERVE = 30.0      # с на дела в точке (сбор, обряд, бой)
-
-# Стадии прогресса: (название, запас маны, расход днём, множитель тумана)
-STAGES = [
-    ("Старт",                         100, 0.6, 1.00),
-    ("Спасён дух луга (туман ×0,85)", 100, 0.6, 0.85),
-    ("+ 2 сестры дома (+10 маны каждая)", 120, 0.6, 0.85),
-    ("+ 4 сестры, 2 духа",            140, 0.6, 0.85 ** 2),
-]
-NIGHT = 2.0          # ночь — туман ×2
-FIREFLY = 0.8        # светлячок, маны/с сверху
-CANDLE = 0.5         # свеча с собой — туман вокруг ×0,5
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+PROFILES = os.path.join(ROOT, "Assets", "Prefabs", "Isometric3D", "Resources")
 
 
-def reach(mana, drain):
-    return max(0.0, (mana / drain - RESERVE) / 2.0)
+def profile(name, *fields):
+    text = open(os.path.join(PROFILES, name + ".asset"), encoding="utf-8").read()
+    out = {}
+    for f in fields:
+        m = re.search(rf"^\s*{f}: ([-\d.e]+)\s*$", text, re.M)
+        if not m:
+            sys.exit(f"нет поля {name}.{f}")
+        out[f] = float(m.group(1))
+    return out
+
+
+def one_way(mana, drain, reserve):
+    """Секунды пути в одну сторону: туда, дела, обратно."""
+    return max(0.0, (mana / drain - reserve) / 2.0)
 
 
 def main(path):
     sys.stdout.reconfigure(encoding="utf-8")
     z = json.load(open(path, encoding="utf-8"))
-    gate = tuple(z["home"]["gate"])
-    pts = {p["label"].split(" — ")[0]: tuple(p["pos"]) for p in z["pois"]}
-    oak_altar = (156.0, 100.0)  # Предложение: первый алтарь у дуба, на перекрёстке
-    pts["Алтарь у дуба (новый)"] = oak_altar
-    t = lambda a, b: math.dist(a, b) * WIGGLE / WALK
+    cfg = z["reach"]
+    bal = profile("BalanceProfile3D", "walkSpeed", "manaMax")
+    fog = profile("FogProfile3D", "baseStrength", "manaDrainPerStrength", "nightMultiplier", "savedSpiritFactor")
 
-    print("## Время шагом, с: от калитки / от алтаря у дуба\n")
-    print("| Точка | от калитки | от алтаря у дуба |")
+    walk, mana = bal["walkSpeed"], bal["manaMax"]
+    day = fog["baseStrength"] * fog["manaDrainPerStrength"]
+    stages = [("Старт", 1.0), ("Леший спасён", fog["savedSpiritFactor"])]
+
+    pois = {p["id"]: p for p in z["pois"]}
+    short = lambda label: re.split(r" — |; ", label)[0]
+    sources = [("калитка", tuple(z["home"]["gate"]))] + [
+        (short(pois[i]["label"]), tuple(pois[i]["pos"])) for i in cfg["from"]]
+    t = lambda a, b: math.dist(a, b) * cfg["wiggle"] / walk
+
+    print(f"Профили: шаг {walk} м/с, мана {mana:g}, расход днём {day:g}/с, ночью ×{fog['nightMultiplier']:g}, "
+          f"Хранитель ×{fog['savedSpiritFactor']:g}. Тропа ×{cfg['wiggle']}, на дела {cfg['reserve']:g} с.\n")
+
+    print("## Радиус в одну сторону: секунды шагом (≈ метры по прямой)\n")
+    print("| Стадия | день | ночь |")
     print("|---|---|---|")
-    for name, p in sorted(pts.items(), key=lambda kv: t(gate, kv[1])):
-        print(f"| {name} | {t(gate, p):.0f} | {t(oak_altar, p):.0f} |")
+    radius = {}
+    for name, k in stages:
+        d = one_way(mana, day * k, cfg["reserve"])
+        n = one_way(mana, day * k * fog["nightMultiplier"], cfg["reserve"])
+        radius[name] = (d, n)
+        to_m = lambda s: s * walk / cfg["wiggle"]
+        print(f"| {name} | {d:.0f} с (≈{to_m(d):.0f} м) | {n:.0f} с (≈{to_m(n):.0f} м) |")
 
-    print("\n## Радиус в одну сторону, с (туда, 30 с на дела, обратно)\n")
-    print("| Стадия | день | ночь | ночь + светлячок | ночь + свеча | день + свеча |")
-    print("|---|---|---|---|---|---|")
-    for name, mana, day, fog in STAGES:
-        d, n = day * fog, day * fog * NIGHT
-        print(f"| {name} | {reach(mana, d):.0f} | {reach(mana, n):.0f} | {reach(mana, n + FIREFLY):.0f} "
-              f"| {reach(mana, n * CANDLE):.0f} | {reach(mana, d * CANDLE):.0f} |")
+    d0, n0 = radius["Старт"]
+    print("\n## Время шагом до точек, с (✓ — хватает на старте ночью, · — только днём)\n")
+    print("| # | Точка | " + " | ".join(f"от: {s}" for s, _ in sources) + " |")
+    print("|---|---|" + "---|" * len(sources))
+    for p in sorted(z["pois"], key=lambda p: t(sources[0][1], p["pos"])):
+        cells = []
+        for _, src in sources:
+            s = t(src, p["pos"])
+            cells.append(f"{s:.0f} {'✓' if s <= n0 else ('·' if s <= d0 else '✗')}")
+        print(f"| {p['id']} | {short(p['label'])} | " + " | ".join(cells) + " |")
 
 
 if __name__ == "__main__":

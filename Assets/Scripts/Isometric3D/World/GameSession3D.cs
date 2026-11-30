@@ -18,7 +18,7 @@ namespace StealthCastle.Isometric3D.World
     public class GameSession3D : MonoBehaviour
     {
         private const int SaveVersion = 3;
-        private static readonly float[] ClockSpeeds = { 1f, 10f, 60f };
+
 
         private static GameSession3D instance;
         private static bool quitting;
@@ -189,8 +189,10 @@ namespace StealthCastle.Isometric3D.World
 
         public float CycleClockSpeed()
         {
-            int i = Array.IndexOf(ClockSpeeds, ClockSpeed);
-            ClockSpeed = ClockSpeeds[(i + 1) % ClockSpeeds.Length];
+            var speeds = Core.BalanceProfile3D.Active.clockSpeeds;
+            if (speeds == null || speeds.Length == 0) return ClockSpeed;
+            int i = Array.IndexOf(speeds, ClockSpeed);
+            ClockSpeed = speeds[(i + 1) % speeds.Length];
             return ClockSpeed;
         }
 
@@ -211,7 +213,6 @@ namespace StealthCastle.Isometric3D.World
 
         // --- Переходы между сценами (S3) ----------------------------------------------------
 
-        private const float TravelFade = 0.35f;
         private float fade;
         private Texture2D black;
 
@@ -219,7 +220,7 @@ namespace StealthCastle.Isometric3D.World
         public void Travel(string scene, string spawn, string reason = "gate")
         {
             if (Traveling) return;
-            StartCoroutine(TravelRoutine(scene, spawn, TravelFade, 0f, null, null, reason));
+            StartCoroutine(TravelRoutine(scene, spawn, Core.BalanceProfile3D.Active.travelFade, 0f, null, null, reason));
         }
 
         /// <summary>

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Анчуток — мелкий бесёнок-морок из стаи (SPIRITS.md, обучение; концепт Concepts/Creatures/moroki_anchutki.jpg).
+    /// Анчуток — мелкий бесёнок-морок из стаи (docs/03_WORLD §6, обучение; концепт Concepts/Creatures/moroki_anchutki.jpg).
     /// Бесплотный: летает над землёй сквозь деревья. Бродит у гнезда; заметив героиню, стая кружит вокруг неё,
     /// по одному бросаются: замах (замирает, глаза разгораются — окно для искры и шага в сторону) → бросок туда,
     /// где героиня была → касание отнимает ману → отлетает на круг. Боится света: при горящей свече кружит
@@ -40,7 +40,8 @@ namespace StealthCastle.Isometric3D.World
             angle = Random.Range(0f, Mathf.PI * 2f);
             orbitDir = Random.value < 0.5f ? -1f : 1f;
             phase = Random.Range(0f, 10f);
-            radiusJitter = Random.Range(-0.5f, 0.5f);
+            float jitter = P.orbitRadiusJitter;
+            radiusJitter = Random.Range(-jitter, jitter);
             wanderTarget = transform.position;
             BuildVisual();
         }
@@ -68,10 +69,10 @@ namespace StealthCastle.Isometric3D.World
                 case State.Orbit:
                 case State.Recover:
                 {
-                    float radius = Mathf.Max(0.5f, OrbitRadius(p) + radiusJitter);
+                    float radius = Mathf.Max(p.minOrbitRadius, OrbitRadius(p) + radiusJitter);
                     angle += orbitDir * p.orbitSpeed * speedMul / radius * Time.deltaTime;
                     var target = heroPos + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-                    float move = (Current == State.Recover ? p.dashSpeed * 0.6f : p.orbitSpeed * 1.6f) * speedMul;
+                    float move = (Current == State.Recover ? p.dashSpeed * p.recoverSpeedFactor : p.orbitSpeed * p.orbitCatchUp) * speedMul;
                     pos = Vector3.MoveTowards(pos.WithY(0f), target.WithY(0f), move * Time.deltaTime);
                     if (Current == State.Recover && (timer -= Time.deltaTime) <= 0f) Current = State.Orbit;
                     break;
@@ -110,11 +111,11 @@ namespace StealthCastle.Isometric3D.World
 
             // Высота: над землёй, с покачиванием
             FogParticles3D.Ground(pos + Vector3.up * 2f, out float ground);
-            pos.y = ground + p.hoverHeight + Mathf.Sin((Time.time + phase) * 3f) * p.bob;
+            pos.y = ground + p.hoverHeight + Mathf.Sin((Time.time + phase) * p.bobSpeed) * p.bob;
             var look = (Current == State.Wander ? wanderTarget : heroPos) - pos;
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 10f * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), p.turnSpeed * Time.deltaTime);
             transform.position = pos;
             UpdateEyes(p);
         }
@@ -151,7 +152,7 @@ namespace StealthCastle.Isometric3D.World
             if (visual != null) visual.gameObject.SetActive(false);
             Puff();
             flock?.OnDispelled(this);
-            Destroy(gameObject, 2f);
+            Destroy(gameObject, P.dispelRemoveDelay);
             return true;
         }
 

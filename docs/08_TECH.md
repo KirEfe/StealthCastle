@@ -83,9 +83,12 @@
 | `CutawayProfile3D` | «Окно» в стенах, домах, кронах |
 | `FxLibrary3D` | Только ссылки на FX-префабы (вид — в префабах) |
 | `ClothSpringProfile3D`, `_Capelet`, `_Skirt` | Пружины ткани: плащ, накидка, юбка |
-| `BalanceProfile3D` | Игрок: ходьба/бег/крадучись, рельеф; шум шагов; сутки, `arrivalGrace`; мана. Поля стража и маскировки удалены (их значения — в журнале чистки, раздел D) |
+| `BalanceProfile3D` | Игрок: ходьба/бег/крадучись, рельеф; шум шагов; сутки и скорости часов F10; переходы (`arrivalGrace`, `travelFade`); мана (дом/день/ночь). Поля стража и маскировки удалены (их значения — в журнале чистки, раздел D) |
 
 Правки баланса вживую — F8.
+
+Мелкие настройки одного объекта — полями компонента в инспекторе (`Ladder3D`, `CellarHatch3D`, `HouseFloors3D`, `ResourceNode3D`, `CharacterAnimDriver3D`, `CameraSystem3D.yawAngle`).
+Пока в коде (осознанно): подписи и их время на экране — до переделки HUD; ценность и цвета ресурсов (`ResourceKind3D`) — телеметрия и будущие префабы; геометрия дома в `HomeStump3D` и константы сборщиков сцен — работают только при пересборке, а канон правится руками.
 
 ## 5. Редакторные инструменты (меню `StealthCastle/3D/…`)
 
@@ -104,7 +107,7 @@
 
 Роглайт, Hub, Meta, стражи, лаборатории, старые дома, `HouseKit3D`, `WorldScene3DBuilder`, `ZoneScene3DBuilder` удалены (71 скрипт, [04_CLEANUP_LOG](_audit/04_CLEANUP_LOG.md)). Осталось:
 - **`Assets/Legacy_2D`:** старые 2D-прототипы, оставлены, компилируются.
-- **Долг именования («Spirit»):** `LevelMarker3D.Kind.SpiritPlace` и `protectedFromSpirits` (переименовать с `[FormerlySerializedAs]`); имена ассетов `Spirit*` (`SpiritModel.prefab`, `Spirit_Forest.fbx`, `Spirit.controller`). По [словарю](GLOSSARY.md) «дух» без уточнения запрещён: это Хранители леса.
+- **Долг именования («Spirit»):** в коде закрыт (`LevelMarker3D.Kind.KeeperPlace`, `protectedFromMoroki`; старые имена — только в `[FormerlySerializedAs]` и миграции сохранений). Остались имена ассетов `Spirit*` (`SpiritModel.prefab`, `Spirit_Forest.fbx`, `Spirit.controller`, `Spirit_Eye.mat`) — зона визуала; при переименовании поправить пути в `CharacterModels3D`.
 - **Не сделано:** HUD в префаб, OnGUI-оверлеи.
 
 ## 7. Правила работы

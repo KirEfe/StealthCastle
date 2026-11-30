@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace StealthCastle.Isometric3D.World
 {
@@ -10,14 +11,16 @@ namespace StealthCastle.Isometric3D.World
     {
         public enum Kind
         {
-            Landmark, Altar, SpiritPlace, Grave, Gate, Shortcut, Laz, Clearing, ViewPoint, MinorLandmark, Entry,
+            Landmark, Altar, KeeperPlace, Grave, Gate, Shortcut, Laz, Clearing, ViewPoint, MinorLandmark, Entry,
             Room, GhostPlace, Prologue, Window // Дом рода (L9): комната, место сестры, предмет пролога, окно сестры
+            // Порядок не менять: в сценах kind хранится индексом. KeeperPlace (2) — место Хранителя леса, бывш. SpiritPlace
         }
 
         public Kind kind;
         [Tooltip("Номер точки в паспорте зоны (0 — без номера)")] public int id;
         [TextArea] public string note;
-        [Tooltip("Безопасное место: духи держатся дальше 8,5 м (правило О5)")] public bool protectedFromSpirits;
+        [FormerlySerializedAs("protectedFromSpirits")]
+        [Tooltip("Безопасное место: мороки держатся дальше 8,5 м (правило О5)")] public bool protectedFromMoroki;
 
         private void OnDrawGizmos()
         {

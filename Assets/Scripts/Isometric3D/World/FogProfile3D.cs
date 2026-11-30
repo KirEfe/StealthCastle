@@ -82,6 +82,10 @@ namespace StealthCastle.Isometric3D.World
         [Header("Ветер")]
         [Tooltip("Ветер, м/с (x — на восток, y — на север): клочья плывут")]
         public Vector2 wind = new Vector2(0.25f, 0.1f);
+        [Tooltip("Каждый клочок плывёт со своей скоростью: ветер × (от и до)")]
+        public Vector2 windJitter = new Vector2(0.7f, 1.3f);
+        [Tooltip("Первое заполнение: клочья уже прожили такую долю жизни (от и до), чтобы не растаяли все разом")]
+        public Vector2 startAge = new Vector2(0.25f, 0.95f);
 
         private static FogProfile3D active;
 

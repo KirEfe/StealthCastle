@@ -97,7 +97,7 @@ namespace StealthCastle.Isometric3D.World
                 if (Fog3D.LocalFactor(point) < Random.value) continue;
                 FogParticles3D.Emit(system, p, point, p.height, p.size);
             }
-            if (scatterAge) FogParticles3D.ScatterAges(system);
+            if (scatterAge) FogParticles3D.ScatterAges(system, p);
         }
 
         /// <summary>Мягкому краю клочка нужна глубина кадра (камера могла смениться при загрузке)</summary>

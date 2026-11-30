@@ -27,21 +27,25 @@ namespace StealthCastle.Isometric3D.Core
         [Tooltip("Круче — стена: вдоль склона скользим, вверх и вниз не идём (правило К3), °")] public float maxWalkSlope = 30f;
         [Tooltip("Ступень выше — уступ или край обрыва: не шагаем. = ступени NavMesh-агента (0,75), иначе морок застрянет там, где сетка пускает, м")] public float maxStepHeight = 0.75f;
         [Tooltip("Луч поиска земли: от ног вверх на столько же и вниз на столько же ×2, м")] public float groundProbe = 2f;
+        [Tooltip("Предел вертикальной скорости, когда тело держится земли (вверх и вниз), м/с")] public float maxVerticalSpeed = 30f;
 
         [Header("Day/Night (W2)")]
         [Tooltip("Длина дня, с")] public float dayLength = 480f;
         [Tooltip("Длина ночи, с")] public float nightLength = 360f;
         [Tooltip("Плавная смена света, с")] public float duskTransition = 8f;
         [Tooltip("Часы предупреждают «смеркается / светает» за N секунд")] public float duskWarning = 30f;
+        [Tooltip("Отладка (F10): скорости часов по кругу, ×")] public float[] clockSpeeds = { 1f, 10f, 60f };
 
         [Header("Переходы (И3): у калитки честно")]
         [Tooltip("После входа в сцену (калитка, пробуждение дома) героиню столько секунд не видят, не слышат и не ловят — мороки не караулят выход")]
         public float arrivalGrace = 2f;
+        [Tooltip("Затемнение при переходе через калитку, с")] public float travelFade = 0.35f;
 
         [Header("Mana")]
         [Tooltip("Запас маны")] public float manaMax = 100f;
         [Tooltip("Восстановление на участке у дома, в секунду")] public float manaRegenHome = 25f;
         [Tooltip("Восстановление днём вне дома, в секунду. По концепту (M1a) 0: вне дома ману тянет туман, восполняют сон, дом, места силы и ресурсы")] public float manaRegenDay = 0f;
+        [Tooltip("Восстановление ночью вне дома, в секунду")] public float manaRegenNight = 0f;
         [Tooltip("Маны за подобранный лунник")] public float moonflowerMana = 15f;
 
         // --- Активный профиль ---------------------------------------------------------------

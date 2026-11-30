@@ -70,7 +70,7 @@ namespace StealthCastle.Isometric3D.World
             if (player == null) return;
 
             var lib = FxLibrary3D.Default;
-            var go = FxLibrary3D.Spawn(FxLibrary3D.Pick(fireflyPrefab, lib.firefly), "светлячок", null, player.transform.position + Vector3.up * 2f, Quaternion.identity);
+            var go = FxLibrary3D.Spawn(FxLibrary3D.Pick(fireflyPrefab, lib.firefly), "светлячок", null, player.transform.position + Vector3.up * L.spawnHeight, Quaternion.identity);
             var rig = go != null ? go.GetComponent<FireflyRig3D>() : null;
             if (rig == null || rig.core == null || rig.halo == null || rig.trail == null || rig.motes == null || rig.burst == null || rig.glow == null || rig.sight == null)
             {
@@ -133,7 +133,7 @@ namespace StealthCastle.Isometric3D.World
                 float low = 1f - mana.Fraction / look.lowManaFraction; // 0 → 1 к пустой
                 strength = Mathf.Lerp(1f, look.lowManaBrightness, low);
                 amp = Mathf.Lerp(look.flicker, look.lowManaFlicker, low);
-                if (Mathf.PerlinNoise(t * 3f, 4.1f) > 1f - look.lowManaDropouts * low) strength *= 0.35f; // Провалы — вот-вот погаснет
+                if (Mathf.PerlinNoise(t * look.lowManaDropoutSpeed, 4.1f) > 1f - look.lowManaDropouts * low) strength *= look.lowManaDropoutDepth; // Провалы — вот-вот погаснет
             }
             float shine = level * strength * Mathf.Max(0f, 1f + amp * noise);
 
@@ -144,24 +144,24 @@ namespace StealthCastle.Isometric3D.World
             halo.gameObject.SetActive(visible);
             Tint(coreRenderer, coreColor * shine);
             Tint(haloRenderer, haloColor * shine);
-            core.localScale = Vector3.one * coreSize * Mathf.Max(0.3f, level);
-            halo.localScale = Vector3.one * haloSize * Mathf.Lerp(0.4f, 1f, shine) * (1f + look.haloPulse * Mathf.Sin(t * 5f));
+            core.localScale = Vector3.one * coreSize * Mathf.Max(look.minCoreScale, level);
+            halo.localScale = Vector3.one * haloSize * Mathf.Lerp(look.minHaloScale, 1f, shine) * (1f + look.haloPulse * Mathf.Sin(t * look.haloPulseSpeed));
             SetEmitting(trail, Shining);
             SetEmitting(motes, Shining);
 
             // Кружит над плечом героини, мягко догоняя её
             float a = t * look.orbitSpeed;
-            var target = player.transform.position + new Vector3(Mathf.Sin(a) * look.orbitRadius, look.orbitHeight + Mathf.Sin(t * 2.1f) * 0.15f, Mathf.Cos(a) * look.orbitRadius);
+            var target = player.transform.position + new Vector3(Mathf.Sin(a) * look.orbitRadius, look.orbitHeight + Mathf.Sin(t * look.bobSpeed) * look.bobHeight, Mathf.Cos(a) * look.orbitRadius);
             float smoothing = look.followSmoothing;
             if (Guiding && thread != null && thread.PointAt(guide.guideDistance, out var onThread))
             {
                 // Ведёт: улетает вперёд по нити к дому и ждёт там
-                target = onThread + Vector3.up * (look.orbitHeight - guide.threadHeight + Mathf.Sin(t * 3f) * 0.2f);
+                target = onThread + Vector3.up * (look.orbitHeight - guide.threadHeight + Mathf.Sin(t * look.guideBobSpeed) * look.guideBobHeight);
                 smoothing /= guide.guideSpeedup;
             }
             else if (Guiding && HomeDirection(out var home))
             {
-                target = player.transform.position + home * guide.guideDistance + Vector3.up * (look.orbitHeight + Mathf.Sin(t * 3f) * 0.2f);
+                target = player.transform.position + home * guide.guideDistance + Vector3.up * (look.orbitHeight + Mathf.Sin(t * look.guideBobSpeed) * look.guideBobHeight);
                 smoothing /= guide.guideSpeedup;
             }
             body.position = Vector3.SmoothDamp(body.position, target, ref velocity, smoothing);

@@ -42,7 +42,7 @@ namespace StealthCastle.Isometric3D.World
             var dayNight = DayNight3D.Current;
             bool home = world != null && player != null && world.IsSafe(player.transform.position);
             bool night = dayNight != null && dayNight.IsNight;
-            float regen = home ? b.manaRegenHome : night ? 0f : b.manaRegenDay;
+            float regen = home ? b.manaRegenHome : night ? b.manaRegenNight : b.manaRegenDay;
             if (regen > 0f) Add(regen * Time.deltaTime);
             // Туман тянет ману вне дома (M1a); дома homeFactor = 0
             FogDrain = player != null ? Fog3D.ManaDrainAt(player.transform.position) : 0f;

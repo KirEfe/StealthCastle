@@ -165,15 +165,15 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Лучи от камеры к точкам на теле; объект, в чей габарит попал луч, — «мешает сейчас»</summary>
         private void Probe(Transform cam, bool ortho, Vector3 feet, Vector3 chest)
         {
-            var side = cam.right * 0.28f;
-            probes[0] = feet + Vector3.up * 0.15f;
-            probes[1] = feet + Vector3.up * 0.6f;
-            probes[2] = chest;
-            probes[3] = feet + Vector3.up * 1.6f;
-            probes[4] = chest + Vector3.up * 0.2f + side;
-            probes[5] = chest + Vector3.up * 0.2f - side;
-
             var p = P;
+            var side = cam.right * p.probeShoulder;
+            probes[0] = feet + Vector3.up * p.probeAnkle;
+            probes[1] = feet + Vector3.up * p.probeKnee;
+            probes[2] = chest;
+            probes[3] = feet + Vector3.up * p.probeHead;
+            probes[4] = chest + Vector3.up * p.probeShoulderLift + side;
+            probes[5] = chest + Vector3.up * p.probeShoulderLift - side;
+
             float now = Time.unscaledTime;
             float range2 = p.probeRange * p.probeRange;
             foreach (var o in occluders)
@@ -195,7 +195,7 @@ namespace StealthCastle.Isometric3D.World
                     var target = probes[k];
                     var from = ortho ? target - cam.forward * 200f : cam.position;
                     var ray = new Ray(from, target - from);
-                    float max = Vector3.Distance(from, target) - 0.15f; // Габарит, в котором стоит сама героиня, не считаем «перед»
+                    float max = Vector3.Distance(from, target) - p.probeSelfMargin; // Габарит, в котором стоит сама героиня, не считаем «перед»
                     if (o.crown)
                     {
                         if (k < 2) continue; // Крона, что прячет только ноги, героине не мешает: проверяем грудь, плечи, голову
@@ -366,7 +366,7 @@ namespace StealthCastle.Isometric3D.World
         /// Углы: у дома (BoxCollider на корне, не стена) — 4 угла коробки; у стены WallBlock3D — те концы,
         /// к которым примыкает поперечная стена. Стык двух стен по одной линии углом не считается
         /// </summary>
-        private static void FindCorners(Occluder o)
+        private void FindCorners(Occluder o)
         {
             o.cornersReady = true;
             if (o.crown) return; // Крона растворяется целиком — углов нет
@@ -397,7 +397,7 @@ namespace StealthCastle.Isometric3D.World
                         if (otherWall == null || otherBox == null) continue;
                         var ob = otherBox.bounds;
                         if (ob.size.x >= ob.size.z == alongX) continue; // Та же ориентация — продолжение стены
-                        ob.Expand(new Vector3(0.7f, 0f, 0.7f));
+                        ob.Expand(new Vector3(P.cornerSearchExpand, 0f, P.cornerSearchExpand));
                         if (end.x < ob.min.x || end.x > ob.max.x || end.y < ob.min.z || end.y > ob.max.z) continue;
                         corners.Add(end);
                         break;
@@ -415,7 +415,7 @@ namespace StealthCastle.Isometric3D.World
             if (cachedCamera != null && player != null) return;
             searchTimer -= Time.unscaledDeltaTime;
             if (searchTimer > 0f) return;
-            searchTimer = 0.5f;
+            searchTimer = P.targetSearchInterval;
 
             if (cachedCamera == null)
             {

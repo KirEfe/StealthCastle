@@ -20,10 +20,12 @@ namespace StealthCastle.Isometric3D.Core
         [SerializeField] private CameraProfile3D.Place place = CameraProfile3D.Place.None;
         [Tooltip("Пусто — профиль по умолчанию. Назначить другой — сравнить варианты")]
         [SerializeField] private CameraProfile3D profileOverride;
-        private float appliedPitch = float.NaN, appliedZoom = float.NaN, appliedShift = float.NaN;
+        private float appliedPitch = float.NaN, appliedZoom = float.NaN, appliedShift = float.NaN, appliedYaw = float.NaN;
 
         [Header("Isometric Settings")]
         [SerializeField] private float rotationAngle = 35f; // Угол наклона изометрической камеры (0-90)
+        [Tooltip("Поворот камеры вокруг вертикали, градусы (45 — классическая изометрия). При Place ≠ None — из профиля")]
+        [SerializeField] private float yawAngle = 45f;
         [SerializeField] private float zoomDistance = 20f; // Дистанция до цели
         [SerializeField] private float minZoom = 5f; // Минимальный зум
         [SerializeField] private float maxZoom = 30f; // Максимальный зум
@@ -131,7 +133,7 @@ namespace StealthCastle.Isometric3D.Core
         {
             // Наклон и поворот — из сцены: камера фиксирована, кадр один у всех игроков — метрики уровней держатся
             currentRotationX = Mathf.Clamp(rotationAngle, 10f, 80f);
-            currentRotationY = 45f; // 45 — классический изометрический угол
+            currentRotationY = yawAngle;
         }
 
         /// <summary>
@@ -220,6 +222,7 @@ namespace StealthCastle.Isometric3D.Core
                 currentZoom = Mathf.Clamp(view.zoom, minZoom, maxZoom);
             }
             if (view.frameShift != appliedShift) appliedShift = frameShift = view.frameShift;
+            if (view.yaw != appliedYaw) appliedYaw = currentRotationY = yawAngle = view.yaw;
         }
         public void SetFrameShift(float meters) => frameShift = meters;
 
@@ -284,7 +287,7 @@ namespace StealthCastle.Isometric3D.Core
         {
             currentZoom = zoomDistance;
             currentRotationX = rotationAngle;
-            currentRotationY = 45f;
+            currentRotationY = yawAngle;
         }
 
         /// <summary>

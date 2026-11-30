@@ -13,6 +13,7 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private float pickRadius = 1.1f;
         [Tooltip("Пульсация размера: отличает ресурс от неподвижного декора")]
         [SerializeField] private float pulse = 0.15f;
+        [Tooltip("Частота пульса, рад/с")] [SerializeField] private float pulseSpeed = 4f;
 
         private Renderer[] renderers;
         private Transform playerTransform;
@@ -65,7 +66,7 @@ namespace StealthCastle.Isometric3D.World
         private void Update()
         {
             if (!Available || playerTransform == null) return;
-            transform.localScale = baseScale * (1f + pulse * Mathf.Sin(Time.time * 4f + phaseOffset));
+            transform.localScale = baseScale * (1f + pulse * Mathf.Sin(Time.time * pulseSpeed + phaseOffset));
             var world = World3D.Current;
             if (world != null && world.Busy) return;
             var d = playerTransform.position - transform.position;

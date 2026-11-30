@@ -159,6 +159,8 @@ namespace StealthCastle.Isometric3D.World
         [Min(0.05f)] public float fireHitRadius = 0.45f;
         [Tooltip("Высота полёта над землёй у героини, м")]
         [Min(0f)] public float fireHeight = 1.1f;
+        [Tooltip("Искра появляется впереди героини на столько, м")]
+        [Min(0f)] public float fireSpawnAhead = 0.4f;
         // Вид искры (ядро, пламя, угольки, шлейф, свет, вспышка попадания) — префаб FX_FireSpark (Assets/Prefabs/Isometric3D/FX)
 
         private static WitchcraftProfile3D active;

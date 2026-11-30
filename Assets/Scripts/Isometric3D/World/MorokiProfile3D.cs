@@ -4,7 +4,7 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Мороки — порождения тумана (SPIRITS.md): бесплотные, везде, сильнее ночью, боятся света; их не убивают —
+    /// Мороки — порождения тумана (docs/03_WORLD §6): бесплотные, везде, сильнее ночью, боятся света; их не убивают —
     /// развеивают (искра). Касание отнимает ману, а не жизнь: проигрыш — только мана на нуле в тумане («морок забирает»).
     /// Активный профиль: Resources/MorokiProfile3D (Assets/Prefabs/Isometric3D/Resources/MorokiProfile3D.asset) —
     /// сам ассет: правки в инспекторе в Play mode применяются сразу и остаются.
@@ -38,12 +38,24 @@ namespace StealthCastle.Isometric3D.World
             [Min(0f)] public float wanderSpeed = 1.5f;
             [Tooltip("Кружат вокруг героини на этом расстоянии, м")]
             [Min(0.5f)] public float orbitRadius = 3.6f;
+            [Tooltip("Каждый кружит на своём расстоянии: ± столько к радиусу, м")]
+            [Min(0f)] public float orbitRadiusJitter = 0.5f;
+            [Tooltip("Ближе этого к героине не кружат, м")]
+            [Min(0f)] public float minOrbitRadius = 0.5f;
             [Tooltip("Скорость кружения, м/с")]
             [Min(0f)] public float orbitSpeed = 3.2f;
+            [Tooltip("Догоняя круг, летят быстрее кружения во столько раз")]
+            [Min(0f)] public float orbitCatchUp = 1.6f;
+            [Tooltip("Отлёт после броска: доля скорости броска")]
+            [Min(0f)] public float recoverSpeedFactor = 0.6f;
+            [Tooltip("Поворот к цели, чем больше — тем резче")]
+            [Min(0f)] public float turnSpeed = 10f;
             [Tooltip("Высота над землёй, м")]
             [Min(0f)] public float hoverHeight = 0.9f;
             [Tooltip("Покачивание вверх-вниз, м")]
             [Min(0f)] public float bob = 0.15f;
+            [Tooltip("Частота покачивания, рад/с")]
+            [Min(0f)] public float bobSpeed = 3f;
             [Tooltip("Ночью мороки сильнее: скорость умножается")]
             [Min(0f)] public float nightSpeed = 1.25f;
 
@@ -72,6 +84,10 @@ namespace StealthCastle.Isometric3D.World
             [Header("Глаза в замахе")]
             [Tooltip("Глаза в замахе ярче во столько раз")]
             [Min(1f)] public float windupEyeBoost = 2.5f;
+
+            [Header("Развеивание")]
+            [Tooltip("Развеянный бесёнок удаляется через столько секунд (успевает дым)")]
+            [Min(0f)] public float dispelRemoveDelay = 2f;
         }
 
         public Anchutka anchutka = new Anchutka();

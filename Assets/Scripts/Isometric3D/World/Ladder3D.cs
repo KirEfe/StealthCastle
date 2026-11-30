@@ -15,6 +15,10 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private string prompt = "[E]  Подняться";
         [Tooltip("Пауза после переноса, с: в том же кадре нажатие E видит и другой конец (героиня уже у него) — без паузы спуск сразу возвращал наверх")]
         [SerializeField] private float cooldown = 0.35f;
+        [Tooltip("Героиня появляется над точкой target на столько, м (потом опускается на пол)")]
+        [SerializeField] private float arriveLift = 0.9f;
+        [Tooltip("Сборщик ставит концам такой допуск по высоте: у верхнего не срабатывает нижний и наоборот, м")]
+        [SerializeField] private float endHeightRange = 1.2f;
 
         private static float lastUse = -10f; // Общая для всех стремянок: конец, куда перенесли, не срабатывает тем же нажатием
 
@@ -23,7 +27,7 @@ namespace StealthCastle.Isometric3D.World
             target = to;
             prompt = text;
             radius = reach;
-            heightRange = 1.2f; // Концы на разной высоте: у верхнего не срабатывает нижний и наоборот
+            heightRange = endHeightRange; // Концы на разной высоте: у верхнего не срабатывает нижний и наоборот
         }
 
         protected override string Prompt => target != null ? prompt : null;
@@ -32,7 +36,7 @@ namespace StealthCastle.Isometric3D.World
         {
             if (target == null || player == null || Time.time - lastUse < cooldown) return;
             lastUse = Time.time;
-            player.TeleportTo(target.position + Vector3.up * 0.9f);
+            player.TeleportTo(target.position + Vector3.up * arriveLift);
         }
     }
 }

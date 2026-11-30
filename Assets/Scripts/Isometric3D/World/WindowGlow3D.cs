@@ -31,7 +31,7 @@ namespace StealthCastle.Isometric3D.World
                     {
                         // URP снимает _EMISSION с материала при почти чёрной эмиссии — включаем сами
                         if (!materials[i].IsKeywordEnabled("_EMISSION")) materials[i].EnableKeyword("_EMISSION");
-                        windows.Add((r, i, index++ * 1.7f));
+                        windows.Add((r, i, index++)); // Фаза = номер окна × windowPhaseStep (профиль)
                     }
                 }
             }
@@ -47,7 +47,8 @@ namespace StealthCastle.Isometric3D.World
             {
                 if (renderer == null) continue;
                 var look = (DayNight3D.Current != null ? DayNight3D.Current.Profile : LightingProfile3D.Default).windows;
-                float wobble = 1f + look.flicker * Mathf.Sin(Time.time * 3.1f + phase) * Mathf.Sin(Time.time * 1.3f + phase * 0.7f);
+                float ph = phase * look.windowPhaseStep;
+                float wobble = 1f + look.flicker * Mathf.Sin(Time.time * look.flickerSpeedA + ph) * Mathf.Sin(Time.time * look.flickerSpeedB + ph * look.flickerPhaseB);
                 renderer.GetPropertyBlock(block, slot);
                 block.SetColor(EmissionId, look.color * (look.intensity * night * wobble));
                 renderer.SetPropertyBlock(block, slot);

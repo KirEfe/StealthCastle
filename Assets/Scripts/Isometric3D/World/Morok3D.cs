@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Общее для мороков (SPIRITS.md): бесплотные порождения тумана. Их не убивают — развеивают: искра (FireSpell3D),
+    /// Общее для мороков (docs/03_WORLD §6): бесплотные порождения тумана. Их не убивают — развеивают: искра (FireSpell3D),
     /// позже Воздух. Касание отнимает ману (Touch), а не жизнь
     /// </summary>
     public abstract class Morok3D : MonoBehaviour

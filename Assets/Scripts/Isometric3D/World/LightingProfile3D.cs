@@ -64,6 +64,9 @@ namespace StealthCastle.Isometric3D.World
             // (Assets/Prefabs/Isometric3D/FX). Здесь — только поведение
             [Header("Ореол дышит")]
             [Range(0f, 0.5f)] public float haloPulse = 0.06f;
+            [Tooltip("Частота дыхания ореола, рад/с")] [Min(0f)] public float haloPulseSpeed = 5f;
+            [Tooltip("Ядро не меньше этой доли размера при угасании")] [Range(0f, 1f)] public float minCoreScale = 0.3f;
+            [Tooltip("Ореол не меньше этой доли размера при тусклом свете")] [Range(0f, 1f)] public float minHaloScale = 0.4f;
             [Header("Мерцание")]
             [Range(0f, 1f)] public float flicker = 0.08f;
             [Min(0f)] public float flickerSpeed = 7f;
@@ -72,6 +75,11 @@ namespace StealthCastle.Isometric3D.World
             public float orbitHeight = 1.6f;
             [Min(0f)] public float orbitSpeed = 1.3f;
             [Min(0.01f)] public float followSmoothing = 0.25f;
+            [Tooltip("Появляется над героиней на такой высоте, м")] public float spawnHeight = 2f;
+            [Tooltip("Покачивание вверх-вниз рядом с героиней, м")] [Min(0f)] public float bobHeight = 0.15f;
+            [Tooltip("Частота покачивания рядом с героиней, рад/с")] [Min(0f)] public float bobSpeed = 2.1f;
+            [Tooltip("Покачивание, пока ведёт домой (G), м")] [Min(0f)] public float guideBobHeight = 0.2f;
+            [Tooltip("Частота покачивания, пока ведёт домой, рад/с")] [Min(0f)] public float guideBobSpeed = 3f;
             [Header("Включение и угасание")]
             [Min(0.1f)] public float fadeSpeed = 4f;
             [Min(0)] public int burstOn = 18;
@@ -81,6 +89,8 @@ namespace StealthCastle.Isometric3D.World
             [Range(0f, 1f)] public float lowManaBrightness = 0.45f;
             [Range(0f, 1f)] public float lowManaFlicker = 0.45f;
             [Range(0f, 1f)] public float lowManaDropouts = 0.35f;
+            [Tooltip("Яркость в провале (доля)")] [Range(0f, 1f)] public float lowManaDropoutDepth = 0.35f;
+            [Tooltip("Частота провалов")] [Min(0f)] public float lowManaDropoutSpeed = 3f;
         }
 
         [Serializable]
@@ -90,6 +100,9 @@ namespace StealthCastle.Isometric3D.World
             public Color color = new Color(1f, 0.62f, 0.28f);
             [Min(0f)] public float intensity = 2.2f;
             [Range(0f, 1f)] public float flicker = 0.12f;
+            [Tooltip("Частоты двух волн мерцания, рад/с")] public float flickerSpeedA = 3.1f, flickerSpeedB = 1.3f;
+            [Tooltip("Сдвиг фазы второй волны (доля фазы окна)")] public float flickerPhaseB = 0.7f;
+            [Tooltip("Сдвиг фазы между соседними окнами — чтобы не мигали хором")] public float windowPhaseStep = 1.7f;
         }
 
         [Header("День")]

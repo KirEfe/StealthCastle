@@ -1058,3 +1058,121 @@ A single game asset concept: a tall standing mirror in a heavy carved wooden fra
 ```
 A single game asset concept: a round braided rag rug lying flat, concentric rings of faded green, ochre, rust and cream fabric, a simple sun pattern in the centre. Seen from above at a steep angle. Size reference: about 3 m across. Hand-painted stylized 3D game art, visible gouache brush strokes, soft dark ink outlines, bold simple readable silhouette, chunky sturdy proportions, slightly crooked folk-tale shapes, no thin or floating parts. Warm palette: honey, amber and umber wood, a little moss green, faded teal and ochre painted details. Three-quarter view from slightly above (about 30 degrees), the whole object visible and centered, plain pure white background, even soft lighting, no cast shadow, no ground, no text, only one object.
 ```
+
+---
+
+## Героиня v2: тело и одежда отдельно (2026-11-30)
+
+Зачем: модель собираем из **тела** и **одежды отдельными сетками на одном скелете** — тогда героиню можно переодевать (правило — 07_PIPELINE §9.1). Для этого концепт тоже разделён: сначала лист голого «базового тела» в облегающем белье, потом каждая часть одежды — на этом же теле и отдельно развёрткой, чтобы было видно крой, толщину ткани и что лежит поверх чего.
+Результаты — `Concepts/Characters/heroine_v2/`. Облик — 06_ART §5.1.
+
+Как генерировать (почему так): **всё в одном чате Gemini.** Сначала лист тела (H2-0). Потом каждую одежду просим правкой этой же картинки («оставь тело как есть, надень…») — так тело и пропорции не «плывут» между листами. Развёртку каждой вещи — следующим сообщением в том же чате.
+Возраст героини в 03_WORLD открыт, поэтому в промптах «young woman, late teens»: взрослые пропорции 1:6 и не ребёнок — генератор иначе тянет в чиби.
+
+**H2-0 — базовое тело (Т-поза, бельё)**
+```
+Character model sheet for 3D modeling: the BASE BODY of a game heroine, to be dressed later with separate clothing pieces. Hand-painted stylized 3D game art, visible gouache brush strokes, soft dark ink outlines, bold graphic shapes, muted moss-green, umber and slate palette, warm amber highlights. A young witch, young woman in her late teens, slender, natural adult proportions, head-to-body ratio 1 to 6, not chibi, not childlike, small calm face with a determined look, shoulder-length chestnut-brown hair kept close to the head as one compact mass. She wears only a plain neutral close-fitting base layer: a simple matte dark-grey bodysuit with short sleeves ending at mid-thigh, over plain dark leggings, bare feet. No folds, no seams, no details, so the body shape is clearly readable. Strict T-pose: arms straight out horizontally, palms down, fingers together, legs slightly apart, feet pointing forward. Orthographic front, left side and back views with no perspective, side by side, all on one ground line at the same scale and height, full body from head to feet. Even flat lighting without shadows, plain light grey background, faint thin horizontal guide lines at the top of the head, chin, shoulders, waist, hips, knees and ankles. No text, no labels, no UI, no clothes, no hat, no accessories.
+```
+
+**H2-1 — шляпа** (правкой листа тела, затем развёртка)
+```
+Keep the same body, pose, three views, scale, lighting and background exactly the same. Now add only one clothing piece: a wide-brimmed pointed witch hat of thick felt, the tall cone tip bent backwards, a moss-green fabric band around the crown, the brim slightly wavy and drooping at the sides. The hat sits on the hair, the hair is pressed under it. Nothing else changes.
+```
+```
+Now show only the hat alone, no body: orthographic front view, side view, top view and underside view, plus a cut-away cross-section showing the felt thickness, the brim edge and the inner headband. Same style, same flat lighting, plain light grey background, no text.
+```
+
+**H2-2 — рубаха и чулки** (нижний слой одежды)
+```
+Keep the same body, pose, three views, scale, lighting and background exactly the same. Now dress her only in the under-layer: a simple long-sleeved moss-green linen blouse, slightly loose, tucked in at the waist, cuffs at the wrists, a small round neckline; and dark olive woollen stockings up to above the knee. Nothing else.
+```
+```
+Now show the blouse and the stockings alone, no body, laid out flat like a sewing pattern (front and back panels, sleeves) and also hanging on a simple hanger, showing seams, cuffs and fabric thickness. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-3 — юбка**
+```
+Keep the same body with the blouse and stockings, same pose, views, scale, lighting and background. Now add only a plum-coloured woollen skirt: high waistband over the tucked blouse, gathered at the waist, falls in a few big soft folds to mid-shin, a slightly darker hem band. Nothing else.
+```
+```
+Now show the skirt alone, no body: laid flat as a sewing pattern (waistband and one wide gathered panel) and standing as if on an invisible body from the front and side, showing the thickness of the wool, the waistband and the hem. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-4 — сапоги**
+```
+Keep the same dressed body, same pose, views, scale, lighting and background. Now add only sturdy worn brown leather boots to just below the knee, thick soles, a folded cuff at the top, laced at the front; the stockings go inside the boots, the skirt hem hangs over the boot tops. Nothing else.
+```
+```
+Now show one pair of boots alone, no body: orthographic front, side, back and sole views, plus a cut-away showing the leather thickness and the sole. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-5 — пояс с сумкой**
+```
+Keep the same dressed body, same pose, views, scale, lighting and background. Now add only a wide amber-brown leather belt over the skirt waistband with a simple brass buckle, and a small amber leather satchel hanging from the belt on her right hip, with a flap and a button. Nothing else.
+```
+```
+Now show the belt and the satchel alone, no body: the belt laid flat and also closed in a ring, the satchel from the front, side and open from above, showing the leather thickness, the flap and how the satchel hangs on the belt loops. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-6 — плащ с пелериной и капюшоном** (верхний слой)
+```
+Keep the same dressed body, same pose, views, scale, lighting and background. Now add only the outer layer: a dark teal woollen cloak hanging from the shoulders down to the calves, open at the front, with a short shoulder cape (capelet) on top of it covering the shoulders and upper arms, a hood lying down on the back, fastened at the neck with an amber button. In the T-pose the arms come out between the capelet and the cloak; the cloak does not cover the arms. Nothing else.
+```
+```
+Now show the cloak alone, no body: laid flat and unfolded as a sewing pattern (the long half-circle cloak, the round capelet, the hood) and also hanging on a hanger from the front and from the side, showing the wool thickness, the layering of the capelet over the cloak and the hood seam. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-7 — метла**
+```
+Now show only the broom alone, no body: an old witch broom about as tall as the heroine's shoulder, a slightly crooked dark wooden handle, a thick bundle of twigs tied with leather straps, a leather carrying strap so it can hang diagonally on the back. Orthographic side view and front view, plus a small view of it worn diagonally on the back of the fully dressed heroine over the cloak. Same style, flat lighting, plain light grey background, no text.
+```
+
+**H2-8 — «взрыв» слоёв** (проверка порядка, по желанию)
+```
+Same heroine, fully dressed with all pieces, front view. Next to it show an exploded view: the same outfit pieces floating apart in front of the body in layering order, from the body outwards: blouse and stockings, skirt, boots, belt with satchel, cloak with capelet, hat, broom. Same style, flat lighting, plain light grey background, no text.
+```
+
+Не надо (во всех): `chibi, big head, cute childlike face, anime, pastel candy colors, photorealism, dynamic pose, perspective, text, labels, UI`.
+
+**Как сделано на самом деле (2026-11-30, один чат Gemini «Witch Base Body Model Sheet»).** Надевали **накопительно**: H2-0 → шляпа → рубаха+чулки → юбка → сапоги → пояс+сумка → плащ (промпты H2-1…H2-6, первая строка каждого, с перечнем уже надетого в «Keep everything exactly the same (…)»). Так получилось 7 листов одного и того же тела, по которым видно и вещь, и порядок слоёв. Развёртки вместо шести запросов — тремя общими листами (меньше запросов, а генератор всё равно держит стиль внутри одного чата):
+
+**H2-9 — развёртка плаща**
+```
+Now a separate costume breakdown sheet of the same outfit, no body: show the cloak alone laid flat and unfolded like a sewing pattern (the long half-circle cloak, the round capelet, the hood as separate flat pieces), and next to it the assembled cloak hanging on a simple wooden hanger seen from the front and from the side, so the wool thickness, the capelet layered over the cloak and the hood seam are clearly visible. Same hand-painted style and colours, flat even lighting, plain light grey background, no text, no labels.
+```
+**H2-10 — развёртка рубахи, чулок, юбки**
+```
+Now another costume breakdown sheet of the same outfit, no body: the moss-green linen blouse, the dark olive woollen stockings and the plum woollen skirt. Show each laid flat like a sewing pattern (blouse front and back panels and sleeves; skirt waistband and one wide gathered panel; one stocking), and next to them the blouse and the skirt as if worn on an invisible body, front and side, so the seams, cuffs, the waistband, the hem band and the fabric thickness are clearly visible. Same hand-painted style and colours, flat even lighting, plain light grey background, no text, no labels.
+```
+**H2-11 — шляпа, сапоги, пояс с сумкой, метла**
+```
+Now a third costume breakdown sheet of the same outfit, no body, accessories only: 1) the felt hat in front view, side view, top view and underside view, plus a cut-away cross-section showing the felt thickness, the brim edge and the inner headband; 2) one pair of the leather boots in front, side, back and sole views, plus a cut-away showing the leather thickness and the sole; 3) the leather belt laid flat and also closed in a ring, the satchel from the front, side and open from above, showing how it hangs on the belt loops; 4) an old witch broom about as tall as the heroine's shoulder, slightly crooked dark wooden handle, a thick bundle of twigs tied with leather straps, a leather carrying strap so it can hang diagonally on the back, in side and front view. Same hand-painted style and colours, flat even lighting, plain light grey background, no text, no labels.
+```
+Уроки: (1) включать инструмент «Изображения» и 16:9 в меню «+»; (2) в этом чате Gemini через раз «молча» откатывает запрос (текст возвращается в поле) — помогает перезагрузка страницы и повторная отправка; (3) на листе из многих вещей генератор всё равно пишет подписи, несмотря на «no text».
+
+---
+
+## HUD среза: 3 варианта макета (2026-11-30)
+
+Содержимое (пока нет «Срез: требования» в 02): мана, запас свечей, время суток, несённое, подсказки мороков, нить Светлячка к дому, выбор дара (Огонь / Земля), открытый слот «задание Лешего» (цель + прогресс). Сверить с 02, когда раздел появится.
+Как делаем (почему): сначала **один чистый кадр** игры с нашей камеры, потом в том же чате **три правки «добавь интерфейс»** — фон одинаковый, поэтому сравниваем только интерфейс. Генератор пишет слова плохо (особенно по-русски), поэтому просим **значки и цифры, без слов**; места под текст — пустые плашки или неразборчивая рукописная строка.
+
+**HUD-0 — чистый кадр**
+```
+A gameplay screenshot of a cozy-dark witch video game, hand-painted stylized 3D game art, visible gouache brush strokes, soft dark ink outlines, bold graphic shapes, muted moss-green, umber and slate palette, coloured shadows violet and teal, warm amber highlights. Camera: high three-quarter top-down game view looking down at about 38 degrees from about 15 metres, like a real isometric game frame. Scene at dusk: a forest edge clearing with a dirt path, patches of cold teal mist drifting low over the ground, a few crooked trees and bushes. In the centre a small young witch (about one twelfth of the frame height) with a wide-brimmed pointed hat, dark teal cloak and plum skirt, holding a lit candle that makes a small warm amber circle of clear ground around her. A tiny warm firefly companion near her, and a faint glowing thread trailing from it toward the bottom left edge of the frame (the way home). At the edge of the mist two small smoky imps with ember eyes lurk. A small stone altar with an unlit candle nearby. No interface, no text. Wide 16:9.
+```
+
+**HUD-A — «медальон в углу»** (всё важное в одном взгляде)
+```
+Keep the game scene exactly the same. Add a hand-painted game HUD in the same gouache style, icons and small numbers only, no words: bottom-left corner a round amber-framed medallion; inside it a glass vial of glowing teal liquid half full (mana); around the medallion a small bundle of three wax candles with a small number (candle supply); next to it two round rune slots, a flame rune glowing and selected, an earth rune dim (choosing between two gifts). Top centre a small arc dial with a sun sinking and a moon rising (time of day). Bottom-right a small woven basket with three tiny item icons (herb, mushroom, moon-flower) with small numbers (carried items). Top-right a small curled parchment note with a tiny mossy forest-spirit face icon and three small tick marks, one filled (quest goal and progress). Just above the medallion a single short line of illegible faded handwritten script on a soft dark smudge (a hint about the imps). Everything small, semi-transparent dark parchment backing, ink outlines, the scene stays clearly visible.
+```
+
+**HUD-B — «на героине»** (минимум рамок, всё в мире)
+```
+Keep the game scene exactly the same. Add a minimal diegetic hand-painted HUD in the same gouache style, icons and numbers only, no words: a thin glowing teal ring on the ground around the witch, partly drained like a clock arc (mana); three tiny candle pips floating just above her hat (candle supply); a small flame rune and a dim earth rune hovering near the mouse cursor (selected gift). The screen edges have only a soft vignette tinted toward night blue on the right (time of day) and a tiny sun-moon icon in the top-left corner. A small basket icon with one number appears briefly next to the witch (carried items). A tiny parchment tab with a mossy forest-spirit face and two of three ticks sits at the top-left under the sun-moon icon (quest). One short line of illegible faded handwritten script floats near the imps (hint). Very clean frame, almost no panels.
+```
+
+**HUD-C — «пояс ведьмы»** (всё внизу одной полосой)
+```
+Keep the game scene exactly the same. Add a hand-painted game HUD in the same gouache style, icons and numbers only, no words: along the bottom edge a slim dark leather strap like a witch's belt, slightly curved, with items hanging on it from left to right: a tall glass vial of glowing teal liquid half full (mana), a bundle of wax candles with a small number (candle supply), two round rune buckles, a flame rune glowing and selected and an earth rune dim (gifts), and on the right a small leather satchel with three tiny item icons and numbers above it (carried items). Top centre a small painted wheel showing sun and moon halves, turned toward dusk (time of day). Top-left a small parchment scrap pinned with a twig, a mossy forest-spirit face icon and three ticks, one filled (quest). Just above the strap in the middle one short line of illegible faded handwritten script (a hint about the imps). Small, unobtrusive, the scene stays clearly visible.
+```

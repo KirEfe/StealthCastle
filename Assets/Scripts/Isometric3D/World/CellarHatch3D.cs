@@ -26,6 +26,8 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private Vector3 interactionOffset = new Vector3(0f, 0f, -0.6f);
         [Tooltip("Когда крышка открыта, у конца стремянки ближе этого расстояния E — спуск, а не «закрыть люк» (одно нажатие — одно действие)")]
         [SerializeField] private float yieldToLadder = 1.3f;
+        [Tooltip("Сборщик ставит люку такой допуск по высоте (в погребе люк не срабатывает), м")]
+        [SerializeField] private float hatchHeightRange = 1.2f;
 
         private bool open;
         private float angle;
@@ -37,7 +39,7 @@ namespace StealthCastle.Isometric3D.World
             lid = lidTransform;
             gatedLadders = ladders;
             radius = reach;
-            heightRange = 1.2f;
+            heightRange = hatchHeightRange;
         }
 
         protected override void Start()

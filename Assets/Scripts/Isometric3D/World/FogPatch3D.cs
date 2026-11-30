@@ -67,7 +67,7 @@ namespace StealthCastle.Isometric3D.World
                 // Героиня подошла: пятно сразу полное (его край ещё за кадром)
                 active = true;
                 Spawn(p, Mathf.RoundToInt(target) - system.particleCount);
-                FogParticles3D.ScatterAges(system);
+                FogParticles3D.ScatterAges(system, p);
                 return;
             }
             toEmit += target / FogParticles3D.AverageLife(p) * Time.deltaTime;

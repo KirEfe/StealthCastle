@@ -24,6 +24,8 @@ namespace StealthCastle.Isometric3D.Core
             [Tooltip("Сдвиг кадра по земле вдоль оси камеры, м. Минус — к камере: героиня выше центра, " +
                      "за ней (вниз по экрану) видно больше. Сейчас −1,2: сзади 5,7 м, впереди 15,4 м")]
             [Range(-5f, 5f)] public float frameShift = -1.2f;
+            [Tooltip("Поворот камеры вокруг вертикали, градусы (45 — классическая изометрия)")]
+            [Range(0f, 360f)] public float yaw = 45f;
         }
 
         [Tooltip("Лес (Isometric3D_World)")]

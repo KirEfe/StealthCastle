@@ -2,7 +2,7 @@
 
 python -I Tools/LevelDesign/zone_plan.py <zone.json> <out.svg>
 
-Деревья расставляются по правилам LEVEL_DESIGN_RULES.md (Л3 — группы по 3–7, поляны; К1 — ниже тропы по экрану,
+Деревья расставляются по правилам docs/04_LEVEL_DESIGN.md (Л3 — группы по 3–7, поляны; К1 — ниже тропы по экрану,
 то есть к юго-западу, вплотную к тропе только кусты). Те же данные позже читает сборщик серой заготовки (L10).
 """
 import json, math, random, sys
@@ -12,7 +12,7 @@ S = 3.0            # пикселей на метр
 PAD = 30
 COL = {"main": "#e9dcc0", "side": "#efe5cf", "animal": "#d8c9a6"}
 PW = {"main": 3.0, "side": 1.8, "animal": 1.0}   # ширина троп, м (Н1)
-POI = {"landmark": ("#8a5a2b", "◆"), "altar": ("#f0a030", "●"), "spirit": ("#5fa05a", "✿"),
+POI = {"landmark": ("#8a5a2b", "◆"), "altar": ("#f0a030", "●"), "keeper": ("#5fa05a", "✿"), "task": ("#d4a017", "★"),
        "grave": ("#2b2b2b", "✝"), "gate": ("#6b8e3a", "▲"), "shortcut": ("#3b2f2f", "⇣"),
        "laz": ("#b06a2e", "◖"), "clearing": ("#c0392b", "⚔"), "view": ("#3a6fb0", "👁"),
        "ford": ("#3f7fb5", "≈"), "boulder": ("#6d6a64", "⬤"), "fogwall": ("#9aa7b4", "☁"), "deadwall": ("#8d8a92", "✕")}
@@ -49,10 +49,12 @@ def bbox(poly):
 
 
 def main(src, out):
+    sys.stdout.reconfigure(encoding="utf-8")
     z = json.load(open(src, encoding="utf-8"))
     W, H = z["size"]
     allpts = [p for b in z.get("beyond", []) for p in b["poly"]]
     maxx = max([W] + [p[0] for p in allpts]); maxy = max([H] + [p[1] for p in allpts])
+    miny = min([0] + [p[1] for p in allpts])  # «beyond» может лежать за южным краем (порог соседней зоны)
     X = lambda x: PAD + x * S
     Y = lambda y: PAD + 40 + (maxy - y) * S
     pts = lambda ps: " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in ps)
@@ -126,7 +128,7 @@ def main(src, out):
                     bushes.append((p, rnd.uniform(0.8, 1.5)))
 
     # --- SVG
-    w_px = PAD * 2 + maxx * S; h_px = PAD * 2 + 40 + maxy * S + 230
+    w_px = PAD * 2 + maxx * S; h_px = PAD * 2 + 40 + (maxy - miny) * S + 230
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_px:.0f}" height="{h_px:.0f}" '
          f'viewBox="0 0 {w_px:.0f} {h_px:.0f}" font-family="Segoe UI, Arial, sans-serif">',
          f'<rect width="100%" height="100%" fill="#f7f3ea"/>',
@@ -198,7 +200,7 @@ def main(src, out):
         poly = [(cx + a * u[0] + c * v[0], cy + a * u[1] + c * v[1]) for a, c in q]
         o.append(f'<polygon points="{pts(poly)}" fill="#c0392b" fill-opacity="0.06" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5"/>')
     # легенда
-    ly = Y(0) + 26
+    ly = Y(miny) + 26
     o.append(f'<text x="{PAD}" y="{ly}" font-size="13" font-weight="600">Точки</text>')
     for i, poi in enumerate(z["pois"]):
         col, _ = POI[poi["kind"]]
@@ -208,13 +210,16 @@ def main(src, out):
     legend = ["Тропы: светлая широкая — главная (3 м), уже — побочная, пунктир — звериная (обход)",
               "Деревья: тёмные — старые, светлые — молодняк, серые — сухие, бурые палки — упавшие; зелёные пятна — кусты",
               "К1: вплотную к тропе со стороны камеры (юго-запад) деревьев нет — только кусты",
-              "Фиолетовый пунктир — петли духов ночью; красная трапеция — кадр камеры у дуба (вперёд — на северо-восток)",
+              "Фиолетовый пунктир — ночные петли; красная трапеция — кадр камеры у дуба (вперёд — на северо-восток)",
               f"Деревьев {len(trees)}, кустов {len(bushes)} (seed {z.get('seed', 1)}) — расстановка-набросок по правилам, не финал"]
     for i, t in enumerate(legend):
         o.append(f'<text x="{PAD}" y="{yy + i * 17}" font-size="12" fill="#444">{escape(t)}</text>')
     o.append("</svg>")
     open(out, "w", encoding="utf-8").write("\n".join(o))
     # Расстановка для сборщика серой заготовки (L10): те же деревья и кусты, что на плане
+    if z.get("scene_hand_edited"):  # сцена правится руками: старую расстановку не перезаписываем
+        print(f"ok: {out}  trees={len(trees)} bushes={len(bushes)} (placed.json не тронут)")
+        return
     placed = (src[:-5] if src.endswith(".json") else src) + ".placed.json"
     json.dump({"trees": [{"x": round(p[0], 2), "y": round(p[1], 2), "kind": k, "yaw": round(y, 1)} for p, k, y in trees],
                "bushes": [{"x": round(p[0], 2), "y": round(p[1], 2), "r": round(r, 2)} for p, r in bushes]},
