@@ -29,7 +29,7 @@ namespace StealthCastle.Isometric3D.World
         private Collider body;
 
         public State Current { get; private set; }
-        public bool CanAttack => !Dispelled && Current == State.Orbit;
+        public bool CanAttack => !Dispelled && !Held && Current == State.Orbit;
 
         private static MorokiProfile3D.Anchutka P => MorokiProfile3D.Default.anchutka;
 
@@ -57,6 +57,13 @@ namespace StealthCastle.Isometric3D.World
             bool aggro = flock.Aggro;
             if (!aggro && Current != State.Wander) Current = State.Wander;
             if (aggro && Current == State.Wander) Current = State.Orbit;
+            if (Held)
+            {
+                // Корни держат: замер на месте; замах и бросок сорваны — после отпускания снова кружит
+                if (Current == State.Windup || Current == State.Dash) Current = State.Orbit;
+                UpdateEyes(p);
+                return;
+            }
 
             Vector3 pos = transform.position;
             switch (Current)

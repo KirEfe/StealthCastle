@@ -88,6 +88,7 @@ namespace StealthCastle.Isometric3D.World
 
         private void OnGUI()
         {
+            if (UI.PageCard3D.IsOpen) return; // Карточка страницы — на весь экран
             float scale = Screen.height / 720f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             if (pixel == null)

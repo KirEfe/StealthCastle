@@ -58,6 +58,29 @@ namespace StealthCastle.Isometric3D.Testing
             Report("Мороки развеяны");
         }
 
+        /// <summary>Выполнить текущий шаг первого начатого задания (или начать первое): проверка заданий без предметов в сцене</summary>
+        public void AdvanceQuest()
+        {
+            var session = World.GameSession3D.Instance;
+            foreach (var quest in World.QuestDef3D.All)
+            {
+                if (!quest.Started(session)) { session.SetFlag(quest.startFlag); Report($"Начато задание: {quest.name}"); return; }
+                var step = quest.CurrentStep(session);
+                if (step == null) continue;
+                if (!string.IsNullOrEmpty(step.doneFlag)) session.SetFlag(step.doneFlag);
+                else session.AddCounter(step.counter);
+                Report("Задание: " + (World.QuestDef3D.CurrentLine(session) ?? "все выполнены"));
+                return;
+            }
+            Report("Заданий нет или все выполнены");
+        }
+
+        /// <summary>К27: пропустить пролог — флаги шагов, дар Огонь, свечи Рябины, мана полная; калитка открыта</summary>
+        public void SkipPrologue()
+        {
+            Report(World.Prologue3D.Skip() ? "Пролог пропущен: Огонь, свечи Рябины, калитка открыта" : "Пролог уже пройден");
+        }
+
         /// <summary>Отладка M1a: Хранитель спасён — общая сила тумана слабеет (сбросить — «Сбросить сохранение мира»)</summary>
         public void SaveKeeper()
         {
@@ -145,6 +168,8 @@ namespace StealthCastle.Isometric3D.Testing
             {
                 if (GUILayout.Button("Домой без потерь  [F7]")) GoHomeWorld();
                 if (GUILayout.Button("Спасти Хранителя (+1, туман слабее)")) SaveKeeper();
+                if (GUILayout.Button("Задание: следующий шаг")) AdvanceQuest();
+                if (World.SliceProfile3D.PrologueRunning(World.GameSession3D.Instance) && GUILayout.Button("Пропустить пролог (Огонь, свечи)")) SkipPrologue();
                 using (new GUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button("Анчутки рядом")) SpawnAnchutki();

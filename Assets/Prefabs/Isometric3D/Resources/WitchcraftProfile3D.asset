@@ -40,7 +40,7 @@ MonoBehaviour:
   noCandleBubbleRadius: 1.5
   bubbleChangeSpeed: 6
   burnAtHome: 0
-  refillAtHome: 1
+  refillAtHome: 0
   flameOffset: {x: 0.3, y: 1.15, z: 0.25}
   flicker: 0.15
   flickerSpeed: 7
@@ -100,9 +100,9 @@ MonoBehaviour:
   fireManaCost: 1
   fireCooldown: 0.6
   fireSpeed: 14
-  fireRange: 11
+  fireRange: 40
   fireHitRadius: 1
-  fireHeight: 1.1
+  fireHeight: 0.9
   fireColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   fireLightIntensity: 3
   fireLightRange: 5

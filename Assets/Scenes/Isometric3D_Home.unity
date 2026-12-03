@@ -766,6 +766,7 @@ Transform:
   - {fileID: 262226548}
   - {fileID: 488527812}
   - {fileID: 668538806}
+  - {fileID: 734030533}
   m_Father: {fileID: 1944928878}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &40048837
@@ -817,7 +818,7 @@ MonoBehaviour:
   id: 0
   note: "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \u041E\u043C\u0435\u043B\u044B
     (\u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0439\u043A\u0430)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &41187030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4414,6 +4415,8 @@ MonoBehaviour:
   prompt: "[E]  \u0421\u043F\u0443\u0441\u0442\u0438\u0442\u044C\u0441\u044F \u0432
     \u043F\u043E\u0433\u0440\u0435\u0431"
   cooldown: 0.35
+  arriveLift: 0.9
+  endHeightRange: 1.2
 --- !u!1001 &208958278
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4628,7 +4631,7 @@ MonoBehaviour:
   note: "\u0421\u0442\u0440\u0435\u043C\u044F\u043D\u043A\u0430 \u0432 \u043F\u043E\u0433\u0440\u0435\u0431
     \u2014 \u0432\u0435\u0440\u0445\u043D\u0438\u0439 \u043A\u043E\u043D\u0435\u0446
     (\u041427)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!114 &217098955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4646,6 +4649,8 @@ MonoBehaviour:
   target: {fileID: 205998797}
   prompt: "[E]  \u041F\u043E\u0434\u043D\u044F\u0442\u044C\u0441\u044F"
   cooldown: 0.35
+  arriveLift: 0.9
+  endHeightRange: 1.2
 --- !u!1001 &220104423
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5928,6 +5933,7 @@ GameObject:
   - component: {fileID: 262226551}
   - component: {fileID: 262226550}
   - component: {fileID: 262226549}
+  - component: {fileID: 262226553}
   m_Layer: 0
   m_Name: "\u0420\u0430\u0437\u0431\u0438\u0442\u044B\u0439 \u0443\u043B\u0435\u0439
     (\u043F\u0440\u043E\u043B\u043E\u0433)"
@@ -5968,7 +5974,7 @@ MonoBehaviour:
   note: "\u0420\u0430\u0437\u0431\u0438\u0442\u044B\u0439 \u0443\u043B\u0435\u0439
     \u2014 \u0432\u043E\u0441\u043A \u0434\u043B\u044F \u043F\u0435\u0440\u0432\u043E\u0439
     \u0441\u0432\u0435\u0447\u0438 (\u043F\u0440\u043E\u043B\u043E\u0433)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &262226550
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6048,6 +6054,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 262226547}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &262226553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262226547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd6c1fee3ac77f2469c81c08c7f3e73b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.ResourceNode3D
+  radius: 2.2
+  heightRange: 2
+  kind: 3
+  pickRadius: 1.1
+  pulse: 0
+  pulseSpeed: 4
+  hive: 0
+  portionOverride: 2
+  hideWhenEmpty: 0
 --- !u!1001 &265682083
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8590,7 +8617,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b324fc44cf2b9840bb2bafe4c815084, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.CellarHatch3D
-  radius: 1.5
+  radius: 1
   heightRange: 1.2
   lid: {fileID: 845773875}
   openAngle: 110
@@ -8606,8 +8633,9 @@ MonoBehaviour:
     y: -1.2
     width: 1.2
     height: 1.2
-  interactionOffset: {x: 0, y: 0, z: -0.6}
+  interactionOffset: {x: -0.1, y: 0, z: -1.1}
   yieldToLadder: 1.3
+  hatchHeightRange: 1.2
 --- !u!1 &393988476
 GameObject:
   m_ObjectHideFlags: 0
@@ -16515,7 +16543,7 @@ MonoBehaviour:
   id: 0
   note: "\u041A\u0440\u0443\u0433 \u043A\u0430\u043C\u043D\u0435\u0439 (\u043F\u0440\u043E\u043B\u043E\u0433:
     \u043F\u0440\u0438\u0437\u044B\u0432 \u0420\u044F\u0431\u0438\u043D\u044B)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &686638752
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16695,7 +16723,7 @@ MonoBehaviour:
   id: 0
   note: "\u041E\u043A\u043D\u043E: \u0420\u044F\u0431\u0438\u043D\u0430 \u2014 \u043A\u043E\u043C\u043D\u0430\u0442\u0430
     (\u041414)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &689603844
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17897,6 +17925,80 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2899828, y: 3.586522, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &734030532
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 734030533}
+  - component: {fileID: 734030535}
+  - component: {fileID: 734030534}
+  m_Layer: 0
+  m_Name: "\u041A\u0440\u0430\u043F\u0438\u0432\u0430 \u0443 \u043E\u0433\u043E\u0440\u043E\u0434\u0430
+    (\u043F\u0440\u043E\u043B\u043E\u0433)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &734030533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734030532}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -11.5, y: 0, z: -4.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1146895442}
+  m_Father: {fileID: 38646732}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &734030534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734030532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd6c1fee3ac77f2469c81c08c7f3e73b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.ResourceNode3D
+  radius: 2.2
+  heightRange: 2
+  kind: 4
+  pickRadius: 1.1
+  pulse: 0.15
+  pulseSpeed: 4
+  hive: 0
+  portionOverride: 0
+  hideWhenEmpty: 1
+--- !u!114 &734030535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734030532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df898ae832ed9f34680257888159675b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.LevelMarker3D
+  kind: 13
+  id: 0
+  note: "\u041A\u0440\u0430\u043F\u0438\u0432\u0430 \u0443 \u043E\u0433\u043E\u0440\u043E\u0434\u0430
+    \u2014 \u0434\u043B\u044F \u043F\u0435\u0440\u0432\u043E\u0439 \u0441\u0432\u0435\u0447\u0438
+    (\u043F\u0440\u043E\u043B\u043E\u0433, \u041B\u041415)"
+  protectedFromMoroki: 0
 --- !u!1 &741433558
 GameObject:
   m_ObjectHideFlags: 0
@@ -19292,7 +19394,7 @@ MonoBehaviour:
     \u0412\u043E\u0437\u0434\u0443\u0445) \u2014 \u0442\u0440\u0430\u0432\u044B \u043D\u0430
     \u043F\u043E\u043B\u0430\u0442\u044F\u0445; \u043A\u043E\u043B\u043E\u0434\u0435\u0446
     \u0432\u043E \u0434\u0432\u043E\u0440\u0435"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &790047129
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -19712,6 +19814,7 @@ GameObject:
   - component: {fileID: 797767764}
   - component: {fileID: 797767763}
   - component: {fileID: 797767762}
+  - component: {fileID: 797767769}
   m_Layer: 0
   m_Name: Home
   m_TagString: Untagged
@@ -19828,6 +19931,38 @@ Transform:
   - {fileID: 1879921592}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &797767769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797767761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 2
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294966811
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 23800000, guid: 8e76bad377404f842aee50879e2f3e99, type: 2}
+  m_BuildHeightMesh: 0
 --- !u!1 &800040538
 GameObject:
   m_ObjectHideFlags: 0
@@ -19935,7 +20070,7 @@ MonoBehaviour:
   note: "\u041A\u0430\u043B\u0438\u043D\u0430 (\u041F\u0441\u0438\u0445\u043E\u043A\u0438\u043D\u0435\u0437,
     \u041D\u0430\u0432\u044C) \u2014 \u0430\u043B\u0442\u0430\u0440\u044C \u043F\u0430\u043C\u044F\u0442\u0438,
     \u0432\u0435\u0440\u0441\u0442\u0430\u043A"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &805327336
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -24511,7 +24646,7 @@ MonoBehaviour:
     \u0441\u0451\u0441\u0442\u0440\u044B \u0441\u0442\u043E\u044F\u0442 \u043F\u043E
     \u0441\u0435\u0437\u043E\u043D\u0430\u043C, \u0433\u0435\u0440\u043E\u0438\u043D\u044F
     \u2014 \u0432 \u0446\u0435\u043D\u0442\u0440\u0435"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1023338287
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -26609,7 +26744,7 @@ MonoBehaviour:
   id: 5
   note: "\u041E\u043C\u0435\u043B\u0430 (\u0421\u043E\u0442\u0432\u043E\u0440\u0435\u043D\u0438\u0435)
     \u2014 \u0441\u0442\u043E\u043B \u043E\u0431\u0440\u044F\u0434\u0430 \u0432 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0439\u043A\u0435"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1110486825
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -27492,7 +27627,7 @@ MonoBehaviour:
   id: 0
   note: "\u041D\u0438\u0448\u0430 \u043A\u0430\u043C\u0438\u043D\u0430 \u2014 \u0433\u0440\u0438\u043C\u0443\u0430\u0440
     (\u043F\u0440\u043E\u043B\u043E\u0433)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1132580750
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -28181,6 +28316,96 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1143931524}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1146895441
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1146895442}
+  - component: {fileID: 1146895444}
+  - component: {fileID: 1146895443}
+  m_Layer: 0
+  m_Name: Sphere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1146895442
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146895441}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.35, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 734030533}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1146895443
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146895441}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1146895444
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146895441}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1147548836
 GameObject:
   m_ObjectHideFlags: 0
@@ -28490,7 +28715,7 @@ MonoBehaviour:
   id: 0
   note: "\u041E\u043A\u043D\u043E: \u0417\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0430
     \u2014 \u0440\u0430\u0441\u0441\u0430\u0434\u0430 (\u041414)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1 &1182694535
 GameObject:
   m_ObjectHideFlags: 0
@@ -29494,7 +29719,7 @@ MonoBehaviour:
   note: "\u041C\u043E\u0433\u0438\u043B\u0430 \u0420\u044F\u0431\u0438\u043D\u044B
     \u0432 \u043A\u0440\u0443\u0433\u0435 \u043A\u0430\u043C\u043D\u0435\u0439 (\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430
     \u041E\u0433\u043D\u044F, \u043F\u0440\u043E\u043B\u043E\u0433)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1202159017
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -29755,7 +29980,7 @@ MonoBehaviour:
   note: "\u0421\u043B\u0443\u0445\u043E\u0432\u043E\u0435 \u043E\u043A\u043D\u043E:
     \u043F\u043E\u043B\u0430\u0442\u0438 \u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u044B
     (\u041414)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &1203608272
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32309,6 +32534,9 @@ MonoBehaviour:
     height: 5
   margin: 0.3
   levelTolerance: 0.6
+  feetBelowPivot: 0.9
+  overheadRingMargin: 0.4
+  overheadClearance: 0.5
 --- !u!1001 &1331683244
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33390,6 +33618,8 @@ MonoBehaviour:
   prompt: "[E]  \u041F\u043E\u0434\u043D\u044F\u0442\u044C\u0441\u044F \u043D\u0430
     \u043F\u043E\u043B\u0430\u0442\u0438"
   cooldown: 0.35
+  arriveLift: 0.9
+  endHeightRange: 1.2
 --- !u!1 &1385932371
 GameObject:
   m_ObjectHideFlags: 0
@@ -33907,7 +34137,7 @@ MonoBehaviour:
   note: "\u041E\u043A\u043D\u043E \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0439\u043A\u0438:
     \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u041E\u043C\u0435\u043B\u044B, \u0433\u043E\u0440\u0438\u0442
     \u0432 \u0444\u0438\u043D\u0430\u043B\u0435 (\u041414)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1418732326
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -35902,6 +36132,7 @@ MonoBehaviour:
   place: 2
   profileOverride: {fileID: 0}
   rotationAngle: 50
+  yawAngle: 45
   zoomDistance: 22
   minZoom: 5
   maxZoom: 30
@@ -36730,7 +36961,7 @@ MonoBehaviour:
   note: "\u0421\u0442\u0440\u0435\u043C\u044F\u043D\u043A\u0430 \u043D\u0430 \u043F\u043E\u043B\u0430\u0442\u0438
     \u2014 \u0432\u0435\u0440\u0445\u043D\u0438\u0439 \u043A\u043E\u043D\u0435\u0446
     (\u041427)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!114 &1536343321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36748,6 +36979,8 @@ MonoBehaviour:
   target: {fileID: 1379789383}
   prompt: "[E]  \u0421\u043F\u0443\u0441\u0442\u0438\u0442\u044C\u0441\u044F"
   cooldown: 0.35
+  arriveLift: 0.9
+  endHeightRange: 1.2
 --- !u!1001 &1536474710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -37048,7 +37281,7 @@ MonoBehaviour:
   note: "\u041F\u0440\u043E\u0434\u0443\u0445 \u043F\u043E\u0433\u0440\u0435\u0431\u0430:
     \u0445\u043E\u043B\u043E\u0434\u043D\u044B\u0439 \u0441\u0432\u0435\u0442, \u043A\u043E\u0433\u0434\u0430
     \u041A\u0430\u043B\u0438\u043D\u0430 \u0434\u043E\u043C\u0430 (\u041414)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1562888066
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -37531,7 +37764,7 @@ MonoBehaviour:
     \u041F\u0440\u0435\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435) \u2014 \u0440\u0430\u0441\u0441\u0430\u0434\u0430;
     \u043E\u0433\u043E\u0440\u043E\u0434 \u0432\u043E \u0434\u0432\u043E\u0440\u0435;
     \u0437\u0435\u0440\u043A\u0430\u043B\u043E \u043D\u0430 \u043F\u043E\u043B\u0430\u0442\u044F\u0445"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1576806094
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -37810,7 +38043,7 @@ Transform:
   m_GameObject: {fileID: 1582189365}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.4964201, y: 0.47, z: 5.3559427}
+  m_LocalPosition: {x: 0.79999924, y: 0.47, z: 3}
   m_LocalScale: {x: 2, y: 0.005, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37832,7 +38065,7 @@ MonoBehaviour:
   id: 1
   note: "\u0420\u044F\u0431\u0438\u043D\u0430 (\u041E\u0433\u043E\u043D\u044C, \u0418\u0441\u0446\u0435\u043B\u0435\u043D\u0438\u0435)
     \u2014 \u043A\u0430\u043C\u0438\u043D, \u043A\u043E\u0442\u0451\u043B, \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1582189368
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -38674,7 +38907,7 @@ MonoBehaviour:
   kind: 11
   id: 0
   note: "\u041F\u043E\u0433\u0440\u0435\u0431 \u041A\u0430\u043B\u0438\u043D\u044B"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &1626521549
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39133,7 +39366,7 @@ MonoBehaviour:
   note: "\u041A\u043E\u043B\u043E\u0434\u0435\u0446; \u043E\u0436\u0438\u0432\u0430\u0435\u0442,
     \u043A\u043E\u0433\u0434\u0430 \u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u0430
     \u0434\u043E\u043C\u0430"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!23 &1633921027
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -39622,7 +39855,7 @@ MonoBehaviour:
     \u0441\u0435\u043A\u0442\u043E\u0440 \u043E\u0436\u0438\u0432\u0430\u0435\u0442,
     \u043A\u043E\u0433\u0434\u0430 \u0441\u0435\u0441\u0442\u0440\u0430 \u0434\u043E\u043C\u0430
     (\u041418)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1001 &1652711181
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40619,7 +40852,7 @@ MonoBehaviour:
   kind: 11
   id: 0
   note: "\u041A\u043E\u043C\u043D\u0430\u0442\u0430 (\u043A\u0440\u0443\u0433)"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1 &1682714479
 GameObject:
   m_ObjectHideFlags: 0
@@ -44115,8 +44348,11 @@ MonoBehaviour:
   kind: 13
   id: 0
   note: "\u0414\u043D\u0435\u0432\u043D\u0438\u043A \u0441 \u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D\u043E\u043C
-    (\u043F\u0440\u043E\u043B\u043E\u0433)"
-  protectedFromSpirits: 0
+    (\u043F\u0440\u043E\u043B\u043E\u0433). \u0421\u0442\u0440\u043E\u043A\u0430
+    \u0420\u044F\u0431\u0438\u043D\u044B \u043F\u0440\u043E \u043A\u0440\u0443\u0436\u0435\u043D\u0438\u0435
+    \u2014 \u0442\u0435\u043A\u0441\u0442 \u0432 03 \xA75 (\u041B\u041412): \xAB\u0417\u0430\u043F\u043B\u0443\u0442\u0430\u0435\u0448\u044C
+    \u0443 \u041B\u0435\u0448\u0435\u0433\u043E \u2014 \u043D\u0435 \u0431\u0435\u0433\u0438\u2026\xBB"
+  protectedFromMoroki: 0
 --- !u!23 &1828004236
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -46968,7 +47204,7 @@ MonoBehaviour:
   id: 2
   note: "\u041E\u0433\u043E\u0440\u043E\u0434 \u2014 \u043C\u0435\u0441\u0442\u043E
     \u0417\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0438 \u0432\u043E \u0434\u0432\u043E\u0440\u0435"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1 &1900970777
 GameObject:
   m_ObjectHideFlags: 0
@@ -47219,7 +47455,7 @@ MonoBehaviour:
   kind: 11
   id: 0
   note: "\u041F\u043E\u043B\u0430\u0442\u0438"
-  protectedFromSpirits: 0
+  protectedFromMoroki: 0
 --- !u!1 &1903885763
 GameObject:
   m_ObjectHideFlags: 0
@@ -47506,10 +47742,8 @@ GameObject:
   - component: {fileID: 1914787158}
   - component: {fileID: 1914787161}
   - component: {fileID: 1914787160}
-  - component: {fileID: 1914787159}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u044F\u043B\u043A\u0430 \u2014 \u043D\u0438\u0442\u0438 \u0434\u043B\u044F
-    \u043F\u0435\u0440\u0432\u043E\u0439 \u0441\u0432\u0435\u0447\u0438 (\u043F\u0440\u043E\u043B\u043E\u0433)"
+  m_Name: "\u041F\u0440\u044F\u043B\u043A\u0430 (\u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u0430)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47530,23 +47764,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 365450392}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1914787159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1914787157}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df898ae832ed9f34680257888159675b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.LevelMarker3D
-  kind: 13
-  id: 0
-  note: "\u041F\u0440\u044F\u043B\u043A\u0430 \u2014 \u043D\u0438\u0442\u0438 \u0434\u043B\u044F
-    \u043F\u0435\u0440\u0432\u043E\u0439 \u0441\u0432\u0435\u0447\u0438 (\u043F\u0440\u043E\u043B\u043E\u0433)"
-  protectedFromSpirits: 0
 --- !u!23 &1914787160
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -49987,7 +50204,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.71058726
+      value: 2.99
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalPosition.y
@@ -49995,23 +50212,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 5.5376663
+      value: 6.14
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.29195997
+      value: -0.8482763
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.95643055
+      value: -0.52955383
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -50019,7 +50236,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -296.049
       objectReference: {fileID: 0}
     - target: {fileID: 6864457439647716750, guid: 710ca0e547d054d40851edcdb00d9ce6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

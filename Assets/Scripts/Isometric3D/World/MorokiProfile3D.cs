@@ -31,6 +31,10 @@ namespace StealthCastle.Isometric3D.World
             [Min(0f)] public float noticeRadius = 10f;
             [Tooltip("Героиня дальше этого от гнезда — бросают и возвращаются, м")]
             [Min(0f)] public float leashRadius = 22f;
+            [Tooltip("Бросаются только бесенята, которых видно в кадре (К12): игрок видит угрозу до первого броска")]
+            public bool dashOnlyOnScreen = true;
+            [Tooltip("Запас от края кадра внутрь, доля экрана: у самого края бросок ещё не начинается")]
+            [Range(0f, 0.3f)] public float onScreenMargin = 0.05f;
 
             [Header("Движение")]
             [Tooltip("Бродят у гнезда в этом радиусе, м")]

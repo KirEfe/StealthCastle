@@ -37,6 +37,7 @@ namespace StealthCastle.Isometric3D.Player
         private Vector2 moveInput;
         private bool inputEnabled = true;
         private bool isMoving;
+        private float faceUntil = -1f; // До этого времени модель смотрит туда, куда колдует (FaceFor), а не по ходу
         private float currentSpeed;
 
         /// <summary>Движется ли игрок</summary>
@@ -205,6 +206,7 @@ namespace StealthCastle.Isometric3D.Player
         private void UpdateVisual()
         {
             if (visualTransform == null) return;
+            if (Time.time < faceUntil) return; // Колдует — смотрит на цель, даже на ходу
 
             if (isMoving)
             {
@@ -274,6 +276,18 @@ namespace StealthCastle.Isometric3D.Player
         public Vector3 GetPosition()
         {
             return transform.position;
+        }
+
+        /// <summary>
+        /// Сразу повернуть модель в сторону dir (по горизонтали) и держать так seconds — каст заклинания,
+        /// как в изометрических ARPG: героиня поворачивается к цели мгновенно, движение её не разворачивает
+        /// </summary>
+        public void FaceFor(Vector3 dir, float seconds)
+        {
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f) return;
+            if (visualTransform != null) visualTransform.rotation = Quaternion.LookRotation(dir.normalized);
+            faceUntil = Time.time + seconds;
         }
 
         /// <summary>

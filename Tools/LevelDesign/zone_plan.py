@@ -12,7 +12,7 @@ S = 3.0            # пикселей на метр
 PAD = 30
 COL = {"main": "#e9dcc0", "side": "#efe5cf", "animal": "#d8c9a6"}
 PW = {"main": 3.0, "side": 1.8, "animal": 1.0}   # ширина троп, м (Н1)
-POI = {"landmark": ("#8a5a2b", "◆"), "altar": ("#f0a030", "●"), "keeper": ("#5fa05a", "✿"), "task": ("#d4a017", "★"),
+POI = {"landmark": ("#8a5a2b", "◆"), "altar": ("#f0a030", "●"), "keeper": ("#5fa05a", "✿"), "task": ("#d4a017", "★"), "page": ("#7a3e9d", "❦"), "beacon": ("#e8701a", "✹"), "minor": ("#7d7468", "·"),
        "grave": ("#2b2b2b", "✝"), "gate": ("#6b8e3a", "▲"), "shortcut": ("#3b2f2f", "⇣"),
        "laz": ("#b06a2e", "◖"), "clearing": ("#c0392b", "⚔"), "view": ("#3a6fb0", "👁"),
        "ford": ("#3f7fb5", "≈"), "boulder": ("#6d6a64", "⬤"), "fogwall": ("#9aa7b4", "☁"), "deadwall": ("#8d8a92", "✕")}
@@ -191,6 +191,14 @@ def main(src, out):
         x, y = poi["pos"]
         o.append(f'<circle cx="{X(x)}" cy="{Y(y)}" r="11" fill="#fff" stroke="{col}" stroke-width="2.5"/>')
         o.append(f'<text x="{X(x)}" y="{Y(y) + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="{col}">{poi["id"]}</text>')
+    # точки сбора (02 §13): маленькие кружки с буквой вида
+    RES = {"wax": ("#d9a520", "В"), "nettle": ("#3f7a3a", "К"), "wood": ("#8a6a4a", "Д"), "herb": ("#6fa04f", "Т"),
+           "mushroom": ("#a0703a", "Г"), "resin": ("#c08a20", "С"), "berry": ("#b0304a", "Я"), "birch": ("#9a9a9a", "Б"),
+           "clay": ("#a06a50", "Г̲")}
+    for r in z.get("resources", []):
+        col, ch = RES[r["kind"]]; x, y = r["pos"]
+        o.append(f'<circle cx="{X(x)}" cy="{Y(y)}" r="6" fill="{col}" stroke="#fff" stroke-width="1.5"/>')
+        o.append(f'<text x="{X(x)}" y="{Y(y) + 3.5}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">{ch}</text>')
     # кадр камеры (К5): вперёд — северо-восток
     if "camera_frame_at" in z:
         cx, cy = z["camera_frame_at"]; cam = z["camera"]
@@ -210,6 +218,7 @@ def main(src, out):
     legend = ["Тропы: светлая широкая — главная (3 м), уже — побочная, пунктир — звериная (обход)",
               "Деревья: тёмные — старые, светлые — молодняк, серые — сухие, бурые палки — упавшие; зелёные пятна — кусты",
               "К1: вплотную к тропе со стороны камеры (юго-запад) деревьев нет — только кусты",
+              "Ресурсы: В воск, К крапива, Д ветки, Т травы, Г грибы, С смола, Я ягоды, Б береста, Г̲ глина",
               "Фиолетовый пунктир — ночные петли; красная трапеция — кадр камеры у дуба (вперёд — на северо-восток)",
               f"Деревьев {len(trees)}, кустов {len(bushes)} (seed {z.get('seed', 1)}) — расстановка-набросок по правилам, не финал"]
     for i, t in enumerate(legend):

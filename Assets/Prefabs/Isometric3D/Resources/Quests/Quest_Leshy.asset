@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4349f4503777c041be1e915bac94b27, type: 3}
+  m_Name: Quest_Leshy
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.QuestDef3D
+  startFlag: leshy.quest_started
+  order: 0
+  steps:
+  - textKey: quest.leshy1.find
+    doneFlag: leshy.meadow_found
+    counter: 
+    target: 1
+  - textKey: quest.leshy1.fires
+    doneFlag: 
+    counter: leshy.beacons
+    target: 3
+  - textKey: quest.leshy2.ask
+    doneFlag: leshy.oak_told
+    counter: 
+    target: 1
+  - textKey: quest.leshy2.oak
+    doneFlag: leshy.name_known
+    counter: 
+    target: 1
+  - textKey: quest.leshy2.call
+    doneFlag: leshy.saved
+    counter: 
+    target: 1

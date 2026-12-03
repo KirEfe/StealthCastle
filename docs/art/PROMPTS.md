@@ -1176,3 +1176,19 @@ Keep the game scene exactly the same. Add a minimal diegetic hand-painted HUD in
 ```
 Keep the game scene exactly the same. Add a hand-painted game HUD in the same gouache style, icons and numbers only, no words: along the bottom edge a slim dark leather strap like a witch's belt, slightly curved, with items hanging on it from left to right: a tall glass vial of glowing teal liquid half full (mana), a bundle of wax candles with a small number (candle supply), two round rune buckles, a flame rune glowing and selected and an earth rune dim (gifts), and on the right a small leather satchel with three tiny item icons and numbers above it (carried items). Top centre a small painted wheel showing sun and moon halves, turned toward dusk (time of day). Top-left a small parchment scrap pinned with a twig, a mossy forest-spirit face icon and three ticks, one filled (quest). Just above the strap in the middle one short line of illegible faded handwritten script (a hint about the imps). Small, unobtrusive, the scene stays clearly visible.
 ```
+
+**Как сделано на самом деле (2026-11-30, чат Gemini «Cozy-Dark Witch Game Screenshot Generation»).** Длинный HUD-0 Gemini трижды молча не принял; прошёл короткий:
+```
+Generate an image: hand-painted gouache-style 3D game screenshot, high top-down isometric camera, dusk forest clearing with teal mist, a tiny witch in a pointed hat holding a candle in the centre, warm amber light circle around her, a small glowing firefly with a faint thread to the bottom-left, two smoky imps with ember eyes at the mist edge, a small stone altar. No interface, no text. 16:9.
+```
+HUD-A/B/C отправлены укороченными (суть та же, ≈ 600 знаков); для B и C — с началом `Start again from the FIRST clean scene image (no interface).`, чтобы правка шла от чистого кадра, а не от предыдущего HUD. Урок: **промпты держать до ≈ 700 знаков** — длиннее Gemini чаще откатывает. Героиня на кадре крупнее игровой (≈ 1/6 высоты вместо 1/12) — для макета HUD не важно.
+
+**Итог HUD (утверждён автором 2026-11-30)** — тот же чат, правка от чистого кадра:
+```
+Start again from the FIRST clean scene image (no interface). Keep the scene the same. Add a small gouache HUD, icons and numbers only, no words: bottom-left a round mirror-like glass orb of glowing teal liquid in a brass frame (mana); right of it two round medallion slots, flame rune glowing, earth rune dim; above them a bundle of candles with a number. Top centre a round sun-and-moon disc. Top-left a parchment with a mossy forest-spirit face and 3 ticks, one filled. Bottom-right a leather satchel with item icons and numbers. Top-right a small round family medallion with a branching tree. Small, scene visible.
+```
+**Колесо даров** — правка итога:
+```
+Keep this last image with its HUD exactly the same. Now show the gift wheel open: the whole game scene behind is dimmed and desaturated (time slowed). Out of the two rune medallions at the bottom-left a large ring of 8 round rune slots opens, centred above them in the lower left of the screen: only 2 slots are filled (flame rune glowing and selected, earth rune), each with small teal cost dots; the other 6 slots are empty dark grey sockets. Icons only, no words.
+```
+(Приглушение фона Gemini не нарисовал — в игре его делает код.)

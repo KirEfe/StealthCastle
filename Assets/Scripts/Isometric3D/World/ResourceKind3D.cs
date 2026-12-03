@@ -3,33 +3,37 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Ресурсы мира (W5): два дневных и ночной лунник. Ночные растут только ночью и ценнее.
-    /// 2026-11-30: ресурс «Светлячки» (индекс 3) удалён — путался со Светлячком-проводником; в сценах его не было.
-    /// Индексы 0–2 не менялись (их хранят ResourceNode3D в сценах и массивы в сохранении)
+    /// Ресурсы мира (02 §13). Индекс вида хранят ResourceNode3D в сценах и сумка/сундук в сохранении — номера НЕ менять.
+    /// 2 — лунник, убран (2026-11-30): номер не переиспользуется, иначе оставшиеся в сцене лунники молча стали бы другим видом.
+    /// Названия, порция, видимость — ResourcesProfile3D
     /// </summary>
-    public enum ResourceKind3D { Herb, Mushroom, Moonflower }
+    public enum ResourceKind3D
+    {
+        Herb = 0,
+        Mushroom = 1,
+        [InspectorName("(убран) Лунник")] Moonflower = 2,
+        Wax = 3,
+        Nettle = 4,
+        Wood = 5,
+        Resin = 6,
+        Berry = 7,
+        Birchbark = 8,
+        Clay = 9,
+    }
 
     public static class Resources3D
     {
-        public const int Count = 3;
+        /// <summary>Размер массивов «по видам» (включая убранный лунник — его место пустует)</summary>
+        public const int Count = 10;
 
-        public static string Name(ResourceKind3D kind) => kind switch
-        {
-            ResourceKind3D.Herb => "Травы",
-            ResourceKind3D.Mushroom => "Грибы",
-            _ => "Лунник",
-        };
+        public static bool Removed(ResourceKind3D kind) => kind == ResourceKind3D.Moonflower;
 
-        public static bool IsNight(ResourceKind3D kind) => kind == ResourceKind3D.Moonflower;
+        public static string Name(ResourceKind3D kind) => ResourcesProfile3D.Default.NameOf(kind);
 
-        /// <summary>Ценность единицы — для сравнения дня с ночью в телеметрии</summary>
-        public static int Value(ResourceKind3D kind) => IsNight(kind) ? 3 : 1;
+        /// <summary>Ночных ресурсов сейчас нет (лунник убран; ночные — открытый вопрос, 02 §13)</summary>
+        public static bool IsNight(ResourceKind3D kind) => false;
 
-        public static Color Tint(ResourceKind3D kind) => kind switch
-        {
-            ResourceKind3D.Herb => new Color(0.35f, 0.8f, 0.3f),
-            ResourceKind3D.Mushroom => new Color(0.85f, 0.35f, 0.25f),
-            _ => new Color(0.55f, 0.8f, 1f),
-        };
+        /// <summary>Ценность единицы — для телеметрии</summary>
+        public static int Value(ResourceKind3D kind) => 1;
     }
 }

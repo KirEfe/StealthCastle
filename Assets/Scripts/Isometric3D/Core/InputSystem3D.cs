@@ -19,6 +19,11 @@ namespace StealthCastle.Isometric3D.Core
         private InputAction attackAction;
         private InputAction sprintAction;
         private InputAction crouchAction;
+        private InputAction switchGiftAction;
+        private InputAction bagAction;
+        private bool bagPressed;
+        /// <summary>Открыть/закрыть сумку (К18; клавиша — в InputSystem_Actions, действие Bag)</summary>
+        public bool BagPressed => bagPressed;
         private InputAction jumpAction;
         private InputAction previousAction;
         private InputAction nextAction;
@@ -36,6 +41,9 @@ namespace StealthCastle.Isometric3D.Core
         private bool attackPressed;
         private bool sprintPressed;
         private bool crouchPressed;
+        private bool switchGiftPressed;
+        private bool switchGiftHeld;
+        private bool switchGiftReleased;
         private bool crouchHeld;
         private bool jumpPressed;
         private bool previousPressed;
@@ -68,6 +76,10 @@ namespace StealthCastle.Isometric3D.Core
 
         /// <summary>Было ли нажатие приседания в этом каdre</summary>
         public bool CrouchPressed => crouchPressed;
+        /// <summary>Сменить активный дар (К11; клавиша — в InputSystem_Actions, действие SwitchGift)</summary>
+        public bool SwitchGiftPressed => switchGiftPressed;
+        public bool SwitchGiftHeld => switchGiftHeld;
+        public bool SwitchGiftReleased => switchGiftReleased;
 
         /// <summary>Ctrl зажат — медленный шаг</summary>
         public bool CrouchHeld => crouchHeld;
@@ -157,6 +169,8 @@ namespace StealthCastle.Isometric3D.Core
             attackAction = playerMap.FindAction("Attack");
             sprintAction = playerMap.FindAction("Sprint");
             crouchAction = playerMap.FindAction("Crouch");
+            switchGiftAction = playerMap.FindAction("SwitchGift");
+            bagAction = playerMap.FindAction("Bag");
             jumpAction = playerMap.FindAction("Jump");
             previousAction = playerMap.FindAction("Previous");
             nextAction = playerMap.FindAction("Next");
@@ -215,6 +229,10 @@ namespace StealthCastle.Isometric3D.Core
             // Чтение приседания
             crouchPressed = crouchAction != null && crouchAction.WasPressedThisFrame();
             crouchHeld = crouchAction != null && crouchAction.IsPressed();
+            switchGiftPressed = switchGiftAction != null && switchGiftAction.WasPressedThisFrame();
+            switchGiftHeld = switchGiftAction != null && switchGiftAction.IsPressed();
+            switchGiftReleased = switchGiftAction != null && switchGiftAction.WasReleasedThisFrame();
+            bagPressed = bagAction != null && bagAction.WasPressedThisFrame();
 
             // Чтение прыжка
             jumpPressed = jumpAction != null && jumpAction.WasPressedThisFrame();
@@ -340,6 +358,10 @@ namespace StealthCastle.Isometric3D.Core
             attackPressed = false;
             sprintPressed = false;
             crouchPressed = false;
+            switchGiftPressed = false;
+            switchGiftHeld = false;
+            switchGiftReleased = false;
+            bagPressed = false;
             crouchHeld = false;
             jumpPressed = false;
             previousPressed = false;

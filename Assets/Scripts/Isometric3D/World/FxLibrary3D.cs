@@ -16,10 +16,52 @@ namespace StealthCastle.Isometric3D.World
         [Header("Огонь")]
         [Tooltip("Огненная искра (ЛКМ): ядро, языки пламени, угольки, шлейф, свет. Корень — FxProjectile3D")]
         public GameObject fireSpark;
+        [Tooltip("Вспышка у героини в момент запуска искры (в мире, гаснет сама). Пусто — без вспышки")]
+        public GameObject fireCast;
         [Tooltip("Пламя свечи: в руке героини и на точках Flame свечей и подсвечников")]
         public GameObject candleFlame;
         [Tooltip("Огонь алтаря")]
         public GameObject altarFire;
+        [Tooltip("Огонь-маяк на лугу Лешего (К3, В3). Пусто — огонь алтаря")]
+        public GameObject beaconFire;
+        [Tooltip("Основание огня-маяка (чаша или столб): незажжённая форма в тумане (В3, Т4). Ставится на метки маяков всегда. Пусто — без основания")]
+        public GameObject beaconBase;
+        [Tooltip("Голос стаи Анчуток, когда заметила (К12): префаб с AudioSource (3D-звук) и самоудалением. Пусто — тихо")]
+        public GameObject anchutkaVoice;
+        [Tooltip("Узелок с добычей (К13, В8): тёплый огонёк, виден сквозь туман. Пусто — узелок невидим, но берётся")]
+        public GameObject bundle;
+        [Tooltip("Дар Земля: корни вырываются и держат (К9, В5). Пусто — корней не видно, держание работает")]
+        public GameObject earthRoots;
+        [Tooltip("Дар Земля: маны не хватило — корни вздрагивают (К9). Пусто — без вида")]
+        public GameObject earthRootsFizzle;
+        [Tooltip("Мост из корней (К10, В6): точка — дальний берег, мост вдоль +Z к ближнему; растёт по Z. Пусто — мост невидим, но ходить можно")]
+        public GameObject rootBridge;
+        [Tooltip("Корни, свисающие с дальнего края оврага до дара (С7). Пусто — без вида")]
+        public GameObject rootBridgeHanging;
+
+        [Header("Пролог в доме (В13, В14; код — Prologue3D)")]
+        [Tooltip("Огонь в очаге: вспыхивает от искры и горит всегда (К26). Ставится в мировую точку сокета камина (SliceProfile3D.prologue.hearthFlameSocket) с масштабом 1. Пусто — огонь алтаря")]
+        public GameObject hearthFire;
+        [Tooltip("Вспышка, когда искра попала в холодный очаг (разовая, с самоудалением; в той же точке, что огонь). Пусто — без вида")]
+        public GameObject hearthIgnite;
+        [Tooltip("Камин сделал свечи (К20): разовая, в точке огня очага (сокет HD-камина), масштаб 1. Пусто — без вида")]
+        public GameObject candleMaking;
+        [Tooltip("Холодный дом (пыль, холодный свет), пока очаг не зажжён. Ставится в начало координат сцены Home — дети в координатах сцены. Пусто — без вида")]
+        public GameObject homeCold;
+        [Tooltip("Тёплый дом (свет, звук очага), когда очаг горит (Д17). Ставится в начало координат сцены Home. Пусто — без вида")]
+        public GameObject homeWarm;
+        [Tooltip("Рябина-призрак: модель (Animator — по желанию). Встаёт у камней, идёт к камину, остаётся у метки места сестры. Пусто — заглушка SliceProfile3D.prologue.ghostPlaceholder")]
+        public GameObject rjabinaGhost;
+        [Tooltip("Вспышка у камней, когда Рябина встаёт (разовая, с самоудалением). Пусто — без вида")]
+        public GameObject rjabinaRise;
+        [Tooltip("Чары на нише камина, пока она закрыта (в точке и с поворотом метки ниши, масштаб 1). Пусто — огонёк нити (guideMote)")]
+        public GameObject nicheCharm;
+        [Tooltip("Чары спадают с ниши (разовая, с самоудалением). Пусто — без вида")]
+        public GameObject nicheOpen;
+
+        [Header("Подсказка действия")]
+        [Tooltip("Подсветка «можно действовать» у предмета с подсказкой E, пока героиня рядом (InteractGlint3D). Корень — у низа предмета, масштаб = размер предмета (HudProfile3D.glint*). Пусто — без подсветки")]
+        public GameObject interactGlint;
 
         [Header("Светлячок")]
         [Tooltip("Светлячок героини: ядро, ореол, шлейф, пылинки, вспышка, свет (Firefly3D)")]
@@ -63,6 +105,17 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Своё поле компонента, иначе ссылка из списка</summary>
         public static GameObject Pick(GameObject own, GameObject fallback) => own != null ? own : fallback;
 
+        private static readonly System.Collections.Generic.HashSet<string> warnedPlaceholders = new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>Префаб вида, а пока его нет — заглушка; предупреждение один раз за запуск на имя поля</summary>
+        public static GameObject PickOrPlaceholder(GameObject own, GameObject placeholder, string field)
+        {
+            if (own != null) return own;
+            if (warnedPlaceholders.Add(field))
+                Debug.LogWarning($"[FX] FxLibrary3D.{field} не задан — {(placeholder != null ? "заглушка " + placeholder.name : "без вида")}");
+            return placeholder;
+        }
+
         /// <summary>Создать эффект из префаба; null — префаб не задан (пишет предупреждение один раз на имя)</summary>
         public static GameObject Spawn(GameObject prefab, string what, Transform parent, Vector3 localPosition, Quaternion localRotation)
         {
@@ -79,6 +132,6 @@ namespace StealthCastle.Isometric3D.World
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => active = null;
+        private static void ResetStatics() { active = null; warnedPlaceholders.Clear(); }
     }
 }

@@ -1,0 +1,328 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ed19c8748d09c43b8755ea16a2b0f0, type: 3}
+  m_Name: SliceProfile3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.SliceProfile3D
+  prologue:
+    enabled: 1
+    scene: Isometric3D_Home
+    pauseClock: 1
+    startSpawn: GateInside
+    gateObject: "GateTrigger (\u0432 \u043B\u0435\u0441)"
+    gateLockedKey: heroine.gate.locked
+    gateSayRadius: 1.2
+    gateSayCooldown: 6
+    hiveObject: "\u0420\u0430\u0437\u0431\u0438\u0442\u044B\u0439 \u0443\u043B\u0435\u0439
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    nettleObject: "\u041A\u0440\u0430\u043F\u0438\u0432\u0430 \u0443 \u043E\u0433\u043E\u0440\u043E\u0434\u0430
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    circleObject: "RitualCircle (\u043A\u0440\u0443\u0433 \u043A\u0430\u043C\u043D\u0435\u0439)"
+    circleRadius: 2.5
+    graveObject: "\u041C\u043E\u0433\u0438\u043B\u0430 \u0420\u044F\u0431\u0438\u043D\u044B"
+    ghostPlaceObject: "\u041C\u0435\u0441\u0442\u043E \u0441\u0435\u0441\u0442\u0440\u044B
+      1: \u0420\u044F\u0431\u0438\u043D\u0430 (\u041E\u0433\u043E\u043D\u044C, \u0418\u0441\u0446\u0435\u043B\u0435\u043D\u0438\u0435)
+      \u2014 \u043A\u0430\u043C\u0438\u043D, \u043A\u043E\u0442\u0451\u043B, \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430"
+    ghostRiseSeconds: 1.5
+    ghostRiseDepth: 1
+    ghostLingerSeconds: 1.5
+    ghostWalkSpeed: 1.6
+    ghostNoPathWalkSeconds: 2
+    ghostTurnSpeed: 360
+    ghostPlaceholder: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
+    ghostPlaceholderScale: 1
+    callPromptKey: prompt.grave.call
+    summonKey: rjabina.prologue.return
+    darkKey: heroine.dark
+    nicheObject: "\u041D\u0438\u0448\u0430 \u043A\u0430\u043C\u0438\u043D\u0430 \u2014
+      \u0433\u0440\u0438\u043C\u0443\u0430\u0440 (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    nicheRadius: 2
+    nichePromptKey: prompt.niche.open
+    pageTitleKey: page.rjabina.y7.title
+    pageBodyKey: page.rjabina.y7.body
+    pageGiftKey: page.rjabina.y7.gift
+    giftId: fire
+    fireSaidKey: rjabina.prologue.fire
+    hearthObject: "\u041A\u0430\u043C\u0438\u043D (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    hearthFlameSocket: Flame
+    hearthFlameOffset: {x: 0, y: 0.4, z: 0}
+    hearthHitRadius: 0.8
+    hearthLightPromptKey: prompt.hearth.light
+    startCandles: 
+    candlesKey: rjabina.prologue.candles
+    candlesDelay: 1.5
+    refillMana: 1
+    warmOnlyObjects:
+    - FX_CandleFlame
+    - "\u0424\u043E\u043D\u0430\u0440\u044C \u0443 \u0434\u0432\u0435\u0440\u0438"
+    coldOnlyObjects: []
+    hintCandleKey: hint.candle
+  talks:
+  - scene: Isometric3D_Z1_v2test
+    objectName: 03_keeper
+    note: "\u041B\u0435\u0448\u0438\u0439 \u043D\u0430 \u043B\u0443\u0433\u0443 (\u041A4)"
+    radius: 3
+    autoRadius: 0
+    lines:
+    - requireFlags: []
+      forbidFlags:
+      - leshy.loop_off
+      textKey: leshy.heap
+      appendKeys: []
+      promptKey: prompt.leshy.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - leshy.loop_off
+      - leshy.name_known
+      forbidFlags:
+      - leshy.saved
+      textKey: leshy.named
+      appendKeys: []
+      promptKey: prompt.leshy.call
+      auto: 0
+      setFlags:
+      - leshy.saved
+    - requireFlags:
+      - leshy.loop_off
+      forbidFlags:
+      - leshy.noname_heard
+      - leshy.saved
+      textKey: leshy.noname
+      appendKeys: []
+      promptKey: prompt.leshy.talk
+      auto: 0
+      setFlags:
+      - leshy.noname_heard
+    - requireFlags:
+      - leshy.loop_off
+      forbidFlags:
+      - leshy.saved
+      textKey: leshy.noname_repeat
+      appendKeys: []
+      promptKey: prompt.leshy.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - leshy.saved
+      forbidFlags: []
+      textKey: leshy.saved
+      appendKeys: []
+      promptKey: prompt.leshy.talk
+      auto: 0
+      setFlags: []
+  - scene: Isometric3D_Z1_v2test
+    objectName: 14_notch
+    note: "\u0417\u0430\u0440\u0443\u0431\u043A\u0430 \u043D\u0430 \u0434\u0443\u0431\u0435
+      (\u041A5)"
+    radius: 2.5
+    autoRadius: 0
+    lines:
+    - requireFlags: []
+      forbidFlags: []
+      textKey: oak.carving
+      appendKeys: []
+      promptKey: prompt.oak.read
+      auto: 0
+      setFlags:
+      - leshy.name_known
+      - leshy.oak_told
+  - scene: Isometric3D_Home
+    objectName: "GateTrigger (\u0432 \u043B\u0435\u0441)"
+    note: "Home: \u0420\u044F\u0431\u0438\u043D\u0430 \u0443 \u043A\u0430\u043B\u0438\u0442\u043A\u0438,
+      \u043F\u0435\u0440\u0432\u044B\u0439 \u0432\u044B\u0445\u043E\u0434 (\u0441\u0430\u043C\u0430)"
+    radius: 0.5
+    autoRadius: 2
+    lines:
+    - requireFlags:
+      - prologue.done
+      forbidFlags:
+      - leshy.quest_started
+      textKey: rjabina.gate.leshy
+      appendKeys: []
+      promptKey: 
+      auto: 1
+      setFlags:
+      - leshy.quest_started
+  - scene: Isometric3D_Home
+    objectName: "\u041C\u0435\u0441\u0442\u043E \u0441\u0435\u0441\u0442\u0440\u044B
+      1: \u0420\u044F\u0431\u0438\u043D\u0430 (\u041E\u0433\u043E\u043D\u044C, \u0418\u0441\u0446\u0435\u043B\u0435\u043D\u0438\u0435)
+      \u2014 \u043A\u0430\u043C\u0438\u043D, \u043A\u043E\u0442\u0451\u043B, \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430"
+    note: "Home: \u0420\u044F\u0431\u0438\u043D\u0430 \u0443 \u043A\u0430\u043C\u0438\u043D\u0430
+      (\u041A6)"
+    radius: 2.5
+    autoRadius: 4
+    lines:
+    - requireFlags:
+      - prologue.rjabina
+      forbidFlags:
+      - prologue.niche_said
+      - prologue.grimoire
+      textKey: rjabina.prologue.niche
+      appendKeys: []
+      promptKey: 
+      auto: 1
+      setFlags:
+      - prologue.niche_said
+    - requireFlags:
+      - prologue.grimoire
+      forbidFlags:
+      - prologue.hearth
+      textKey: rjabina.prologue.fire
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - prologue.rjabina
+      forbidFlags:
+      - prologue.grimoire
+      textKey: rjabina.prologue.niche
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - page.earth
+      forbidFlags: []
+      textKey: rjabina.home.page
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - leshy.saved
+      forbidFlags: []
+      textKey: rjabina.home.named
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags: []
+    - requireFlags:
+      - leshy.loop_off
+      forbidFlags: []
+      textKey: rjabina.home.oak
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags:
+      - leshy.oak_told
+    - requireFlags:
+      - leshy.quest_started
+      forbidFlags: []
+      textKey: rjabina.home.leshy_wait
+      appendKeys: []
+      promptKey: prompt.rjabina.talk
+      auto: 0
+      setFlags: []
+  - scene: Isometric3D_Home
+    objectName: "\u0414\u043D\u0435\u0432\u043D\u0438\u043A \u0441 \u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D\u043E\u043C
+      (\u043F\u0440\u043E\u043B\u043E\u0433)"
+    note: "Home: \u0434\u043D\u0435\u0432\u043D\u0438\u043A \u0420\u044F\u0431\u0438\u043D\u044B
+      (\u041B\u041412)"
+    radius: 2
+    autoRadius: 0
+    lines:
+    - requireFlags: []
+      forbidFlags: []
+      textKey: diary.rjabina.return
+      appendKeys:
+      - diary.rjabina.loop
+      promptKey: prompt.diary.read
+      auto: 0
+      setFlags:
+      - prologue.diary
+  keepers:
+  - scene: Isometric3D_Z1_v2test
+    objectName: 03_keeper
+    savedFlag: leshy.saved
+    countedFlag: leshy.keeper_counted
+    heapChild: Heap
+    risenChild: Risen
+    heapPrefab: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
+    heapScale: 0.6
+    heapOffset: {x: 0, y: -0.35, z: 0}
+    heapEuler: {x: 8, y: 0, z: 0}
+    risenPrefab: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
+    risenScale: 1
+    risenOffset: {x: 0, y: 0, z: 0}
+    risenEuler: {x: 0, y: 0, z: 0}
+    refugeObject: KruzhenieCircle
+    refugeFactor: 0
+    refugeRadius: 8
+    refugeEdge: 3
+  circles:
+  - scene: Isometric3D_Z1_v2test
+    circleObject: KruzhenieCircle
+    returnObject: KruzhenieReturn
+    radius: 8
+    exitMargin: 0.5
+    foundFlag: leshy.meadow_found
+    offFlag: leshy.loop_off
+    fadeSeconds: 0.6
+    holdSeconds: 0.25
+    firstReturnKey: heroine.loop
+    firstReturnFlag: heroine.loop_said
+    beacons:
+    - 16_beacon_NE
+    - 17_beacon_SE
+    - 18_beacon_NW
+    beaconCounter: leshy.beacons
+    beaconHitRadius: 0.9
+    beaconFlameHeight: 0.6
+    beaconFlameSocket: Flame
+    beaconIsletRadius: 2
+    beaconIsletEdge: 1.5
+    beaconPromptKey: prompt.beacon.light
+    beaconPromptRadius: 4
+  bridges:
+  - scene: Isometric3D_Z1_v2test
+    objectName: BridgePlace
+    flag: bridge.z1_ravine
+    gateObject: BridgeGate
+    halfLength: 4.5
+    width: 2
+    groundProbe: 6
+    cost: 30
+    growSeconds: 2.5
+    aimRadius: 2.5
+    deckThickness: 0.3
+    deckOverlap: 0.5
+    linkInset: 1
+    linkSnap: 1.5
+    promptKey: prompt.ravine.bridge
+    promptRadius: 4
+    promptHeightRange: 3
+  hearths:
+  - scene: Isometric3D_Home
+    objectName: "\u041A\u0430\u043C\u0438\u043D (\u0420\u044F\u0431\u0438\u043D\u0430)"
+    radius: 2
+  medallions:
+  - scene: Isometric3D_Z1_v2test
+    objectName: 20_medallion
+    radius: 6
+    flag: medallion.ravine_felt
+  bundleSnapRadius: 4
+  bundleRadius: 1.8
+  bundlePromptKey: prompt.bundle.take
+  pages:
+  - scene: Isometric3D_Z1_v2test
+    objectName: 04_page
+    flag: page.earth
+    giftId: earth
+    titleKey: page.zemlyanika.y6.title
+    bodyKey: page.zemlyanika.y6.body
+    giftKey: page.zemlyanika.y6.gift
+    promptKey: prompt.page.take
+    radius: 2
+  cardMinSeconds: 1.5
+  speechMinSeconds: 3
+  speechSecondsPerChar: 0.06

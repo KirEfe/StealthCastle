@@ -5,13 +5,13 @@ using UnityEngine.InputSystem;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Первое заклинание — огненная искра (дар Рябины, CONCEPT «Магия и бой»). ЛКМ — бросить искру туда, куда
-    /// указывает курсор. Стоит маны. Попала в морока (Morok3D) — развеивает его (вернётся
+    /// Первое заклинание — огненная искра (дар Рябины, CONCEPT «Магия и бой»). ЛКМ — бросить искру в точку под курсором
+    /// (цель или земля — CursorAim3D). Стоит маны. Попала в морока (Morok3D) — развеивает его (вернётся
     /// со сменой суток); попала в алтарь с задутой свечой — зажигает её; в стену или дерево — гаснет.
     /// Добавляется в игре сам (World3D). Числа полёта и попадания — WitchcraftProfile3D;
     /// вид — префаб FX_FireSpark (Assets/Prefabs/Isometric3D/FX, ссылка — FxLibrary3D)
     /// </summary>
-    public class FireSpell3D : MonoBehaviour
+    public class FireSpell3D : MonoBehaviour, IGift3D
     {
         [Tooltip("Префаб искры; пусто — из FxLibrary3D")]
         [SerializeField] private GameObject sparkPrefab;
@@ -49,7 +49,8 @@ namespace StealthCastle.Isometric3D.World
             var world = World3D.Current;
             bool pressed = input != null ? input.AttackPressed : Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
             bool blocked = world != null && world.Busy;
-            if (pressed && !blocked) TryCast();
+            // ЛКМ теперь разводит Gifts3D (активный дар, К11); без него — как раньше
+            if (pressed && !blocked && GetComponent<Gifts3D>() == null) Cast();
             for (int i = sparks.Count - 1; i >= 0; i--)
             {
                 var s = sparks[i];
@@ -62,38 +63,53 @@ namespace StealthCastle.Isometric3D.World
             }
         }
 
-        private void TryCast()
+        // --- Дар Огонь (IGift3D) ---
+        public string GiftId => SliceKeys3D.GiftFire;
+        public float GiftCost => P.fireManaCost;
+
+        public void Cast()
         {
             var p = P;
-            if (Time.time < readyAt) return;
+            if (player == null || Time.time < readyAt) return;
             var mana = Mana3D.Current;
             if (mana != null && !mana.Spend(p.fireManaCost)) { Note("Не хватает маны"); return; }
             readyAt = Time.time + p.fireCooldown;
-            var origin = player.transform.position + Vector3.up * p.fireHeight;
-            var dir = AimDirection(origin);
-            var spark = Make(origin + dir * p.fireSpawnAhead, dir);
-            if (spark != null) sparks.Add(spark);
+            var origin = Feet() + Vector3.up * p.fireHeight;
+            var dir = Aim(p, origin);
+            player.FaceFor(dir, p.fireFaceSeconds); // Сразу лицом к цели (Diablo, Hades, PoE), искра — у неё спереди
+            var at = origin + dir * p.fireSpawnAhead;
+            var cast = FxLibrary3D.Default.fireCast;
+            if (cast != null) FxLibrary3D.Spawn(cast, "вспышка запуска искры", null, at, Quaternion.LookRotation(dir));
+            var made = Make(at, dir);
+            if (made != null) { made.travelled = p.fireSpawnAhead; sparks.Add(made); }
             Core.Telemetry3D.Event("spell_fire").Num("mana", mana != null ? mana.Value : -1f).At(player.transform.position).Send();
         }
 
-        /// <summary>Курсор на земле (плоскость на высоте полёта); нет камеры — куда смотрит героиня</summary>
-        private Vector3 AimDirection(Vector3 origin)
+        /// <summary>
+        /// Куда летит искра (CursorAim3D, тот же расчёт, что у корней Земли): цель под курсором (или рядом — fireAimStickRadius),
+        /// иначе точка на земле. Летит в её сторону с высоты пояса (fireHeight) параллельно земле — низкие цели ловит
+        /// столбик попадания — и дальше, до первой преграды или за край экрана. Нет камеры — вперёд, куда смотрит героиня
+        /// </summary>
+        private Vector3 Aim(WitchcraftProfile3D p, Vector3 origin)
         {
-            var cam = Camera.main;
-            var mouse = Mouse.current;
-            if (cam != null && mouse != null)
+            if (CursorAim3D.GroundPoint(p, Feet(), out var ground))
             {
-                var ray = cam.ScreenPointToRay(mouse.position.ReadValue());
-                var plane = new Plane(Vector3.up, origin);
-                if (plane.Raycast(ray, out float enter))
-                {
-                    var d = ray.GetPoint(enter) - origin;
-                    d.y = 0f;
-                    if (d.sqrMagnitude > 0.01f) return d.normalized;
-                }
+                bool target = CursorAim3D.SparkTarget(p, ground, p.fireAimStickRadius, player.transform, out var aim);
+                var d = (target ? aim : ground) - origin;
+                d.y = 0f;
+                if (d.sqrMagnitude > 0.01f) return d.normalized;
             }
             var f = player.transform.forward; f.y = 0f;
             return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
+        }
+
+        /// <summary>Ступни героини: низ её коллайдера. Позиция героини — центр капсулы (~0,9 м над землёй), от неё высота пояса уехала бы к голове</summary>
+        private Vector3 Feet()
+        {
+            var pos = player.transform.position;
+            var col = player.GetComponent<Collider>();
+            if (col != null && col.enabled) pos.y = col.bounds.min.y;
+            return pos;
         }
 
         private Spark Make(Vector3 at, Vector3 dir)
@@ -105,16 +121,15 @@ namespace StealthCastle.Isometric3D.World
 
         private enum Flight { Flying, Hit, Expired }
 
-        /// <summary>Шаг полёта: летит дальше, попала или догорела</summary>
+        /// <summary>Шаг полёта: летит дальше или кончилась (цель, преграда, край экрана) — всегда со вспышкой</summary>
         private Flight Fly(Spark s)
         {
             var p = P;
             float step = p.fireSpeed * Time.deltaTime;
             s.body.position += s.dir * step;
             s.travelled += step;
-            if (s.travelled >= p.fireRange) return Flight.Expired;
             // Столбик от искры вниз почти до земли: попадает и в низкий алтарь, и в зверя ниже по склону.
-            // Землю (слой Ground) не считаем — искра летит над рельефом
+            // Землю (слой Ground) здесь не считаем — это поиск целей
             var top = s.body.position;
             var bottom = top - Vector3.up * Mathf.Max(0f, p.fireHeight - p.fireHitRadius);
             int groundLayer = LayerMask.NameToLayer("Ground");
@@ -134,8 +149,29 @@ namespace StealthCastle.Isometric3D.World
                 }
                 var altar = c.GetComponentInParent<Altar3D>();
                 if (altar != null) { if (altar.Relight()) Note("Искра зажгла свечу на алтаре"); return Flight.Hit; }
-                if (!c.isTrigger) return Flight.Hit; // Стена, дерево, камень
+                var target = c.GetComponentInParent<ISparkTarget3D>(); // Огонь-маяк, очаг пролога
+                if (target != null && target.TakeSpark()) return Flight.Hit;
             }
+            // Преграда — только если в этом шаге не задета цель, и только у самого огонька (fireObstacleRadius):
+            // широкий столбик попадания в тесном доме гасил искру о кресло и столбы полатей раньше очага (2026-12-02)
+            // Земля здесь — тоже преграда: склон выше пояса гасит искру, а не прячет её в холме до края экрана
+            n = Physics.OverlapSphereNonAlloc(top, p.fireObstacleRadius, hits, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = hits[i];
+                if (c == null || c.isTrigger || c.transform.IsChildOf(player.transform)) continue;
+                if (c.GetComponentInParent<Morok3D>() != null) continue; // Дымящийся морок — летим дальше
+                return Flight.Hit; // Стена, дерево, камень
+            }
+            // За краем экрана (fireScreenMargin) — гаснет со вспышкой; fireRange — предел на случай без камеры
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var v = cam.WorldToViewportPoint(top);
+                float m = p.fireScreenMargin;
+                if (v.z <= 0f || v.x < -m || v.x > 1f + m || v.y < -m || v.y > 1f + m) return Flight.Hit;
+            }
+            if (s.travelled >= p.fireRange) return Flight.Hit;
             return Flight.Flying;
         }
 

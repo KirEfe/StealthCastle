@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1913724bdf105304ca0e10491aaca331, type: 3}
+  m_Name: HudProfile3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.UI.HudProfile3D
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 1
+  sortingOrder: 50
+  promptPlate: {fileID: 957818171871784449, guid: 2d55e2ee0ef69d342a1de8d50b40068a, type: 3}
+  plateLift: 0.25
+  plateScreenOffset: {x: 0, y: 8}
+  plateSpacing: 6
+  iconKey: E
+  keySeparator: " \u2014 "
+  glintSizeFactor: 1
+  glintMinSize: 0.4
+  glintMaxSize: 3
+  glintFallbackSize: 1.5
+  medallion: {fileID: 5691497168683954650, guid: 923463e9fdb854040a284dd193f5dc05, type: 3}
+  bloomFadeSeconds: 2
+  warmFadeSeconds: 0.6
+  warmPulseDepth: 0.3
+  warmPulseSeconds: 1.6
+  pageCards:
+  - giftId: fire
+    prefab: {fileID: 6930797859409134315, guid: 0a276719fd1551742ac0e6b60ff3346c, type: 3}
+  whoFormat: "\u2014 {0}"

@@ -226,6 +226,15 @@ namespace StealthCastle.Isometric3D.Core
         }
         public void SetFrameShift(float meters) => frameShift = meters;
 
+        /// <summary>Сразу встать на место за целью, без подлёта (перенос героини в затемнении)</summary>
+        public void SnapToTarget()
+        {
+            if (target == null) return;
+            velocity = Vector3.zero;
+            UpdateCameraRotation();
+            transform.position = GetDesiredPosition();
+        }
+
         /// <summary>
         /// Т4: сколько земли (на высоте ног героини) видно от неё до края кадра: вперёд (вверх по экрану),
         /// назад (вниз), вбок (по горизонтали через героиню). Для метрик левел-дизайна и сравнения сдвига кадра

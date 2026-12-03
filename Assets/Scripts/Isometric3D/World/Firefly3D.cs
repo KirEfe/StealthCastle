@@ -219,6 +219,7 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Яркость ядра и ореола — через блок свойств (общий материал префаба не меняется)</summary>
         private void Tint(Renderer r, Color color)
         {
+            if (block == null) block = new MaterialPropertyBlock(); // После перекомпиляции в Play блок не восстанавливается
             r.GetPropertyBlock(block);
             block.SetColor(BaseColorId, color);
             r.SetPropertyBlock(block);

@@ -13,8 +13,27 @@ MonoBehaviour:
   m_Name: FxLibrary3D
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.FxLibrary3D
   fireSpark: {fileID: 992660894664911205, guid: 2acb604a0bdbf184badca2a09d3f0b8b, type: 3}
+  fireCast: {fileID: 0}
   candleFlame: {fileID: 2630840747625362141, guid: 212a5ac7c7b1aaa4e93b0c928ab05a31, type: 3}
   altarFire: {fileID: 3436186361970623747, guid: 643829352cec82e45ab9f084775113c4, type: 3}
+  beaconFire: {fileID: 8118734719372717207, guid: 15f4f799a6649484eb77905e30575017, type: 3}
+  beaconBase: {fileID: 128806875394746983, guid: ce8236e4772834e45b4e86ad9dd4394d, type: 3}
+  anchutkaVoice: {fileID: 0}
+  bundle: {fileID: 0}
+  earthRoots: {fileID: 0}
+  earthRootsFizzle: {fileID: 0}
+  rootBridge: {fileID: 0}
+  rootBridgeHanging: {fileID: 0}
+  hearthFire: {fileID: 8025784901836267885, guid: eb967b372e3d7794293ae4a96ea2ce42, type: 3}
+  hearthIgnite: {fileID: 3023408660870740354, guid: 62ddef263756f2e48af5dae14d3f66b5, type: 3}
+  candleMaking: {fileID: 4862293023092983966, guid: 5dccdadabe7913047b5a31838e453ecf, type: 3}
+  homeCold: {fileID: 2455726964571773335, guid: 168043eae345db94b90bed3c6ba7eb99, type: 3}
+  homeWarm: {fileID: 5061232134706530687, guid: 38ec56761292e8b459abfd8dc426a0df, type: 3}
+  rjabinaGhost: {fileID: 3191525619755966611, guid: 0b2871d201c18454398a75ae7b5cc5a8, type: 3}
+  rjabinaRise: {fileID: 4124193888569719811, guid: 61becc8c124ef544690c54dfe569e5e4, type: 3}
+  nicheCharm: {fileID: 516632669412350076, guid: f532ba535c07fd14480ba015a0d982d1, type: 3}
+  nicheOpen: {fileID: 2356741504182915837, guid: fe28ebefdd1a3e64fb3bfea20408a4c7, type: 3}
+  interactGlint: {fileID: 5575010020018905464, guid: 17c1ec0a9296e264cb37325e326be1ea, type: 3}
   firefly: {fileID: 4138985466530064202, guid: 5554a4723bac22a47b51bd7ede7cf84c, type: 3}
   guideThread: {fileID: 1431285280964477636, guid: 1691943aca4d19b48a032c93c0bfa0cd, type: 3}
   guideMote: {fileID: 2800273011037656116, guid: 22f4eab8816deab42949c43f173a2ed5, type: 3}

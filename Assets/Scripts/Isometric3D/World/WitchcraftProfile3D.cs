@@ -43,8 +43,8 @@ namespace StealthCastle.Isometric3D.World
         [Min(0.1f)] public float bubbleChangeSpeed = 6f;
         [Tooltip("Горит ли свеча на участке дома (там тумана нет)")]
         public bool burnAtHome = false;
-        [Tooltip("ПРОТОТИП, пока нет крафта: дома запас свечей пополняется до стартового")]
-        public bool refillAtHome = true;
+        [Tooltip("Выключено (К20): свечи делаются у камина. Включить — дома запас пополняется до стартового (отладка)")]
+        public bool refillAtHome = false;
         [Tooltip("Где пламя относительно героини, м (вправо, вверх, вперёд)")]
         public Vector3 flameOffset = new Vector3(0.3f, 1.15f, 0.25f);
         [Tooltip("Мерцание света алтарей из сборки зоны: доля яркости (свет свечи и огня-префаба мерцает по FxLight3D в префабе)")]
@@ -153,14 +153,37 @@ namespace StealthCastle.Isometric3D.World
         [Min(0f)] public float fireCooldown = 0.6f;
         [Tooltip("Скорость искры, м/с")]
         [Min(0.1f)] public float fireSpeed = 14f;
-        [Tooltip("Дальность, м")]
-        [Min(0.5f)] public float fireRange = 11f;
-        [Tooltip("Радиус попадания, м")]
+        [Tooltip("Предел полёта, м, на всякий случай: обычно искра гаснет раньше — о преграду или за краем экрана (fireScreenMargin)")]
+        [Min(0.5f)] public float fireRange = 40f;
+        [Tooltip("Искра гаснет (со вспышкой), когда вылетела за край экрана дальше этой доли его ширины/высоты. 0 — ровно на краю")]
+        [Min(0f)] public float fireScreenMargin = 0f;
+        [Tooltip("Радиус попадания, м: в морока, алтарь, маяк, очаг")]
         [Min(0.05f)] public float fireHitRadius = 0.45f;
-        [Tooltip("Высота полёта над землёй у героини, м")]
-        [Min(0f)] public float fireHeight = 1.1f;
+        [Tooltip("Искра гаснет о преграду (стена, столб, мебель), только если та ближе этого к её центру, м. Уже радиуса попадания: в тесном доме широкая искра гасла о кресло у огня раньше очага")]
+        [Min(0.01f)] public float fireObstacleRadius = 0.2f;
+        [Tooltip("Высота полёта над ступнями героини, м (уровень пояса); искра летит на ней параллельно земле")]
+        [Min(0f)] public float fireHeight = 0.9f;
         [Tooltip("Искра появляется впереди героини на столько, м")]
         [Min(0f)] public float fireSpawnAhead = 0.4f;
+        [Tooltip("При запуске героиня сразу поворачивается к цели и смотрит так столько секунд, даже на ходу (как в Diablo/Hades). 0 — только мгновенный поворот")]
+        [Min(0f)] public float fireFaceSeconds = 0.3f;
+        [Tooltip("Липкость прицела, м: курсор не на цели, но цель (морок, маяк, очаг, алтарь) ближе этого к точке на земле — искра летит в неё. 0 — выключено. Велико — искра «сама» выбирает цель, пропадает точность")]
+        [Min(0f)] public float fireAimStickRadius = 0.5f;
+        [Tooltip("Длина луча из камеры через курсор, м (точка даров — искры и корней)")]
+        [Min(1f)] public float cursorRayDistance = 200f;
+
+        [Header("Дар Земля: корни держат (К9, ЛКМ)")]
+        [Tooltip("Цена корней, маны (дороже искры)")]
+        [Min(0f)] public float earthRootsCost = 15f;
+        [Tooltip("Перезарядка, с")]
+        [Min(0f)] public float earthRootsCooldown = 1f;
+        [Tooltip("Дальность от героини до точки под курсором, м")]
+        [Min(0.5f)] public float earthRange = 11f;
+        [Tooltip("Радиус круга корней, м")]
+        [Min(0.1f)] public float earthRootsRadius = 2.5f;
+        [Tooltip("Сколько секунд корни держат морока (хватает на 2–3 искры)")]
+        [Min(0f)] public float earthRootsHold = 4f;
+        // Вид корней — префаб FxLibrary3D.earthRoots (визуал)
         // Вид искры (ядро, пламя, угольки, шлейф, свет, вспышка попадания) — префаб FX_FireSpark (Assets/Prefabs/Isometric3D/FX)
 
         private static WitchcraftProfile3D active;

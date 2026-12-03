@@ -109,3 +109,6 @@ InitTestScene*.unity*
 # Сырьё генератора, промежуточные рендеры и сравнения лежат только локально; история git — бэкап.
 /ArtSource/
 /Backups/
+
+# Editor slot lock (shared Unity editor)
+/.claude/editor_slot.txt

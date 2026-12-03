@@ -17,7 +17,7 @@ namespace StealthCastle.Isometric3D.World
     [DefaultExecutionOrder(-200)]
     public class GameSession3D : MonoBehaviour
     {
-        private const int SaveVersion = 3;
+        private const int SaveVersion = 6; // v6 (2026-12-02): пролог; старые сохранения — пролог пройден
 
 
         private static GameSession3D instance;
@@ -59,8 +59,183 @@ namespace StealthCastle.Isometric3D.World
             Core.Telemetry3D.Event("keeper_saved").Int("count", KeepersSaved).Num("fog", Fog3D.Global).Send();
             SaveSoon();
         }
-        public int[] Carried { get; private set; } = new int[Resources3D.Count];
-        public int[] Stash { get; private set; } = new int[Resources3D.Count];
+        // --- Ход игры: флаги и счётчики (К1, v4) ---------------------------------------------
+        // Ключи — SliceKeys3D. «Морок забирает» их не трогает: задания продолжаются с того же шага
+        private readonly HashSet<string> flags = new HashSet<string>();
+        private readonly Dictionary<string, int> counters = new Dictionary<string, int>();
+        private readonly List<string> gifts = new List<string>();
+        /// <summary>Флаг или счётчик изменился (строка задания, реплики, предметы мира)</summary>
+        public event Action ProgressChanged;
+
+        public bool HasFlag(string key) => !string.IsNullOrEmpty(key) && flags.Contains(key);
+        public IEnumerable<string> Flags => flags;
+
+        public void SetFlag(string key, bool on = true)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            if (on ? !flags.Add(key) : !flags.Remove(key)) return;
+            Core.Telemetry3D.Event("flag").Str("key", key).Bool("on", on).Send();
+            Progress();
+        }
+
+        public int GetCounter(string key) => !string.IsNullOrEmpty(key) && counters.TryGetValue(key, out int n) ? n : 0;
+        public IEnumerable<KeyValuePair<string, int>> Counters => counters;
+
+        public void SetCounter(string key, int value)
+        {
+            if (string.IsNullOrEmpty(key) || GetCounter(key) == value) return;
+            counters[key] = value;
+            Core.Telemetry3D.Event("counter").Str("key", key).Int("value", value).Send();
+            Progress();
+        }
+
+        public int AddCounter(string key, int delta = 1)
+        {
+            SetCounter(key, GetCounter(key) + delta);
+            return GetCounter(key);
+        }
+
+        // Дары (К11): какие есть и активный; реестр даров и их применение — этап 4
+        public IReadOnlyList<string> Gifts => gifts;
+        public string ActiveGift { get; private set; }
+        public bool HasGift(string id) => gifts.Contains(id);
+
+        public void GiveGift(string id)
+        {
+            if (string.IsNullOrEmpty(id) || gifts.Contains(id)) return;
+            gifts.Add(id);
+            PreviousGift = ActiveGift;
+            ActiveGift = id; // Новый дар сразу в руке: им пользуются на обратном пути (02 §14, шаг 8)
+            Core.Telemetry3D.Event("gift_get").Str("gift", id).Send();
+            Progress();
+        }
+
+        /// <summary>Дар, который был активным до текущего (короткое Q, К11); не сохраняется</summary>
+        public string PreviousGift { get; private set; }
+
+        public void SetActiveGift(string id)
+        {
+            if (!gifts.Contains(id) || ActiveGift == id) return;
+            PreviousGift = ActiveGift;
+            ActiveGift = id;
+            Core.Telemetry3D.Event("gift_select").Str("gift", id).Send();
+            Progress();
+        }
+
+        /// <summary>Без пролога — стартовые дары из GiftsProfile3D (Огонь), если даров нет совсем. С прологом Огонь даёт ниша камина (К25)</summary>
+        private void EnsureStartGifts()
+        {
+            if (gifts.Count > 0 || SliceProfile3D.Default.prologue.enabled) return;
+            foreach (var id in GiftsProfile3D.Default.startGifts)
+                if (!string.IsNullOrEmpty(id) && !gifts.Contains(id)) gifts.Add(id);
+            if (ActiveGift == null && gifts.Count > 0) ActiveGift = gifts[0];
+        }
+
+        /// <summary>Пролог пройден (пропуск F1 — К27; сохранения до v6): флаги шагов, дар Огонь; свечи Рябины — по запросу</summary>
+        public void MarkPrologueDone(bool giveCandles)
+        {
+            foreach (var f in SliceKeys3D.PrologueAll) flags.Add(f);
+            var p = SliceProfile3D.Default.prologue;
+            if (!string.IsNullOrEmpty(p.giftId) && !gifts.Contains(p.giftId))
+            {
+                gifts.Add(p.giftId);
+                if (ActiveGift == null) ActiveGift = p.giftId;
+            }
+            if (giveCandles) AddPrologueCandles();
+            Core.Telemetry3D.Event("prologue_marked_done").Bool("candles", giveCandles).Send();
+            Progress();
+        }
+
+        /// <summary>Рябина отдаёт свои свечи (конец пролога, К26)</summary>
+        public void AddPrologueCandles()
+        {
+            FitCandleStock();
+            var p = SliceProfile3D.Default.prologue;
+            for (int i = 0; i < CandleStock.Length; i++) CandleStock[i] += p.StartCandles(i);
+            SaveSoon();
+        }
+
+        /// <summary>Часы стоят: идёт пролог в своей сцене (SliceProfile3D.prologue.pauseClock)</summary>
+        public bool ClockStopped
+        {
+            get
+            {
+                var p = SliceProfile3D.Default.prologue;
+                return p.pauseClock && SliceProfile3D.PrologueRunning(this)
+                       && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == p.scene;
+            }
+        }
+
+        private void Progress()
+        {
+            ProgressChanged?.Invoke();
+            SaveSoon();
+        }
+
+        // --- Узелок с добычей (К13): один на весь мир --------------------------------------
+        public string BundleScene { get; private set; }
+        public Vector3 BundlePosition { get; private set; }
+        private int[] bundleItems;
+        public bool HasBundle => !string.IsNullOrEmpty(BundleScene);
+
+        /// <summary>«Морок забирает»: старый узелок пропадает; несённое (если есть) ложится новым узелком в точке</summary>
+        public void DropBundle(string scene, Vector3 at, int[] items)
+        {
+            if (HasBundle) Core.Telemetry3D.Event("bundle_lost").Str("scene", BundleScene).At(BundlePosition).Send();
+            BundleScene = null;
+            bundleItems = null;
+            int total = 0;
+            if (items != null) foreach (var n in items) total += n;
+            if (total > 0)
+            {
+                BundleScene = scene;
+                BundlePosition = at;
+                bundleItems = (int[])items.Clone();
+                Core.Telemetry3D.Event("bundle_drop").Str("scene", scene).Int("count", total).At(at).Send();
+            }
+            SaveSoon();
+        }
+
+        /// <summary>Подобрать узелок: добыча — в сумку, сколько влезет. true — забран целиком (не влезшее остаётся в узелке)</summary>
+        public bool TakeBundle()
+        {
+            if (!HasBundle) return true;
+            int total = 0, left = 0;
+            for (int i = 0; i < bundleItems.Length; i++)
+            {
+                int put = Bag.Add(i, bundleItems[i]);
+                total += put;
+                bundleItems[i] -= put;
+                left += bundleItems[i];
+            }
+            Core.Telemetry3D.Event("bundle_take").Int("count", total).Int("left", left).At(BundlePosition).Send();
+            if (left == 0) { BundleScene = null; bundleItems = null; }
+            SaveSoon();
+            return left == 0;
+        }
+
+        // --- Сумка и сундук (К18, К19): ячейки со стопками, числа — ResourcesProfile3D ---------
+        private SlotStore3D bag, chest;
+        /// <summary>Сумка героини: «морок забирает» → всё содержимое ложится узелком</summary>
+        public SlotStore3D Bag => bag ??= NewStore(true);
+        /// <summary>Сундук дома: в безопасности</summary>
+        public SlotStore3D Chest => chest ??= NewStore(false);
+
+        private SlotStore3D NewStore(bool isBag)
+        {
+            var p = ResourcesProfile3D.Default;
+            var store = isBag ? new SlotStore3D(p.bagSlots, p.bagStack) : new SlotStore3D(p.chestSlots, p.chestStack);
+            store.Changed += SaveSoon;
+            return store;
+        }
+
+        /// <summary>Профиль поменяли (число ячеек, предел) — хранилища подстраиваются, лишнее не пропадает</summary>
+        public void FitStores()
+        {
+            var p = ResourcesProfile3D.Default;
+            Bag.Fit(p.bagSlots, p.bagStack);
+            Chest.Fit(p.chestSlots, p.chestStack);
+        }
 
         // --- Свечи и алтари (2026-11-26) ---
         /// <summary>Запас свечей по видам (WitchcraftProfile3D.tiers)</summary>
@@ -156,7 +331,7 @@ namespace StealthCastle.Isometric3D.World
         private void Update()
         {
             // Время суток идёт только в игре: на экране поимки (timeScale 0) часы стоят сами
-            Elapsed += Time.deltaTime * ClockSpeed;
+            if (!ClockStopped) Elapsed += Time.deltaTime * ClockSpeed;
             if (Elapsed >= PhaseLength) SetNight(!IsNight, DayNight3D.Source.Timer);
 
             saveTimer += Time.unscaledDeltaTime;
@@ -318,8 +493,10 @@ namespace StealthCastle.Isometric3D.World
             public bool night;
             public float elapsed;
             public float mana = -1f;
-            public int[] carried;
-            public int[] stash;
+            public int[] carried;   // до v5: несённое по видам (читается для миграции)
+            public int[] stash;     // до v5: сундук по видам
+            public List<string> bag;   // v5: ячейки сумки «вид|число»
+            public List<string> chest; // v5: ячейки сундука
             public int keepersSaved;
             public List<string> collected = new List<string>(); // «сцена/имя|1» — ночной, «|0» — дневной
             public int[] candleStock;
@@ -327,6 +504,14 @@ namespace StealthCastle.Isometric3D.World
             public float candleLeft;
             public bool candleLit;
             public List<string> altars = new List<string>(); // «сцена/имя|вид|осталось|горит»
+            // v4 (2026-11-30): ход игры
+            public List<string> flags = new List<string>();
+            public List<string> counters = new List<string>(); // «ключ|число»
+            public List<string> gifts = new List<string>();
+            public string activeGift;
+            public string bundleScene;   // Узелок (К13): сцена, точка, добыча
+            public Vector3 bundlePos;
+            public int[] bundleItems;
         }
 
         /// <summary>
@@ -355,8 +540,8 @@ namespace StealthCastle.Isometric3D.World
                     night = IsNight,
                     elapsed = Elapsed,
                     mana = Mana,
-                    carried = (int[])Carried.Clone(),
-                    stash = (int[])Stash.Clone(),
+                    bag = Bag.Save(),
+                    chest = Chest.Save(),
                     keepersSaved = KeepersSaved,
                     candleStock = (int[])CandleStock.Clone(),
                     candleTier = CandleTier,
@@ -366,6 +551,13 @@ namespace StealthCastle.Isometric3D.World
                 foreach (var pair in altars)
                     data.altars.Add($"{pair.Key}|{pair.Value.tier}|{pair.Value.left.ToString(System.Globalization.CultureInfo.InvariantCulture)}|{(pair.Value.lit ? 1 : 0)}");
                 foreach (var pair in collected) data.collected.Add(pair.Key + (pair.Value ? "|1" : "|0"));
+                data.flags.AddRange(flags);
+                foreach (var pair in counters) data.counters.Add($"{pair.Key}|{pair.Value}");
+                data.gifts.AddRange(gifts);
+                data.activeGift = ActiveGift;
+                data.bundleScene = BundleScene;
+                data.bundlePos = BundlePosition;
+                data.bundleItems = bundleItems != null ? (int[])bundleItems.Clone() : null;
                 File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception e)
@@ -396,8 +588,17 @@ namespace StealthCastle.Isometric3D.World
             IsNight = data.night;
             Elapsed = Mathf.Clamp(data.elapsed, 0f, Mathf.Max(0f, PhaseLength - 1f));
             if (data.mana >= 0f) Mana = Mathf.Min(data.mana, Core.BalanceProfile3D.Active.manaMax);
-            Copy(data.carried, Carried);
-            Copy(data.stash, Stash); // v2 хранил 4 ресурса (4-й — «Светлячки»): лишний индекс отбрасывается
+            if (data.version >= 5)
+            {
+                Bag.Load(data.bag, KeepKind);
+                Chest.Load(data.chest, KeepKind);
+            }
+            else
+            {
+                // До v5 — массивы по видам: раскладываем в ячейки. Лунник (2) убран — отбрасывается; v2 хранил 4-й вид — тоже
+                MigrateCounts(data.carried, Bag);
+                MigrateCounts(data.stash, Chest);
+            }
             // v3: spiritsSaved → keepersSaved
             KeepersSaved = Mathf.Max(0, legacy != null ? legacy.spiritsSaved : data.keepersSaved);
             if (data.candleStock != null && data.candleStock.Length > 0)
@@ -421,6 +622,26 @@ namespace StealthCastle.Isometric3D.World
                 int bar = entry.LastIndexOf('|');
                 if (bar > 0) collected[entry.Substring(0, bar)] = entry.EndsWith("|1");
             }
+            // v4: ход игры. В v3 и раньше полей нет — списки пустые, задания начинаются с начала
+            foreach (var key in data.flags ?? new List<string>())
+                if (!string.IsNullOrEmpty(key)) flags.Add(key);
+            foreach (var entry in data.counters ?? new List<string>())
+            {
+                int bar = entry.LastIndexOf('|');
+                if (bar > 0 && int.TryParse(entry.Substring(bar + 1), out int n)) counters[entry.Substring(0, bar)] = n;
+            }
+            foreach (var id in data.gifts ?? new List<string>())
+                if (!string.IsNullOrEmpty(id) && !gifts.Contains(id)) gifts.Add(id);
+            ActiveGift = gifts.Contains(data.activeGift) ? data.activeGift : gifts.Count > 0 ? gifts[0] : null;
+            EnsureStartGifts(); // v3 и раньше: даров в сохранении нет
+            if (data.version < 6) MarkPrologueDone(false); // До пролога: игрок уже с Огнём и свечами — пролог не начинаем
+            if (!string.IsNullOrEmpty(data.bundleScene) && data.bundleItems != null)
+            {
+                BundleScene = data.bundleScene;
+                BundlePosition = data.bundlePos;
+                bundleItems = new int[Resources3D.Count];
+                Copy(data.bundleItems, bundleItems);
+            }
             Debug.Log($"[GameSession3D] Loaded v{data.version}: day {Day}, {(IsNight ? "night" : "day")}, saved {data.savedAt}");
         }
 
@@ -442,15 +663,34 @@ namespace StealthCastle.Isometric3D.World
             Elapsed = 0f;
             ClockSpeed = 1f;
             Mana = Core.BalanceProfile3D.Active.manaMax;
-            Carried = new int[Resources3D.Count];
-            Stash = new int[Resources3D.Count];
+            Bag.Clear();
+            Chest.Clear();
+            FitStores();
             KeepersSaved = 0;
             collected.Clear();
-            CandleStock = StartStock();
+            // С прологом свечей нет: первую делают у камина, остальные отдаёт Рябина (К26)
+            CandleStock = SliceProfile3D.Default.prologue.enabled ? new int[WitchcraftProfile3D.Default.tiers.Length] : StartStock();
             CandleTier = -1;
             CandleLeft = 0f;
             CandleLit = false;
             altars.Clear();
+            flags.Clear();
+            counters.Clear();
+            gifts.Clear();
+            ActiveGift = null;
+            PreviousGift = null;
+            EnsureStartGifts();
+            BundleScene = null;
+            bundleItems = null;
+        }
+
+        private static bool KeepKind(int kind) => kind < Resources3D.Count && !Resources3D.Removed((ResourceKind3D)kind);
+
+        private static void MigrateCounts(int[] counts, SlotStore3D into)
+        {
+            if (counts == null) return;
+            for (int i = 0; i < counts.Length && i < 2; i++) // До v5 были только травы (0) и грибы (1); 2 — лунник, 3 — «Светлячки»
+                if (counts[i] > 0) into.Add(i, counts[i]);
         }
 
         private static void Copy(int[] from, int[] to)

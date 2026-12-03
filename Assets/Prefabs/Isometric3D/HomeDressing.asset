@@ -56,8 +56,8 @@ MonoBehaviour:
     hide: []
     keepCollider: 1
     fromScene: 1
-    scenePosition: {x: 0.71058726, y: 0.45, z: 5.5376663}
-    sceneEuler: {x: 0, y: 213.95067, z: 0}
+    scenePosition: {x: 2.99, y: 0.45, z: 6.14}
+    sceneEuler: {x: -0, y: 63.950626, z: 0}
     sceneScale: {x: 1, y: 1, z: 1}
     removedInScene: 0
     placedOnce: 1

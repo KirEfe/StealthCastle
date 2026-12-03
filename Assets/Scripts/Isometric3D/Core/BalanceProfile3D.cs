@@ -22,6 +22,7 @@ namespace StealthCastle.Isometric3D.Core
         [Tooltip("Радиус шума крадучись, м")] public float noiseSlow = 0.5f;
         [Tooltip("Радиус шума шага, м")] public float noiseWalk = 3.5f;
         [Tooltip("Радиус шума бега, м")] public float noiseRun = 6.5f;
+        [Tooltip("Показывать кольцо шума вокруг героини (отладка). Шум считается всегда (К12: с экрана убрано)")] public bool showNoiseRing = false;
 
         [Header("Рельеф (L10): ходьба по склонам")]
         [Tooltip("Круче — стена: вдоль склона скользим, вверх и вниз не идём (правило К3), °")] public float maxWalkSlope = 30f;

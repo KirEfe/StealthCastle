@@ -11,6 +11,18 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Уже развеян (ещё дымится или исчез)</summary>
         public bool Dispelled { get; protected set; }
 
+        private float heldUntil = -1f;
+        /// <summary>Держат корни (дар Земля, К9): не двигается и не бросается; искра развеивает как обычно</summary>
+        public bool Held => Time.time < heldUntil;
+
+        /// <summary>Корни схватили на seconds секунд. false — уже развеян</summary>
+        public virtual bool Hold(float seconds)
+        {
+            if (Dispelled) return false;
+            heldUntil = Mathf.Max(heldUntil, Time.time + seconds);
+            return true;
+        }
+
         /// <summary>Попала искра: развеять. false — не берёт (уже развеян)</summary>
         public abstract bool Dispel(string by);
 

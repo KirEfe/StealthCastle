@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace StealthCastle.Isometric3D.EditorTools
 {
+    // ЗАМОРОЖЕННЫЙ ЧЕРТЁЖ (решение автора 2026-11-30): числа не переносятся в ассеты — Home канон и правится руками, см. docs/08_TECH §6
     /// <summary>
     /// L9.3: дом v5 — дом в пне (HOUSE_STUMP_BRIEF.md; LEVEL_DESIGN_RULES.md, «Дом v5»; схема Concepts/LevelDesign/Home_plan_v5.svg).
     /// Полый пень Ø 12 м: круглая комната Ø 10 м, пол +0,45 м (3 ступени крыльца), стена — 24 сегмента дуги по 15° (внутри — обшивка,

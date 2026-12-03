@@ -83,6 +83,8 @@ namespace StealthCastle.Isometric3D.World
             {
                 Aggro = true;
                 Core.Telemetry3D.Event("morok_notice").Str("who", "anchutka").Int("count", imps.Count).At(heroPos).Send();
+                // Голос стаи со своей стороны (К12): туман его не глушит — игрок слышит угрозу раньше, чем видит
+                FxLibrary3D.Spawn(FxLibrary3D.Default.anchutkaVoice, "голос стаи", transform, Vector3.up, Quaternion.identity);
             }
             if (!Aggro) return;
 
@@ -92,12 +94,19 @@ namespace StealthCastle.Isometric3D.World
             foreach (var imp in imps) if (imp.Attacking) attacking++;
             if (attacking >= p.maxAttackers) return;
             var ready = new List<Anchutka3D>();
-            foreach (var imp in imps) if (imp.CanAttack) ready.Add(imp);
+            var cam = p.dashOnlyOnScreen ? Camera.main : null;
+            foreach (var imp in imps) if (imp.CanAttack && (cam == null || OnScreen(cam, imp.transform.position, p.onScreenMargin))) ready.Add(imp);
             if (ready.Count == 0) return;
             ready[Random.Range(0, ready.Count)].BeginAttack();
             var candle = Candle3D.Current;
             float slow = candle != null && candle.Burning ? p.lightAttackSlowdown : 1f;
             attackTimer = Random.Range(p.attackInterval.x, p.attackInterval.y) * slow;
+        }
+
+        private static bool OnScreen(Camera cam, Vector3 at, float margin)
+        {
+            var v = cam.WorldToViewportPoint(at);
+            return v.z > 0f && v.x >= margin && v.x <= 1f - margin && v.y >= margin && v.y <= 1f - margin;
         }
 
         private float Nearest(Vector3 heroPos)

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b74f968210b4e4845a5054ff6f60b7b3, type: 3}
+  m_Name: ResourcesProfile3D
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.ResourcesProfile3D
+  kinds:
+  - note: "0 \u0422\u0440\u0430\u0432\u044B"
+    nameKey: res.herb
+    portion: 2
+  - note: "1 \u0413\u0440\u0438\u0431\u044B"
+    nameKey: res.mushroom
+    portion: 2
+  - note: "2 \u2014 \u043B\u0443\u043D\u043D\u0438\u043A, \u0443\u0431\u0440\u0430\u043D"
+    nameKey: 
+    portion: 1
+  - note: "3 \u0412\u043E\u0441\u043A (\u0434\u0438\u043A\u0438\u0435 \u0441\u043E\u0442\u044B;
+      \u0443\u043B\u0435\u0439 \u2014 \u0441\u0432\u043E\u044F \u043F\u043E\u0440\u0446\u0438\u044F
+      \u0432 \u0442\u043E\u0447\u043A\u0435)"
+    nameKey: res.wax
+    portion: 3
+  - note: "4 \u041A\u0440\u0430\u043F\u0438\u0432\u0430"
+    nameKey: res.nettle
+    portion: 2
+  - note: "5 \u0414\u0435\u0440\u0435\u0432\u043E"
+    nameKey: res.wood
+    portion: 2
+  - note: "6 \u0421\u043C\u043E\u043B\u0430"
+    nameKey: res.resin
+    portion: 1
+  - note: "7 \u042F\u0433\u043E\u0434\u044B"
+    nameKey: res.berry
+    portion: 3
+  - note: "8 \u0411\u0435\u0440\u0435\u0441\u0442\u0430"
+    nameKey: res.birchbark
+    portion: 1
+  - note: "9 \u0413\u043B\u0438\u043D\u0430"
+    nameKey: res.clay
+    portion: 2
+  bagSlots: 6
+  bagStack: 10
+  chestSlots: 24
+  chestStack: 40
+  candleWax: 2
+  candleNettle: 1
+  candleTier: 0
+  hivePortion: 2
+  gatherRadius: 1.6
+  gatherPromptKey: prompt.gather
+  bagFullKey: ui.bag.full
+  bagTitleKey: ui.bag.title
+  chestTitleKey: ui.chest.title
+  depositAllKey: ui.chest.deposit_all
+  discardKey: ui.bag.discard
+  hearthPromptKey: prompt.hearth.candle
+  hearthMadeKey: rjabina.hearth.made
+  hearthNothingKey: rjabina.hearth.nothing
+  chestPromptKey: prompt.chest.open

@@ -48,6 +48,13 @@ namespace StealthCastle.Isometric3D.World
             // Свеча, огненная искра и алтари (2026-11-26) — только в игре, сцены не пересобираем
             if (GetComponent<Candle3D>() == null) gameObject.AddComponent<Candle3D>();
             if (GetComponent<FireSpell3D>() == null) gameObject.AddComponent<FireSpell3D>();
+            if (GetComponent<EarthGift3D>() == null) gameObject.AddComponent<EarthGift3D>(); // Дар Земля (К9)
+            if (GetComponent<Gifts3D>() == null) gameObject.AddComponent<Gifts3D>();         // Активный дар, Q и колесо (К11)
+            if (GetComponent<SliceHud3D>() == null) gameObject.AddComponent<SliceHud3D>(); // Временный вывод среза (строка задания, реплики)
+            if (GetComponent<UI.Hud3D>() == null) gameObject.AddComponent<UI.Hud3D>();       // HUD на префабах: подсказка, медальон, карточка страницы
+            if (GetComponent<InteractGlint3D>() == null) gameObject.AddComponent<InteractGlint3D>(); // Подсветка предмета с подсказкой
+            SliceProfile3D.Bind(gameObject.scene); // Срез: говорящие и Хранители на метках по именам из профиля
+            Bundle3D.SpawnIfHere(gameObject.scene); // Узелок с добычей, если лежит в этой сцене (К13)
             foreach (var marker in FindObjectsByType<LevelMarker3D>(FindObjectsSortMode.None))
                 if (marker.kind == LevelMarker3D.Kind.Altar && marker.GetComponent<Altar3D>() == null) marker.gameObject.AddComponent<Altar3D>();
             player = FindFirstObjectByType<Player.PlayerController3D>();
@@ -69,6 +76,7 @@ namespace StealthCastle.Isometric3D.World
         {
             // Пришла через калитку — к её метке; иначе — обычная точка старта сцены
             var spawnName = GameSession3D.Instance.TakePendingSpawn();
+            if (string.IsNullOrEmpty(spawnName)) spawnName = Prologue3D.NewGameSpawn(gameObject.scene.name); // Новая игра — у калитки двора (К21)
             var spawnPoint = playerSpawn;
             if (!string.IsNullOrEmpty(spawnName))
             {
@@ -114,7 +122,7 @@ namespace StealthCastle.Isometric3D.World
                     dayNight.SetNight(!wasNight, DayNight3D.Source.Sleep);
                     Mana3D.Current?.RestoreFull(); // Сон восстанавливает ману
                 },
-                () => wasNight ? $"Утро. День {dayNight.Day}" : $"Стемнело. Ночь {dayNight.Day}"));
+                () => DialogueSet3D.Text(wasNight ? "fade.sleep.morning" : "fade.sleep.night", dayNight.Day)));
         }
 
         /// <summary>
@@ -126,8 +134,17 @@ namespace StealthCastle.Isometric3D.World
             if (Busy || IsSafe(PlayerPosition)) return;
             Core.Telemetry3D.Event("morok_took").Str("phase", dayNight != null && dayNight.IsNight ? "night" : "day")
                 .Int("day", dayNight != null ? dayNight.Day : 0).At(PlayerPosition).Send();
+            // Строки затемнения — через перевод строки; третья (про узелок) — только если сумка не была пуста (03 §5)
+            bool carried = GameSession3D.Instance.Bag.Total > 0;
             System.Func<string> message = () =>
-                $"Туман забрал все силы…\nСветлячок вывел тебя домой. Утро, день {(dayNight != null ? dayNight.Day : 1)}.\nВсё, что несла, потеряно";
+            {
+                var lines = DialogueSet3D.Text("fade.morok_takes", dayNight != null ? dayNight.Day : 1).Split('\n');
+                return string.Join("\n", lines, 0, carried ? lines.Length : Mathf.Min(lines.Length, 2));
+            };
+            // Узелок (К13): несённое ложится на ближайшее проходимое место там, где забрал морок; старый пропадает
+            var at = PlayerPosition;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, SliceProfile3D.Default.bundleSnapRadius, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            GameSession3D.Instance.DropBundle(gameObject.scene.name, at, GameSession3D.Instance.Bag.ToCounts(Resources3D.Count));
             LoseAndWakeHome(message, "morok");
         }
 
@@ -184,6 +201,42 @@ namespace StealthCastle.Isometric3D.World
             fade = 0f;
             player?.SetInputEnabled(true);
             Busy = false;
+        }
+
+        /// <summary>
+        /// Перенести героиню в точку в затемнении (кружение Лешего): темнеет → перенос, поворот как у точки, камера на месте →
+        /// пауза → светлеет → atLight. Часы и свет суток не трогаем
+        /// </summary>
+        public void FadeMove(Transform point, float fadeSeconds, float holdSeconds, System.Action atLight)
+        {
+            if (Busy || point == null) return;
+            StartCoroutine(FadeMoveRoutine(point, fadeSeconds, holdSeconds, atLight));
+        }
+
+        private System.Collections.IEnumerator FadeMoveRoutine(Transform point, float fadeSeconds, float holdSeconds, System.Action atLight)
+        {
+            Busy = true;
+            player?.SetInputEnabled(false);
+            for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                fade = t / fadeSeconds;
+                yield return null;
+            }
+            fade = 1f;
+            MovePlayer(point);
+            if (player != null) player.transform.rotation = Quaternion.Euler(0f, point.eulerAngles.y, 0f);
+            yield return null; // Тело встало на новое место — камера следом
+            FindFirstObjectByType<Core.CameraSystem3D>()?.SnapToTarget();
+            for (float t = 0f; t < holdSeconds; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                fade = 1f - t / fadeSeconds;
+                yield return null;
+            }
+            fade = 0f;
+            player?.SetInputEnabled(true);
+            Busy = false;
+            atLight?.Invoke();
         }
 
         private void MovePlayer(Transform point)

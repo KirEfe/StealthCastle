@@ -164,7 +164,7 @@ namespace StealthCastle.Isometric3D.EditorTools
 
         /// <summary>
         /// Снимок мебели в служебной сцене (открытые сцены не трогаются): рядом — старая версия &lt;Имя&gt;_Hunyuan, если есть.
-        /// Два кадра: крупно и с расстояния игровой камеры. Картинки — в ArtSource/Generated/Props/_furniture_&lt;Имя&gt;_*.png
+        /// Два кадра: крупно и с расстояния игровой камеры. Картинки — в Concepts/Props/_previews/_furniture_&lt;Имя&gt;_*.png
         /// </summary>
         [MenuItem("StealthCastle/3D/Props/Preview Furniture (Blender)")]
         public static void PreviewMenu()
@@ -228,7 +228,8 @@ namespace StealthCastle.Isometric3D.EditorTools
                 var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
                 RenderTexture.active = null; cam.targetTexture = null; Object.DestroyImmediate(rt);
-                string file = $"ArtSource/Generated/Props/_furniture_{name}_{tag}.png";
+                string file = $"Concepts/Props/_previews/_furniture_{name}_{tag}.png"; // ArtSource/Generated удалён при чистке
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
                 System.IO.File.WriteAllBytes(file, tex.EncodeToPNG());
                 Object.DestroyImmediate(tex);
                 shots.Add(file);

@@ -86,6 +86,7 @@ namespace StealthCastle.Isometric3D.Player
         private void UpdateRing(PlayerController3D.MoveMode mode)
         {
             if (ring == null) return;
+            if (!Core.BalanceProfile3D.Active.showNoiseRing) { ring.enabled = false; return; }
             // Радиус плавно догоняет текущий: смена шага видна как рост или сжатие кольца
             shownRadius = Mathf.MoveTowards(shownRadius, CurrentRadius, look.radiusSpeed * Time.deltaTime);
             bool visible = shownRadius > 0.05f;

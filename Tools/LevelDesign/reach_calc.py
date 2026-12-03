@@ -76,6 +76,47 @@ def main(path):
             cells.append(f"{s:.0f} {'✓' if s <= n0 else ('·' if s <= d0 else '✗')}")
         print(f"| {p['id']} | {short(p['label'])} | " + " | ".join(cells) + " |")
 
+    if cfg.get("sorties"):
+        sorties(cfg, pois, tuple(z["home"]["gate"]), walk, mana, day, fog["nightMultiplier"], fog["savedSpiritFactor"])
+
+
+def sorties(cfg, pois, gate, walk, mana_max, day, night_k, saved_k):
+    """Вылазки по маршруту (ЛД9). Маршрут идёт по точкам троп, поэтому множитель тропы свой (route_wiggle).
+    Остановка: "gate", id точки, [x, y] или {"at": …, "work": с на дела, "mana": разовая цена (искры, дары),
+    "refill": алтарь — мана до полной, "saved": Хранитель спасён — дальше туман × savedSpiritFactor}. Касания мороков не учтены: остаток маны — запас на ошибки."""
+    wig = cfg.get("route_wiggle", 1.0)
+
+    def where(s):
+        at = s["at"] if isinstance(s, dict) else s
+        if at == "gate":
+            return gate
+        return tuple(pois[at]["pos"]) if isinstance(at, int) else tuple(at)
+
+    print(f"\n## Вылазки по маршруту (тропа ×{wig}, касания мороков не учтены)\n")
+    print("| Вылазка | путь, с | дела, с | день: мана в конце (минимум) | ночь: мана в конце (минимум) |")
+    print("|---|---|---|---|---|")
+    for so in cfg["sorties"]:
+        stops = so["stops"]
+        walk_s = sum(math.dist(where(a), where(b)) * wig / walk for a, b in zip(stops, stops[1:]))
+        work_s = sum(s.get("work", 0) for s in stops if isinstance(s, dict))
+        cells = []
+        for base in (day, day * night_k):
+            drain = base * (saved_k if so.get("keeper_saved") else 1.0)
+            m = low = mana_max
+            for i, s in enumerate(stops):
+                if i:
+                    m -= math.dist(where(stops[i - 1]), where(s)) * wig / walk * drain
+                    low = min(low, m)
+                if isinstance(s, dict):
+                    m -= s.get("work", 0) * drain + s.get("mana", 0)
+                    low = min(low, m)
+                    if s.get("refill") and m > 0:
+                        m = mana_max
+                    if s.get("saved"):
+                        drain = base * saved_k
+            cells.append(f"{m:.0f} ({low:.0f}) {'✓' if low > 0 else '✗'}")
+        print(f"| {so['name']} | {walk_s:.0f} | {work_s:.0f} | " + " | ".join(cells) + " |")
+
 
 if __name__ == "__main__":
     main(sys.argv[1])
