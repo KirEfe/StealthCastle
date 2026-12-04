@@ -11,6 +11,7 @@ namespace StealthCastle.Isometric3D.World
     {
         private Player.PlayerController3D player;
         private float readyAt;
+        private BridgeSite3D hinted;
         private static readonly Collider[] hits = new Collider[64];
 
         private static WitchcraftProfile3D P => WitchcraftProfile3D.Default;
@@ -18,6 +19,30 @@ namespace StealthCastle.Isometric3D.World
         public float GiftCost => P.earthRootsCost;
 
         private void Start() => player = FindFirstObjectByType<Player.PlayerController3D>();
+
+        /// <summary>Подсказка моста (С7): пока Земля в руке и курсор над местом моста, у корней над оврагом горит Hint</summary>
+        private void Update()
+        {
+            BridgeSite3D aimed = null;
+            var world = World3D.Current;
+            bool blocked = (world != null && world.Busy) || UI.PageCard3D.BlocksInput || InventoryWindow3D.IsOpen;
+            if (player != null && !blocked && GameSession3D.Instance.ActiveGift == GiftId && BridgeSite3D.All.Count > 0)
+            {
+                var at = Target(P);
+                foreach (var site in BridgeSite3D.All)
+                    if (site.CanGrow && site.Covers(at)) { aimed = site; break; }
+            }
+            if (aimed == hinted) return;
+            if (hinted != null) hinted.SetHint(false);
+            hinted = aimed;
+            if (hinted != null) hinted.SetHint(true);
+        }
+
+        private void OnDisable()
+        {
+            if (hinted != null) hinted.SetHint(false);
+            hinted = null;
+        }
 
         public void Cast()
         {
@@ -44,7 +69,9 @@ namespace StealthCastle.Isometric3D.World
                 return;
             }
             readyAt = Time.time + p.earthRootsCooldown;
-            FxLibrary3D.Spawn(lib.earthRoots, "корни", null, at, Quaternion.identity);
+            // Вид снят под earthFxBaseHold / earthFxBaseRadius: другой профиль — темп и размер подгоняются
+            var roots = FxLibrary3D.Spawn(lib.earthRoots, "корни", null, at, Quaternion.identity);
+            FxLibrary3D.Fit(roots, p.earthRootsRadius / p.earthFxBaseRadius, p.earthFxBaseHold / Mathf.Max(0.01f, p.earthRootsHold));
             int held = 0;
             int n = Physics.OverlapSphereNonAlloc(at, p.earthRootsRadius, hits, ~0, QueryTriggerInteraction.Collide);
             var seen = new System.Collections.Generic.HashSet<Morok3D>();
@@ -52,7 +79,9 @@ namespace StealthCastle.Isometric3D.World
             {
                 var morok = hits[i] != null ? hits[i].GetComponentInParent<Morok3D>() : null;
                 if (morok == null || !seen.Add(morok)) continue;
-                if (morok.Hold(p.earthRootsHold)) held++;
+                if (!morok.Hold(p.earthRootsHold)) continue;
+                held++;
+                EarthVine3D.Grab(morok, p.earthRootsHold);
             }
             Core.Telemetry3D.Event("gift_earth_roots").Int("held", held).Num("mana", mana != null ? mana.Value : -1f).At(at).Send();
         }

@@ -45,9 +45,17 @@ def box(bm, center, x, y, z, size, lay=None, tag=0):
     return vs
 
 
+def skirt_top_z():
+    """верх юбки (пояса-ленты) — по самой юбке: юбка из ткани (2026-12-04) сидит выше старой (Spine + 6,5 см)"""
+    s_ = bpy.data.objects.get("Heroine_Lower_Skirt")
+    if s_ is None:
+        return bh("Spine").z + 0.03
+    return max((s_.matrix_world @ v.co).z for v in s_.data.vertices)
+
+
 def build(p=P):
     rest()
-    skirt_top = bh("Spine").z + 0.03
+    skirt_top = skirt_top_z()
     zc = skirt_top - p["center_below_skirt_top"]; z0, z1 = zc - p["width"] / 2, zc + p["width"] / 2
     hips = bh("Hips"); ax = Vector((hips.x, hips.y, 0))
     bvh = outer_bvh()
@@ -156,7 +164,7 @@ def paint():
         me.materials.append(m)
     for f, x in zip(me.polygons, vals):
         f.material_index = x
-    skirt_top = bh("Spine").z + 0.03
+    skirt_top = skirt_top_z()
     zc = skirt_top - P["center_below_skirt_top"]
 
     def col(Pp, N, M):

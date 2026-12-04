@@ -5109,6 +5109,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &120216468
@@ -5408,6 +5409,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &128483196
@@ -5691,6 +5693,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &136640375
@@ -9610,6 +9613,80 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2899828, y: 3.7554765, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &210122843
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 628667443}
+    m_Modifications:
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.8585181
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.63266945
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.0312386
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.98817426
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.12727508
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.0848141
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.010923915
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025368739742076847, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+      propertyPath: m_Name
+      value: OakNotch
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+--- !u!4 &210122844 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6459103863809102383, guid: 0c9251da397735940a76be8440b4424a, type: 3}
+  m_PrefabInstance: {fileID: 210122843}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &213173694
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10613,6 +10690,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &238011953
@@ -10838,6 +10916,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &243150180
@@ -16902,6 +16981,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &400369606
@@ -20842,6 +20922,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &519620931
@@ -25906,7 +25987,8 @@ Transform:
   m_LocalPosition: {x: 78.78, y: 2.71, z: 78.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 210122844}
   m_Father: {fileID: 1270298800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &628667444
@@ -32982,6 +33064,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &758016986
@@ -39577,6 +39660,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &926103923
@@ -42294,6 +42378,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1000760580
@@ -44630,6 +44715,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1038346620
@@ -45148,6 +45234,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1048991510
@@ -45884,6 +45971,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1063671631
@@ -46606,6 +46694,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1077019660
@@ -52878,6 +52967,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1202059301
@@ -54825,6 +54915,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1236820188
@@ -59149,6 +59240,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1325597290
@@ -59202,6 +59294,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1327089064
@@ -60525,6 +60618,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1350550541
@@ -60578,6 +60672,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1351649479
@@ -63010,6 +63105,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1386852851
@@ -65091,6 +65187,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1440264360
@@ -65536,6 +65633,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1449773078
@@ -66241,6 +66339,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1461225988
@@ -66890,6 +66989,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1463950329
@@ -73623,6 +73723,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1614500166
@@ -78133,6 +78234,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1735636714
@@ -79689,6 +79791,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1777578846
@@ -80917,6 +81020,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1817428848
@@ -81598,6 +81702,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1834145025
@@ -82406,6 +82511,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1847682869
@@ -86481,6 +86587,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1936312562
@@ -86754,6 +86861,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1943367323
@@ -86898,6 +87006,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &1945655091
@@ -88916,6 +89025,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &1997763958
@@ -90689,6 +90799,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &2038325687
@@ -91606,6 +91717,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &2057326937
@@ -91659,6 +91771,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &2058702583
@@ -92010,6 +92123,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1 &2068180304
@@ -94835,6 +94949,7 @@ MonoBehaviour:
   pickRadius: 1.1
   pulse: 0.15
   pulseSpeed: 4
+  hive: 0
   portionOverride: 0
   hideWhenEmpty: 1
 --- !u!1001 &2108309974

@@ -1,0 +1,50 @@
+// Леший (02 В1): клипы поднявшегося деда в Leshy.controller (решение автора 2026-12-04: «замени деду анимацию»).
+//   unity command eval --project-path . --result-only "$(cat Tools/Blender/leshy_unity_anim.cs.txt)"
+// Было (от духа-коряги): покой Zombie_Idle_Loop, шаг Zombie_Walk_Fwd_Loop, поиск Idle_No_Loop — голова вниз, сгорблен.
+// Дед двуногий и добрый: покой Idle_Loop, шаг Walk_Loop; поиск тоже Idle_Loop (Idle_No_Loop — жест «нет»,
+// не цикл). Погоня (Jog) не трогается. Сборщик CharacterModels3D для Лешего не запускать — он вернёт Zombie_*.
+// Родные скорости (driver.nativeSpeeds) — по клипу на манекене 1,8 м × рост деда / 1,8, чтобы стопы не скользили.
+// Только вне Play: 2026-12-03 FindAssets/Refresh во время чужого Play уронили редактор
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+const string ctrlPath = "Assets/Art/Characters/Leshy.controller";
+const string prefabPath = "Assets/Prefabs/Isometric3D/Characters/Leshy.prefab";
+const float dadHeight = 2.55f;   // м до кончиков рогов при масштабе ×1,5 (06_ART §5.4)
+const float walkNative = 0.79f, jogNative = 4.8f;   // м/с на манекене 1,8 м (LocomotionLab3D, CharacterModels3D)
+var swap = new System.Collections.Generic.Dictionary<string, string>
+{
+    ["Zombie_Idle_Loop"] = "Idle_Loop",
+    ["Zombie_Walk_Fwd_Loop"] = "Walk_Loop",
+    ["Idle_No_Loop"] = "Idle_Loop",
+};
+var log = new System.Text.StringBuilder();
+var ctrl = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ctrlPath);
+// клипы — из той же библиотеки UAL, что и прежние
+var lib = new System.Collections.Generic.Dictionary<string, UnityEngine.AnimationClip>();
+foreach (var st in ctrl.layers[0].stateMachine.states)
+    if (st.state.motion is UnityEngine.AnimationClip c0)
+        foreach (var a in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(UnityEditor.AssetDatabase.GetAssetPath(c0)))
+            if (a is UnityEngine.AnimationClip ac && !ac.name.StartsWith("__preview__")) lib[ac.name] = ac;
+foreach (var st in ctrl.layers[0].stateMachine.states)
+{
+    var s = st.state;
+    if (!(s.motion is UnityEngine.AnimationClip c) || !swap.TryGetValue(c.name, out var to)) { log.Append($"keep {s.name}: {s.motion?.name}\n"); continue; }
+    if (!lib.TryGetValue(to, out var clip)) { log.Append($"NO CLIP {to}\n"); continue; }
+    log.Append($"{s.name}: {c.name} -> {to}\n");
+    s.motion = clip;
+    s.name = c.name == "Idle_No_Loop" ? to + "_Search" : to + (s.name.EndsWith("_2") ? "_2" : "");   // имена — для глаз; переключает параметр State
+}
+UnityEditor.EditorUtility.SetDirty(ctrl);
+float k = dadHeight / 1.8f;
+using (var scope = new UnityEditor.PrefabUtility.EditPrefabContentsScope(prefabPath))
+{
+    var drv = scope.prefabContentsRoot.GetComponentInChildren<StealthCastle.Isometric3D.Player.CharacterAnimDriver3D>(true);
+    var so = new UnityEditor.SerializedObject(drv);
+    var ns = so.FindProperty("nativeSpeeds");
+    void Set(int i, float v) { log.Append($"native[{i}] {ns.GetArrayElementAtIndex(i).floatValue:0.00} -> {v:0.00}\n"); ns.GetArrayElementAtIndex(i).floatValue = v; }
+    Set(StealthCastle.Isometric3D.Player.CharacterAnimDriver3D.Walk, walkNative * k);
+    Set(StealthCastle.Isometric3D.Player.CharacterAnimDriver3D.PatrolWalk, walkNative * k);
+    Set(StealthCastle.Isometric3D.Player.CharacterAnimDriver3D.Run, jogNative * k);
+    so.ApplyModifiedPropertiesWithoutUndo();
+}
+UnityEditor.AssetDatabase.SaveAssets();
+return log.ToString();

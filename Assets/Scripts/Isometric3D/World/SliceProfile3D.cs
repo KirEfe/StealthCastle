@@ -63,7 +63,7 @@ namespace StealthCastle.Isometric3D.World
             public string heapChild = "Heap";
             public string risenChild = "Risen";
             [Header("Вид состояний (если дочерних нет — ставим префабы)")]
-            [Tooltip("Префаб «груда» (заглушка — старая модель SpiritModel). Логика из префаба убирается, остаются вид и аниматор")]
+            [Tooltip("Префаб «груда» (Props/LeshyHeap). Логика из префаба убирается, остаются вид и аниматор")]
             public GameObject heapPrefab;
             [Tooltip("Груда: ниже и осевшая — масштаб, смещение от метки (м), поворот (°)")]
             public float heapScale = 0.6f;
@@ -95,6 +95,8 @@ namespace StealthCastle.Isometric3D.World
             [Tooltip("Радиус луга, м: внутри — «луг найден»; вышла за radius + exitMargin — кружение возвращает")]
             [Min(1f)] public float radius = 8f;
             [Min(0f)] public float exitMargin = 0.5f;
+            [Tooltip("Под какой радиус, м, снят вид кружения (FxLibrary3D.loopWhirl). Другой radius — вид масштабируется (radius / это)")]
+            [Min(0.1f)] public float whirlFxBaseRadius = 8f;
             public string foundFlag = SliceKeys3D.LeshyMeadowFound;
             [Tooltip("Флаг «кружение снято» — ставится, когда горят все маяки")]
             public string offFlag = SliceKeys3D.LeshyLoopOff;
@@ -156,6 +158,8 @@ namespace StealthCastle.Isometric3D.World
             [Min(0.5f)] public float halfLength = 4.5f;
             [Tooltip("Ширина моста, м (пол и навигация)")]
             [Min(0.5f)] public float width = 2f;
+            [Tooltip("Ребёнок префаба корней над оврагом (FxLibrary3D.rootBridgeHanging) — подсказка «сюда дар Земля»: включён, пока даром Земля целятся в мост (С7)")]
+            public string hintChild = "Hint";
             [Tooltip("Высота берега ищется лучом сверху и снизу на столько, м")]
             [Min(0.5f)] public float groundProbe = 6f;
             [Tooltip("Цена моста, маны: разовая, дороже нескольких искр, не больше трети запаса")]

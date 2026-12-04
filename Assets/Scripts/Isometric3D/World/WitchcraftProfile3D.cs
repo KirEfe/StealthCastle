@@ -183,7 +183,15 @@ namespace StealthCastle.Isometric3D.World
         [Min(0.1f)] public float earthRootsRadius = 2.5f;
         [Tooltip("Сколько секунд корни держат морока (хватает на 2–3 искры)")]
         [Min(0f)] public float earthRootsHold = 4f;
-        // Вид корней — префаб FxLibrary3D.earthRoots (визуал)
+        // Вид корней — префаб FxLibrary3D.earthRoots, лоза на морока — earthRootsVine (визуал)
+        [Tooltip("Под какое удержание, с, снят вид хватки (FX_EarthRoots, FX_EarthRootsVine). Другой earthRootsHold — вид ускоряется/замедляется сам (темп = это / earthRootsHold)")]
+        [Min(0.1f)] public float earthFxBaseHold = 4f;
+        [Tooltip("Под какой радиус, м, снято кольцо хватки (FX_EarthRoots). Другой earthRootsRadius — кольцо масштабируется сам (earthRootsRadius / это)")]
+        [Min(0.1f)] public float earthFxBaseRadius = 2.5f;
+        [Tooltip("Имя клипа отпускания в префабе лозы (FxLibrary3D.earthRootsVine): играет, если морок развеян раньше срока")]
+        public string earthVineReleaseClip = "EarthRootsVine_Release";
+        [Tooltip("Лоза ищет землю под мороком лучом сверху: от высоты морока + это, м, вниз на тройную длину")]
+        [Min(0.5f)] public float earthVineGroundProbe = 4f;
         // Вид искры (ядро, пламя, угольки, шлейф, свет, вспышка попадания) — префаб FX_FireSpark (Assets/Prefabs/Isometric3D/FX)
 
         private static WitchcraftProfile3D active;

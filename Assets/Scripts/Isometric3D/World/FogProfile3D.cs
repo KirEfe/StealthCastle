@@ -34,6 +34,35 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Плавный край тумана у забора участка, м (только вид)")]
         [Min(0f)] public float homeEdge = 3f;
 
+        /// <summary>Участок дома в одной сцене: круг внутри ограды или вся сцена</summary>
+        [System.Serializable]
+        public class HomePlot
+        {
+            public string scene;
+            [Tooltip("Вся сцена — участок (дом-хаб): «дома» везде. Центр и радиус не нужны")]
+            public bool wholeScene;
+            [Tooltip("Объект сцены в центре участка (точное имя): сдвинут — участок едет с ним")]
+            public string centerObject;
+            [Tooltip("Радиус участка, м — по внутреннему краю ограды. Внутри — «дома»: мана копится (BalanceProfile3D.manaRegenHome), туман ×homeFactor, мороки не трогают, свеча не горит")]
+            [Min(0f)] public float radius;
+        }
+
+        [Header("Участок дома — где «дома» (World3D.IsSafe)")]
+        [Tooltip("По сцене. Сцены нет в списке — участка нет (везде лес). Туман на участке до пробуждения дома (блок 3) — менять здесь")]
+        public HomePlot[] homePlots =
+        {
+            new HomePlot { scene = "Isometric3D_Z1_v2test", centerObject = "Fence (плетень по кругу)", radius = 14.2f },
+            new HomePlot { scene = "Isometric3D_Home", wholeScene = true },
+        };
+
+        public HomePlot PlotFor(string scene)
+        {
+            if (homePlots != null)
+                foreach (var plot in homePlots)
+                    if (plot != null && plot.scene == scene) return plot;
+            return null;
+        }
+
         [Header("Вид (M1b): клочья тумана в мире")]
         public bool viewEnabled = true;
         // Материал клочьев (шейдер StealthCastle/FogParticle3D) и атлас форм (Texture Sheet Animation) — префаб FX_FogPuffs

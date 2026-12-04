@@ -70,15 +70,9 @@ MonoBehaviour:
   threadGlowAlpha: 0.55
   groundLineWidth: 0.7
   groundLineHeight: 0.06
-  motesAtlas: {fileID: 2800000, guid: c44b726240642f44c9c278374ecdb730, type: 3}
-  motesTiles: {x: 4, y: 4}
   motesSpacing: 1.2
   motesSize: 0.6
-  motesFps: 3
   motesFlow: 1.2
-  threadTexture: {fileID: 2800000, guid: c00013d13dd89004989cb70b234a913b, type: 3}
-  threadAdditive: 0
-  threadColor: {r: 1, g: 1, b: 1, a: 0.35}
   threadWidth: 0.3
   threadHeight: 0.6
   threadMaxLength: 87
@@ -89,22 +83,24 @@ MonoBehaviour:
   threadFadeIn: 1.5
   threadFadeOut: 0.25
   threadFadeSeconds: 1.2
-  candleFlameAtlas: {fileID: 2800000, guid: fbf7079c8a0622f49a13662cfd281918, type: 3}
-  candleFlameTiles: {x: 2, y: 2}
-  candleFlameSize: 0.3
-  fireFlameAtlas: {fileID: 2800000, guid: 7bd28cfe4082f3a46b7b67abb299df4d, type: 3}
-  fireFlameTiles: {x: 4, y: 4}
-  altarFlameSize: 1.1
-  flameFps: 8
-  flameScaleFlicker: 0.08
   fireManaCost: 1
   fireCooldown: 0.6
   fireSpeed: 14
   fireRange: 40
+  fireScreenMargin: 0
   fireHitRadius: 1
+  fireObstacleRadius: 0.2
   fireHeight: 0.9
-  fireColor: {r: 1, g: 0.55, b: 0.15, a: 1}
-  fireLightIntensity: 3
-  fireLightRange: 5
-  fireSize: 0.25
-  fireTrailSeconds: 0.25
+  fireSpawnAhead: 0.4
+  fireFaceSeconds: 0.3
+  fireAimStickRadius: 0.5
+  cursorRayDistance: 200
+  earthRootsCost: 15
+  earthRootsCooldown: 1
+  earthRange: 11
+  earthRootsRadius: 2.5
+  earthRootsHold: 4
+  earthFxBaseHold: 4
+  earthFxBaseRadius: 2.5
+  earthVineReleaseClip: EarthRootsVine_Release
+  earthVineGroundProbe: 4

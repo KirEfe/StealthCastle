@@ -32,7 +32,19 @@ namespace StealthCastle.Probe
             ("Heroine_Upper_Blouse", new[] { "Z_Torso", "Z_Arms" }),
             ("Heroine_Feet_Boots", new[] { "Z_Feet" }),
             ("Heroine_Belt_Satchel", new string[0]),
+            ("Heroine_Upper_BlouseCloth", new[] { "Z_Torso", "Z_Arms" }), // рубаха «по выкройке» (проба)
+            ("Heroine_Cloak", new string[0]),
+            ("Heroine_Hat_Witch", new string[0]),
+            ("Heroine_Hair_Hat", new string[0]),                         // волосы под шляпу (вместо Hair_Free)
+            // LOD0 «витрина» (инвентарь, крупный план) — те же зоны
+            ("Heroine_Lower_Skirt_LOD0", new[] { "Z_Hips" }),
+            ("Heroine_Upper_BlouseCloth_LOD0", new[] { "Z_Torso", "Z_Arms" }),
+            ("Heroine_Feet_Boots_LOD0", new[] { "Z_Feet" }),
+            ("Heroine_Cloak_LOD0", new string[0]),
+            ("Heroine_Hat_Witch_LOD0", new string[0]),
         };
+        /// <summary>Вещи-ткань в один слой (LOD1): материал двусторонний, иначе изнанка плаща/юбки прозрачна</summary>
+        public static readonly string[] TwoSided = { "Heroine_Lower_Skirt", "Heroine_Cloak", "Heroine_Upper_BlouseCloth", "Heroine_Hat_Witch" };
         /// <summary>Какие вещи надеть в пробе (null — все, что есть)</summary>
         public static string[] Wear = null;
 
@@ -61,7 +73,7 @@ namespace StealthCastle.Probe
             var avatar = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/Heroine_Body.fbx").OfType<Avatar>().FirstOrDefault();
             log.Add($"avatar={(avatar == null ? "нет" : avatar.isHuman ? "human" : "НЕ human")} valid={avatar != null && avatar.isValid}");
             foreach (var tex in new[] { "Heroine_Body" }.Concat(Items.Select(x => x.item)))
-                if (File.Exists($"{Dir}/{tex}_BaseColor.png")) Mat(tex, false);
+                if (File.Exists($"{Dir}/{tex}_BaseColor.png")) Mat(tex, TwoSided.Contains(tex));
             HiddenMat();
             AssetDatabase.SaveAssets();
             return string.Join("; ", log);
@@ -75,7 +87,7 @@ namespace StealthCastle.Probe
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/{name}_BaseColor.png"));
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Smoothness", 0.1f); // гуашь — матовая
-            if (twoSided) m.SetFloat("_Cull", 0f);
+            m.SetFloat("_Cull", twoSided ? 0f : 2f);
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -98,8 +110,9 @@ namespace StealthCastle.Probe
         static Transform Find(Transform t, string name) => t.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == name);
 
         /// <summary>Тело + вещи: кости вещи ищутся на теле по имени, свои доп. кости вещи (skirt_*) переезжают к родителю по имени</summary>
-        public static GameObject BuildNew(bool hideHips = true)
+        public static GameObject BuildNew(bool hideHips = true, string[] wear = null)
         {
+            wear = wear ?? Wear;
             var root = new GameObject("PROBE_HeroineV2") { hideFlags = HideFlags.DontSave };
             var body = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"{Dir}/Heroine_Body.fbx"), root.transform);
             body.name = "Heroine_Body";
@@ -110,7 +123,7 @@ namespace StealthCastle.Probe
             var bodyMat = Mat("Heroine_Body", false);
             var zoneNames = bodySmr.sharedMaterials.Select(m => m != null ? m.name : "").ToArray();
             var mats = new Material[bodySmr.sharedMesh.subMeshCount];
-            var worn = Items.Where(x => (Wear == null || Wear.Contains(x.item)) && AssetDatabase.LoadAssetAtPath<GameObject>($"{Dir}/{x.item}.fbx") != null).ToList();
+            var worn = Items.Where(x => (wear == null || wear.Contains(x.item)) && AssetDatabase.LoadAssetAtPath<GameObject>($"{Dir}/{x.item}.fbx") != null).ToList();
             var hidden = new HashSet<string>(hideHips ? worn.SelectMany(x => x.hides) : new string[0]);
             // Зоны тела — подсетки; какая где — по имени материала зоны (Heroine_Body_Z_*), не по номеру
             for (int i = 0; i < mats.Length; i++)
@@ -134,7 +147,7 @@ namespace StealthCastle.Probe
                 smr.bones = bones;
                 smr.rootBone = Find(body.transform, smr.rootBone != null ? smr.rootBone.name : "mixamorig:Hips");
                 smr.transform.SetParent(body.transform, false);
-                smr.sharedMaterial = Mat(item, false);
+                smr.sharedMaterial = Mat(item, TwoSided.Contains(item));
                 smr.name = item;
                 Object.DestroyImmediate(go);
             }
@@ -196,7 +209,9 @@ namespace StealthCastle.Probe
         }
 
         /// <summary>Главный снимок. spot — где стоят героини (ноги); out — папка PNG</summary>
-        public static string Shoot(Vector3 spot, string outDir, string clipPart = "idle", float t01 = 0.3f, float dist = 15f, string suffix = "")
+        /// wearLeft — комплект слева вместо старой героини (сравнение двух комплектов); turn — поворот героинь от камеры (180+ — со спины)
+        public static string Shoot(Vector3 spot, string outDir, string clipPart = "idle", float t01 = 0.3f, float dist = 15f, string suffix = "",
+            string[] wearLeft = null, float turn = 20f)
         {
             Directory.CreateDirectory(outDir);
             var scenePath = EditorSceneManager.GetActiveScene().path;
@@ -205,7 +220,7 @@ namespace StealthCastle.Probe
             try
             {
                 var neu = BuildNew(); made.Add(neu);
-                var old = BuildOld(); made.Add(old);
+                var old = wearLeft != null ? BuildNew(true, wearLeft) : BuildOld(); made.Add(old);
                 // камера: yaw 45, pitch 38, 15 м; в кадре слева старая, справа новая (по экрану)
                 var camRot = Quaternion.Euler(38f, 45f, 0f);
                 Vector3 right = camRot * Vector3.right;
@@ -216,7 +231,7 @@ namespace StealthCastle.Probe
                 neu.transform.position = spot + right * 0.6f;
                 old.transform.position = spot - right * 0.6f;
                 // лицом к камере (чуть вбок) — как концепт; префабы смотрят в −Z корня
-                var face = Quaternion.LookRotation((camRot * Vector3.forward).WithY0(), Vector3.up) * Quaternion.Euler(0, 20, 0);
+                var face = Quaternion.LookRotation((camRot * Vector3.forward).WithY0(), Vector3.up) * Quaternion.Euler(0, turn, 0);
                 neu.transform.rotation = face; old.transform.rotation = face;
                 Pose(neu, clipPart, t01); Pose(old, clipPart, t01);
 

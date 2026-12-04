@@ -16,8 +16,10 @@ OUT = _ARGV[0] if _ARGV else r"C:\Unity_Projects\StealthCastle\Assets\Art\Charac
 AXIS_FORWARD, AXIS_UP = "-Z", "Y"   # по умолчанию экспортёра
 TURN = math.pi                        # поворот скелета на время выгрузки (см. выше)
 ONLY = set(_ARGV[1].split(",")) if len(_ARGV) > 1 else None
-ITEMS = ("Heroine_Lower_Skirt", "Heroine_Upper_Blouse", "Heroine_Feet_Boots", "Heroine_Belt_Satchel",
-         "Heroine_Cloak", "Heroine_Hat", "Heroine_Broom")
+# вещи: LOD1 «игра» и LOD0 «витрина» (инвентарь, крупный план) — §9.1
+ITEMS = tuple(n + lod for n in ("Heroine_Lower_Skirt", "Heroine_Upper_Blouse", "Heroine_Upper_BlouseCloth",
+                                "Heroine_Feet_Boots", "Heroine_Belt_Satchel", "Heroine_Cloak", "Heroine_Hat_Witch",
+                                "Heroine_Broom") for lod in ("", "_LOD0"))
 
 
 def want(n):

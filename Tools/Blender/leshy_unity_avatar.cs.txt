@@ -1,0 +1,83 @@
+// Леший из генератора (2026-12-04): пересобрать аватар Humanoid после замены Leshy.fbx. Только вне Play.
+//   unity command eval --project-path . --result-only "$(cat Tools/Blender/leshy_unity_avatar.cs.txt)"
+// Почему: в .meta хранилась поза покоя СТАРОГО скелета (Т-поза манекена). Имена костей прежние (UAL), а суставы
+// переставлены под деда (А-поза) — аватар по старой позе гнул его к земле. Сброс → Unity сам сопоставляет кости
+// и строит эталонную Т-позу (как у героини v2); Hips — всегда pelvis (см. CharacterModels3D.FixHipsBone).
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+const string path = "Assets/Art/Characters/Leshy/Leshy.fbx";
+var imp = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(path);
+var hd = imp.humanDescription;
+hd.human = new UnityEngine.HumanBone[0];
+hd.skeleton = new UnityEngine.SkeletonBone[0];
+imp.humanDescription = hd;
+imp.animationType = UnityEditor.ModelImporterAnimationType.Human;
+imp.avatarSetup = UnityEditor.ModelImporterAvatarSetup.CreateFromThisModel;
+imp.SaveAndReimport();
+var log = new System.Text.StringBuilder();
+hd = imp.humanDescription;
+log.Append($"auto: human {hd.human.Length} skeleton {hd.skeleton.Length}\n");
+int i = System.Array.FindIndex(hd.human, h => h.humanName == "Hips");
+if (i >= 0 && hd.human[i].boneName != "pelvis")
+{
+    var h = hd.human; h[i].boneName = "pelvis"; hd.human = h;
+    log.Append("Hips → pelvis\n");
+}
+// Кивок шеи/головы деда: под тяжёлым капюшоном-медведем любой клип UAL (их кивок ±40°, рассчитан на героиню) клал морду
+// медведя в землю. Узкий диапазон «Nod Down-Up» — дед двигает головой скупо, как старик. Значение живёт в аватаре:
+// Leshy.fbx → Rig → Configure → Muscles & Settings (Neck/Head Nod Down-Up); здесь только первая настройка.
+const float nodRange = 10f;
+{
+    var hb = hd.human;
+    for (int n = 0; n < hb.Length; n++)
+    {
+        if (hb[n].humanName != "Neck" && hb[n].humanName != "Head") continue;
+        var lim = hb[n].limit;
+        lim.useDefaultValues = false;
+        lim.min = new UnityEngine.Vector3(-40f, -40f, -nodRange);   // x — поворот, y — наклон вбок, z — кивок
+        lim.max = new UnityEngine.Vector3(40f, 40f, nodRange);
+        lim.center = UnityEngine.Vector3.zero;
+        hb[n].limit = lim;
+    }
+    hd.human = hb;
+    log.Append($"nod ±{nodRange}\n");
+}
+// автонастройка брала Hips = root и разворачивала root в эталонной позе на 180° (лицом в +Z). С Hips = pelvis этот
+// разворот остаётся на РОДИТЕЛЕ таза — эталон и модель расходятся, и любой клип сворачивает деда в ком.
+// Всё, что не кость человека, в эталоне — как в модели; Т-поза рук и пальцев (их поворот) остаётся от автонастройки.
+var model = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);
+var tf = new System.Collections.Generic.Dictionary<string, UnityEngine.Transform>();
+foreach (var t in model.GetComponentsInChildren<UnityEngine.Transform>(true)) tf[t.name] = t;
+var humanBones = new System.Collections.Generic.HashSet<string>();
+foreach (var h in hd.human) humanBones.Add(h.boneName);
+var sk = hd.skeleton;
+for (int k = 0; k < sk.Length; k++)
+{
+    if (humanBones.Contains(sk[k].name) || !tf.ContainsKey(sk[k].name)) continue;
+    if (sk[k].name.Contains("index") || sk[k].name.Contains("middle") || sk[k].name.Contains("ring") || sk[k].name.Contains("pinky") || sk[k].name.Contains("thumb")) continue;
+    if (UnityEngine.Quaternion.Angle(sk[k].rotation, tf[sk[k].name].localRotation) > 1f) log.Append($"reset {sk[k].name}\n");
+    sk[k].rotation = tf[sk[k].name].localRotation;
+    sk[k].position = tf[sk[k].name].localPosition;
+}
+// Эталонный наклон спины: у манекена UAL (по нему записаны клипы) спина в покое чуть наклонена вперёд, у деда — строго
+// вертикальна. Unity переносит наклон тела «как есть», и дед гнулся на ~10° сильнее героини от таза до головы.
+// Отклонение spine_01 НАЗАД в эталоне (не в модели) возвращает деду осанку героини. Подобрано замером наклона костей
+// в Idle_Loop/Walk_Loop: −10° → грудь 16°, голова 13° (героиня 17° и 11°); +10° гнёт деда ещё сильнее.
+const float spineLean = -20f;
+{
+    int s1 = System.Array.FindIndex(sk, s => s.name == "spine_01");
+    if (s1 >= 0 && tf.ContainsKey("pelvis"))
+    {
+        var axis = UnityEngine.Quaternion.Inverse(tf["pelvis"].rotation) * UnityEngine.Vector3.right;   // поперечная ось деда в осях таза
+        sk[s1].rotation = UnityEngine.Quaternion.AngleAxis(spineLean, axis) * tf["spine_01"].localRotation;
+        log.Append($"spine lean {spineLean}\n");
+    }
+}
+hd.skeleton = sk;
+imp.humanDescription = hd;
+imp.SaveAndReimport();
+foreach (var a in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
+    if (a is UnityEngine.Avatar av) log.Append($"avatar human={av.isHuman} valid={av.isValid}\n");
+foreach (var hb in imp.humanDescription.human)
+    if (hb.humanName == "Hips" || hb.humanName == "Head" || hb.humanName == "LeftUpperArm" || hb.humanName == "RightFoot" || hb.humanName == "Spine" || hb.humanName == "Chest")
+        log.Append($"{hb.humanName}={hb.boneName} ");
+return log.ToString();

@@ -19,12 +19,20 @@ MonoBehaviour:
     regrowOnPhaseChange: 1
     noticeRadius: 10
     leashRadius: 22
+    dashOnlyOnScreen: 1
+    onScreenMargin: 0.05
     wanderRadius: 4
     wanderSpeed: 1.5
     orbitRadius: 3.6
+    orbitRadiusJitter: 0.5
+    minOrbitRadius: 0.5
     orbitSpeed: 3.2
+    orbitCatchUp: 1.6
+    recoverSpeedFactor: 0.6
+    turnSpeed: 10
     hoverHeight: 0.9
     bob: 0.15
+    bobSpeed: 3
     nightSpeed: 1.25
     windup: 0.5
     dashSpeed: 9
@@ -32,12 +40,8 @@ MonoBehaviour:
     touchRadius: 0.75
     touchMana: 1
     recover: 0.8
+    windupVoiceMax: 2
     lightMargin: 0.6
     lightAttackSlowdown: 1.8
-    size: 0.75
-    bodyColor: {r: 0.16, g: 0.17, b: 0.15, a: 1}
-    hornColor: {r: 0.28, g: 0.2, b: 0.14, a: 1}
-    eyeColor: {r: 4, g: 1.68, b: 0.32, a: 4}
     windupEyeBoost: 2.5
-    trailSeconds: 0.45
-    dispelPuffs: 14
+    dispelRemoveDelay: 2

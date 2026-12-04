@@ -28,16 +28,28 @@ namespace StealthCastle.Isometric3D.World
         public GameObject beaconBase;
         [Tooltip("Голос стаи Анчуток, когда заметила (К12): префаб с AudioSource (3D-звук) и самоудалением. Пусто — тихо")]
         public GameObject anchutkaVoice;
+        [Tooltip("Замах анчутка (К12, В7): 3D-звук, ставится дочерним к бесёнку в начале Windup (звук летит с ним); одновременно не больше MorokiProfile3D.anchutka.windupVoiceMax. Звук подогнан под anchutka.windup — меняют замах, говорят визуалу. Пусто — тихо")]
+        public GameObject anchutkaWindup;
         [Tooltip("Узелок с добычей (К13, В8): тёплый огонёк, виден сквозь туман. Пусто — узелок невидим, но берётся")]
         public GameObject bundle;
         [Tooltip("Дар Земля: корни вырываются и держат (К9, В5). Пусто — корней не видно, держание работает")]
         public GameObject earthRoots;
+        [Tooltip("Дар Земля: лоза на одного пойманного морока (EarthVine3D) — на земле под ним. Клип отпускания (WitchcraftProfile3D.earthVineReleaseClip) — если морок развеян раньше срока. Пусто — без лоз")]
+        public GameObject earthRootsVine;
         [Tooltip("Дар Земля: маны не хватило — корни вздрагивают (К9). Пусто — без вида")]
         public GameObject earthRootsFizzle;
         [Tooltip("Мост из корней (К10, В6): точка — дальний берег, мост вдоль +Z к ближнему; растёт по Z. Пусто — мост невидим, но ходить можно")]
         public GameObject rootBridge;
-        [Tooltip("Корни, свисающие с дальнего края оврага до дара (С7). Пусто — без вида")]
+        [Tooltip("Корни, свисающие с дальнего края оврага до дара (С7). Ребёнок SliceProfile3D.Bridge.hintChild включается, пока даром Земля целятся в мост. Пусто — без вида")]
         public GameObject rootBridgeHanging;
+        [Tooltip("Пыль и комья, пока мост растёт: только при живом росте, не при загрузке готового моста. Точка — дальний берег, +Z к ближнему; разовая (самоудаление). Пусто — без пыли")]
+        public GameObject rootBridgeGrow;
+
+        [Header("Кружение Лешего (К2, В2)")]
+        [Tooltip("Листья кружат над туманом в центре круга кружения, пока оно не снято (LoopCircle3D). Снят под радиус SliceProfile3D.Circle.whirlFxBaseRadius. Пусто — без вида")]
+        public GameObject loopWhirl;
+        [Tooltip("Кружение снято: листья гаснут и ложатся (разовая, в центре круга). Пусто — без вида")]
+        public GameObject loopWhirlStop;
 
         [Header("Пролог в доме (В13, В14; код — Prologue3D)")]
         [Tooltip("Огонь в очаге: вспыхивает от искры и горит всегда (К26). Ставится в мировую точку сокета камина (SliceProfile3D.prologue.hearthFlameSocket) с масштабом 1. Пусто — огонь алтаря")]
@@ -129,6 +141,25 @@ namespace StealthCastle.Isometric3D.World
             go.transform.localPosition = localPosition;
             go.transform.localRotation = localRotation;
             return go;
+        }
+
+        /// <summary>
+        /// Подогнать эффект, снятый под другие числа профиля: scale — масштаб корня (частицы масштабируются по иерархии),
+        /// speed — темп (клипы Animation, частицы, самоудаление). 1 — без изменений
+        /// </summary>
+        public static void Fit(GameObject go, float scale, float speed)
+        {
+            if (go == null) return;
+            if (scale > 0f && !Mathf.Approximately(scale, 1f))
+            {
+                go.transform.localScale *= scale;
+                foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true)) { var m = ps.main; m.scalingMode = ParticleSystemScalingMode.Hierarchy; }
+            }
+            if (speed <= 0f || Mathf.Approximately(speed, 1f)) return;
+            foreach (var a in go.GetComponentsInChildren<Animation>(true))
+                foreach (AnimationState st in a) st.speed = speed;
+            foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true)) { var m = ps.main; m.simulationSpeed *= speed; }
+            foreach (var d in go.GetComponentsInChildren<FxAutoDestroy3D>(true)) d.lifetime /= speed;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

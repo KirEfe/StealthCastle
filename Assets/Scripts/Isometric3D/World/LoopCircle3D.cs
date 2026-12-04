@@ -6,7 +6,8 @@ namespace StealthCastle.Isometric3D.World
     /// <summary>
     /// Кружение Лешего (К2) и его огни-маяки (К3). Героиня вошла в круг луга — «луг найден»; пока не горят все маяки,
     /// выход из круга в затемнении возвращает её к примете (метка возврата), камера переносится в темноте — без рывка.
-    /// Первый возврат — реплика героини. Маяки (Beacon3D) вешаются здесь же. Настройки — SliceProfile3D.Circle
+    /// Первый возврат — реплика героини. Маяки (Beacon3D) вешаются здесь же. Настройки — SliceProfile3D.Circle.
+    /// Вид (В2): пока кружение не снято — FxLibrary3D.loopWhirl в центре круга; снято — он гаснет, на его месте loopWhirlStop
     /// </summary>
     public class LoopCircle3D : MonoBehaviour
     {
@@ -15,6 +16,7 @@ namespace StealthCastle.Isometric3D.World
         private readonly List<Beacon3D> beacons = new List<Beacon3D>();
         private Player.PlayerController3D player;
         private bool inside;
+        private GameObject whirl;
 
         public void Init(SliceProfile3D.Circle circle, Transform returnPoint, List<Transform> beaconMarks)
         {
@@ -28,6 +30,39 @@ namespace StealthCastle.Isometric3D.World
                 b.Init(this, circle);
                 beacons.Add(b);
             }
+            if (whirl == null && !GameSession3D.Instance.HasFlag(circle.offFlag))
+            {
+                var prefab = FxLibrary3D.PickOrPlaceholder(FxLibrary3D.Default.loopWhirl, null, nameof(FxLibrary3D.loopWhirl));
+                if (prefab != null)
+                {
+                    // Дочерним к метке нельзя — метки бывают растянутыми коробками; в мир, в центр круга на земле
+                    whirl = FxLibrary3D.Spawn(prefab, "кружение", null, Center(), Quaternion.identity);
+                    FxLibrary3D.Fit(whirl, circle.radius / circle.whirlFxBaseRadius, 1f);
+                }
+            }
+        }
+
+        private Vector3 Center()
+        {
+            var p = transform.position;
+            return Physics.Raycast(p + Vector3.up * data.radius, Vector3.down, out var hit, data.radius * 2f, Core.GroundFollow3D.GroundMask, QueryTriggerInteraction.Ignore)
+                ? hit.point : p;
+        }
+
+        /// <summary>Кружение снято: вид гаснет, листья ложатся (разовый эффект)</summary>
+        private void StopWhirl()
+        {
+            if (whirl == null) return;
+            var at = whirl.transform.position;
+            Destroy(whirl);
+            whirl = null;
+            var stop = FxLibrary3D.Default.loopWhirlStop;
+            if (stop != null) FxLibrary3D.Fit(FxLibrary3D.Spawn(stop, "кружение снято", null, at, Quaternion.identity), data.radius / data.whirlFxBaseRadius, 1f);
+        }
+
+        private void OnDestroy()
+        {
+            if (whirl != null) Destroy(whirl);
         }
 
         private void Start() => player = FindFirstObjectByType<Player.PlayerController3D>();
@@ -49,10 +84,12 @@ namespace StealthCastle.Isometric3D.World
 
         private void Update()
         {
-            if (data == null || player == null) return;
+            if (data == null) return;
+            var s = GameSession3D.Instance;
+            if (whirl != null && s.HasFlag(data.offFlag)) StopWhirl(); // Флаг мог поставить и не маяк (отладка F1)
+            if (player == null) return;
             var world = World3D.Current;
             if (world == null || world.Busy) return;
-            var s = GameSession3D.Instance;
             var d = player.transform.position - transform.position;
             float dist = new Vector2(d.x, d.z).magnitude;
             if (dist <= data.radius)

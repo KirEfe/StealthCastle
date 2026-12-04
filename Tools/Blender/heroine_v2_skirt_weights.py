@@ -145,5 +145,6 @@ def run(p=P):
             "verts_with_leg_bones": legs, "hem_min": round(min(hem), 3), "hem_max": round(max(hem), 3)}
 
 
-_res = run()
-print("SKIRT>", _res)
+if globals().get("SKIRT_W_RUN", True):   # False — только загрузить run() (вызов из heroine_v2_skirt_cloth.py)
+    _res = run()
+    print("SKIRT>", _res)

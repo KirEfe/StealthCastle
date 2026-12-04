@@ -196,7 +196,7 @@ namespace StealthCastle.Isometric3D.World
                 float d = (gate.transform.position - hero).sqrMagnitude;
                 if (d < best) { best = d; goal = gate.transform.position; found = true; }
             }
-            if (!found && world.SafeZone.size.x > 0.1f && world.SafeZone.size.z > 0.1f) { goal = world.SafeZone.center; found = true; }
+            if (!found && world.HasHomePlot && !world.HomePlotWholeScene) { goal = world.HomePlotCenter; found = true; }
             return found;
         }
 

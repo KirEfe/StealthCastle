@@ -1,0 +1,103 @@
+// Рябина v2 (06_ART §5.3): замена модели-заглушки в Characters/RjabinaGhost.prefab на Rjabina_v2.fbx.
+// Запуск из корня проекта (только вне Play, со слотом редактора):
+//   unity command eval --project-path . --result-only "$(cat Tools/Blender/rjabina_v2_unity_prefab.cs.txt)"
+// 1) импорт: без материалов и анимаций (статичная сетка, как заглушка: призрак плывёт, шейдер качает его сам);
+// 2) материал M_Ghost_Rjabina_v2 — копия старого (Ghost3D) с текстурой цвета, свечение и край слабее (значения ниже):
+//    у старого оттенок янтарный, он перекрасил бы бордо в рыжий (06_ART §5.3: призрак сохраняет свои цвета);
+// 3) в префабе дочерняя модель заменяется: старая заглушка → новая, те же позиция и тени выключены;
+// 4) старая заглушка (fbx + материал) уходит в архив Assets/_OldModels_Code/RjabinaGhost (07_PIPELINE §7), GUID прежние.
+// Повторный запуск безопасен: если замена уже сделана, только обновит материал.
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+var log = new System.Text.StringBuilder();
+const string dir = "Assets/Art/Characters/RjabinaGhost";
+const string arch = "Assets/_OldModels_Code/RjabinaGhost";
+const string prefabPath = "Assets/Prefabs/Isometric3D/Characters/RjabinaGhost.prefab";
+// Материал новой модели (подобрано по кадрам rjabina_v2_unity_preview и в Home у очага, день и ночь). Янтарь старой заглушки
+// (Glow 0,42 и сильный край) заливал бордо в один цвет — здесь свечение слабее, край тоньше, тело плотнее.
+var tint = new UnityEngine.Color(1.35f, 1.2f, 1.15f);   // текстура тёмная (бордо) — высветлить, иначе на тёплом полу Home уходит в бежевый
+var glow = new UnityEngine.Color(0.10f, 0.05f, 0.02f);
+var rim = new UnityEngine.Color(1.5f, 0.95f, 0.4f);
+const float rimStrength = 1.1f, rimPower = 2.6f, alpha = 0.86f, shade = 0.3f;   // плотнее и ровнее: проверено в Home у очага, день и ночь
+UnityEditor.AssetDatabase.Refresh();
+
+var mi = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(dir + "/Rjabina_v2.fbx");
+mi.materialImportMode = UnityEditor.ModelImporterMaterialImportMode.None;
+mi.importAnimation = false;
+mi.animationType = UnityEditor.ModelImporterAnimationType.None;
+mi.importBlendShapes = false;
+mi.isReadable = false;
+mi.SaveAndReimport();
+var ti = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(dir + "/Rjabina_v2_BaseColor.png");
+ti.sRGBTexture = true; ti.maxTextureSize = 2048; ti.mipmapEnabled = true;
+ti.SaveAndReimport();
+var tex = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + "/Rjabina_v2_BaseColor.png");
+var newModel = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + "/Rjabina_v2.fbx");
+
+// архив старой заглушки (MoveAsset сохраняет GUID — ссылки не рвутся)
+if (!UnityEditor.AssetDatabase.IsValidFolder(arch))
+    UnityEditor.AssetDatabase.CreateFolder("Assets/_OldModels_Code", "RjabinaGhost");
+string oldFbx = dir + "/Rjabina_Ghost.fbx", oldMatPath = dir + "/M_Ghost_Rjabina.mat";
+var oldMat = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(oldMatPath)
+             ?? UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(arch + "/M_Ghost_Rjabina.mat");
+
+var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(dir + "/M_Ghost_Rjabina_v2.mat");
+if (mat == null)
+{
+    mat = new UnityEngine.Material(oldMat);
+    UnityEditor.AssetDatabase.CreateAsset(mat, dir + "/M_Ghost_Rjabina_v2.mat");
+}
+mat.SetTexture("_BaseMap", tex);
+mat.SetColor("_Tint", tint);
+mat.SetColor("_Glow", glow);
+mat.SetColor("_RimColor", rim);
+mat.SetFloat("_RimStrength", rimStrength);
+mat.SetFloat("_RimPower", rimPower);
+mat.SetFloat("_Alpha", alpha);
+mat.SetFloat("_Shade", shade);
+UnityEditor.EditorUtility.SetDirty(mat);
+
+using (var scope = new UnityEditor.PrefabUtility.EditPrefabContentsScope(prefabPath))
+{
+    var root = scope.prefabContentsRoot;
+    UnityEngine.Transform oldChild = null, newChild = null;
+    foreach (UnityEngine.Transform c in root.transform)
+    {
+        var src = UnityEditor.PrefabUtility.GetCorrespondingObjectFromOriginalSource(c.gameObject);
+        var p = src != null ? UnityEditor.AssetDatabase.GetAssetPath(src) : "";
+        if (p.EndsWith("Rjabina_Ghost.fbx")) oldChild = c;
+        if (p.EndsWith("Rjabina_v2.fbx")) newChild = c;
+    }
+    if (newChild == null)
+    {
+        var go = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(newModel, root.transform);
+        newChild = go.transform;
+        if (oldChild != null)
+        {
+            newChild.SetSiblingIndex(oldChild.GetSiblingIndex());
+            newChild.localPosition = oldChild.localPosition;
+            newChild.localRotation = oldChild.localRotation;
+            newChild.localScale = oldChild.localScale;
+            go.layer = oldChild.gameObject.layer;
+        }
+        go.name = "Model (Рябина v2)";
+    }
+    if (oldChild != null) { UnityEngine.Object.DestroyImmediate(oldChild.gameObject); log.Append("old model removed\n"); }
+    foreach (var r in newChild.GetComponentsInChildren<UnityEngine.MeshRenderer>(true))
+    {
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // как у заглушки: призрак без тени
+        r.receiveShadows = false;
+        r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+        var b = r.bounds;
+        log.Append($"renderer {r.name}: height {b.size.y:0.00} m, width {b.size.x:0.00}\n");
+    }
+}
+UnityEditor.AssetDatabase.SaveAssets();
+foreach (var p in new[] { oldFbx, oldMatPath })
+{
+    if (UnityEditor.AssetDatabase.LoadMainAssetAtPath(p) == null) continue;
+    var err = UnityEditor.AssetDatabase.MoveAsset(p, arch + "/" + System.IO.Path.GetFileName(p));
+    log.Append("archive " + p + (string.IsNullOrEmpty(err) ? " ok" : " ERR " + err) + "\n");
+}
+UnityEditor.AssetDatabase.SaveAssets();
+return log.ToString();

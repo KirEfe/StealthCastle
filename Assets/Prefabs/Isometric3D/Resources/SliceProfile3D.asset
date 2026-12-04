@@ -36,9 +36,11 @@ MonoBehaviour:
     ghostLingerSeconds: 1.5
     ghostWalkSpeed: 1.6
     ghostNoPathWalkSeconds: 2
+    coldWeightAfterSummon: 0.5
     ghostTurnSpeed: 360
     ghostPlaceholder: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
     ghostPlaceholderScale: 1
+    ghostFaceObject: "Floor (\u043F\u043E\u043B \u043A\u043E\u043C\u043D\u0430\u0442\u044B)"
     callPromptKey: prompt.grave.call
     summonKey: rjabina.prologue.return
     darkKey: heroine.dark
@@ -53,6 +55,8 @@ MonoBehaviour:
     fireSaidKey: rjabina.prologue.fire
     hearthObject: "\u041A\u0430\u043C\u0438\u043D (\u0420\u044F\u0431\u0438\u043D\u0430)"
     hearthFlameSocket: Flame
+    hearthModelObject: "HD: \u041A\u0430\u043C\u0438\u043D \u0441 \u043A\u043E\u0442\u043B\u043E\u043C
+      (\u0420\u044F\u0431\u0438\u043D\u0430)"
     hearthFlameOffset: {x: 0, y: 0.4, z: 0}
     hearthHitRadius: 0.8
     hearthLightPromptKey: prompt.hearth.light
@@ -158,7 +162,7 @@ MonoBehaviour:
       \u2014 \u043A\u0430\u043C\u0438\u043D, \u043A\u043E\u0442\u0451\u043B, \u043B\u0435\u0447\u0435\u0431\u043D\u0438\u0446\u0430"
     note: "Home: \u0420\u044F\u0431\u0438\u043D\u0430 \u0443 \u043A\u0430\u043C\u0438\u043D\u0430
       (\u041A6)"
-    radius: 2.5
+    radius: 1.8
     autoRadius: 4
     lines:
     - requireFlags:
@@ -247,14 +251,14 @@ MonoBehaviour:
     countedFlag: leshy.keeper_counted
     heapChild: Heap
     risenChild: Risen
-    heapPrefab: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
-    heapScale: 0.6
-    heapOffset: {x: 0, y: -0.35, z: 0}
-    heapEuler: {x: 8, y: 0, z: 0}
+    heapPrefab: {fileID: 4636989650567402622, guid: 3ddf7a24c9c6c0e49872da41d23cd643, type: 3}
+    heapScale: 1
+    heapOffset: {x: 0, y: 0, z: 0}
+    heapEuler: {x: 0, y: 45, z: 0}
     risenPrefab: {fileID: 2970299112218602729, guid: a8ea27dff78f8b242b6491efdf907d02, type: 3}
     risenScale: 1
     risenOffset: {x: 0, y: 0, z: 0}
-    risenEuler: {x: 0, y: 0, z: 0}
+    risenEuler: {x: 0, y: 225, z: 0}
     refugeObject: KruzhenieCircle
     refugeFactor: 0
     refugeRadius: 8
@@ -265,6 +269,7 @@ MonoBehaviour:
     returnObject: KruzhenieReturn
     radius: 8
     exitMargin: 0.5
+    whirlFxBaseRadius: 8
     foundFlag: leshy.meadow_found
     offFlag: leshy.loop_off
     fadeSeconds: 0.6
@@ -290,6 +295,7 @@ MonoBehaviour:
     gateObject: BridgeGate
     halfLength: 4.5
     width: 2
+    hintChild: Hint
     groundProbe: 6
     cost: 30
     growSeconds: 2.5
@@ -304,7 +310,7 @@ MonoBehaviour:
   hearths:
   - scene: Isometric3D_Home
     objectName: "\u041A\u0430\u043C\u0438\u043D (\u0420\u044F\u0431\u0438\u043D\u0430)"
-    radius: 2
+    radius: 1.6
   medallions:
   - scene: Isometric3D_Z1_v2test
     objectName: 20_medallion

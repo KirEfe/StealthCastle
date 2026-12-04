@@ -76,6 +76,8 @@ namespace StealthCastle.Isometric3D.World
             [Min(0f)] public float touchMana = 6f;
             [Tooltip("После броска отлетает обратно на круг, с")]
             [Min(0f)] public float recover = 0.8f;
+            [Tooltip("Звук замаха (FxLibrary3D.anchutkaWindup) у скольких бесят одновременно, не больше — иначе стая сливается в шум")]
+            [Min(0)] public int windupVoiceMax = 2;
 
             [Header("Боятся света")]
             [Tooltip("Свеча горит — кружат за краем островка света с этим запасом, м")]

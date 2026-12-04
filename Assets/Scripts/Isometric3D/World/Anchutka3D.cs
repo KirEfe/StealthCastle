@@ -27,6 +27,11 @@ namespace StealthCastle.Isometric3D.World
         private MaterialPropertyBlock eyeBlock;
         private Transform visual;
         private Collider body;
+        private GameObject windupVoice;
+        private static readonly System.Collections.Generic.List<GameObject> windupVoices = new System.Collections.Generic.List<GameObject>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => windupVoices.Clear();
 
         public State Current { get; private set; }
         public bool CanAttack => !Dispelled && !Held && Current == State.Orbit;
@@ -60,7 +65,7 @@ namespace StealthCastle.Isometric3D.World
             if (Held)
             {
                 // Корни держат: замер на месте; замах и бросок сорваны — после отпускания снова кружит
-                if (Current == State.Windup || Current == State.Dash) Current = State.Orbit;
+                if (Current == State.Windup || Current == State.Dash) { Current = State.Orbit; StopWindupVoice(); }
                 UpdateEyes(p);
                 return;
             }
@@ -133,6 +138,25 @@ namespace StealthCastle.Isometric3D.World
             if (!CanAttack) return;
             Current = State.Windup;
             timer = P.windup;
+            WindupVoice();
+        }
+
+        /// <summary>Звук замаха (В7): дочерним — летит с бесёнком; одновременно не больше windupVoiceMax</summary>
+        private void WindupVoice()
+        {
+            var prefab = FxLibrary3D.Default.anchutkaWindup;
+            if (prefab == null) return;
+            windupVoices.RemoveAll(v => v == null);
+            if (windupVoices.Count >= P.windupVoiceMax) return;
+            windupVoice = FxLibrary3D.Spawn(prefab, "замах анчутка", transform, Vector3.zero, Quaternion.identity);
+            if (windupVoice != null) windupVoices.Add(windupVoice);
+        }
+
+        /// <summary>Замах сорван (корни, развеян): звук обрывается</summary>
+        private void StopWindupVoice()
+        {
+            if (windupVoice != null) Destroy(windupVoice);
+            windupVoice = null;
         }
 
         public bool Attacking => Current == State.Windup || Current == State.Dash;
@@ -157,6 +181,7 @@ namespace StealthCastle.Isometric3D.World
             MorokNotes.Show("Анчуток развеян");
             if (body != null) body.enabled = false;
             if (visual != null) visual.gameObject.SetActive(false);
+            if (Current == State.Windup) StopWindupVoice();
             Puff();
             flock?.OnDispelled(this);
             Destroy(gameObject, P.dispelRemoveDelay);

@@ -138,9 +138,11 @@ namespace StealthCastle.Isometric3D.World
             var world = World3D.Current;
             if (world != null)
             {
-                var zone = world.SafeZone;
-                Shader.SetGlobalVector(HomeId, new Vector4(zone.center.x, zone.center.z, zone.extents.x, zone.extents.z));
-                Shader.SetGlobalVector(HomeEdgeId, new Vector4(p.homeFactor, p.homeEdge, 0f, 0f));
+                // Участок — круг (центр, радиус); вся сцена — огромный круг; участка нет — радиус 0 (за краем = лес)
+                float r = world.HomePlotWholeScene ? 1e6f : world.HasHomePlot ? world.HomePlotRadius : 0f;
+                var c = world.HomePlotCenter;
+                Shader.SetGlobalVector(HomeId, new Vector4(c.x, c.z, r, 0f));
+                Shader.SetGlobalVector(HomeEdgeId, new Vector4(world.HasHomePlot ? p.homeFactor : 1f, p.homeEdge, 0f, 0f));
             }
             else Shader.SetGlobalVector(HomeEdgeId, new Vector4(1f, 0.01f, 0f, 0f));
 

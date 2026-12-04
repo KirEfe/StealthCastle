@@ -25,6 +25,23 @@ namespace StealthCastle.Isometric3D.World
         private bool growing;
 
         public bool Built => data != null && GameSession3D.Instance.HasFlag(data.flag);
+        /// <summary>Землёй сюда можно: мост не готов и не растёт</summary>
+        public bool CanGrow => data != null && !Built && !growing;
+
+        private GameObject hint;
+
+        /// <summary>Подсказка «сюда дар Земля» (С7): ребёнок hintChild у корней над оврагом. Включает EarthGift3D, пока целятся в мост</summary>
+        public void SetHint(bool on)
+        {
+            if (hanging == null || data == null) return;
+            if (hint == null)
+            {
+                var t = string.IsNullOrEmpty(data.hintChild) ? null : hanging.transform.Find(data.hintChild);
+                if (t == null) return;
+                hint = t.gameObject;
+            }
+            if (hint.activeSelf != on) hint.SetActive(on);
+        }
 
         public void Init(SliceProfile3D.Bridge config, GameObject wallPiece)
         {
@@ -86,7 +103,11 @@ namespace StealthCastle.Isometric3D.World
         private IEnumerator Grow()
         {
             growing = true;
+            SetHint(false);
             SpawnBridge();
+            // Пыль роста — только здесь, при живом росте; при загрузке готового моста (Finish(true)) её нет
+            var dust = FxLibrary3D.PickOrPlaceholder(FxLibrary3D.Default.rootBridgeGrow, null, nameof(FxLibrary3D.rootBridgeGrow));
+            if (dust != null) FxLibrary3D.Spawn(dust, "пыль роста моста", null, farEnd, Quaternion.LookRotation(nearEnd - farEnd));
             float len = Vector3.Distance(farEnd, nearEnd);
             for (float t = 0f; t < data.growSeconds; t += Time.deltaTime)
             {

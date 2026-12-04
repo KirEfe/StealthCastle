@@ -1192,3 +1192,96 @@ Start again from the FIRST clean scene image (no interface). Keep the scene the 
 Keep this last image with its HUD exactly the same. Now show the gift wheel open: the whole game scene behind is dimmed and desaturated (time slowed). Out of the two rune medallions at the bottom-left a large ring of 8 round rune slots opens, centred above them in the lower left of the screen: only 2 slots are filled (flame rune glowing and selected, earth rune), each with small teal cost dots; the other 6 slots are empty dark grey sockets. Icons only, no words.
 ```
 (Приглушение фона Gemini не нарисовал — в игре его делает код.)
+
+## Дар Земля: корни-хватка и мост из корней (2026-12-03, В5, В6)
+
+Решения автора 2026-12-03: цвет Земли — **земляничный** (малиново-розовые светящиеся прожилки, на мосту — листья, белые цветки и ягоды земляники); сначала концепт в Gemini, потом Blender. **Итог:** мост — первая картинка `earth_bridge_states` (плетёная арка из корней; вид сверху отклонён); хватка — **«кольцо + лозы»**: «клетка» отклонена как агрессивная (`earth_roots_grab_v2.png` — смягчённая, тоже отклонена), из «ковра» (`_carpet.png`) берём светящееся кольцо — оно показывает радиус и начало, из «лоз» (`_single.png`) — по лозе на каждого пойманного морока. Картинки — `Concepts/FX/earth/` (снимки экрана из Gemini). Чаты Gemini: «Root Bridge Triptych», «Witch and Imps», «Cozy Witch Clearing», «Witch's Gentle Spell». Почему земляничный: не путается с янтарём Огня, бирюзой маны, зеленью мха и Светлячка; ночью контрастен бирюзовому туману; без слов говорит «Земляника». Промпты короткие (урок HUD: до ≈ 700 знаков).
+
+**earth_bridge_states** — мост: до дара → рост → готов
+```
+Generate an image: hand-painted gouache-style 3D game art, soft dark ink outlines, muted moss and umber palette, teal mist. High isometric game camera. Three panels side by side of the same forest ravine 7 m wide and 2 m deep, a tiny witch in a pointed hat for scale: 1) thick old tree roots hang from the far edge down into the ravine, faint strawberry-pink glowing veins in the bark; 2) the roots grow out across the gap, glowing brighter, crumbs of earth falling; 3) a finished walkway of braided thick roots, 2 m wide, low root railings, strawberry leaves, small white flowers and red berries on it. No text, 16:9.
+```
+
+**earth_roots_grab** — хватка: вырываются → держат → предупреждают → отпускают
+```
+Generate an image: hand-painted gouache-style 3D game art, soft dark ink outlines, muted moss and umber palette, teal mist, night. High isometric game camera. Four panels left to right, the same forest clearing, a tiny witch with a candle at the side: 1) a ring of cracked earth bursts with strawberry-pink light; 2) six thick roots shoot up from the ring and close above it like a cage, holding three small smoky imps with ember eyes; 3) the roots still hold, their pink glowing veins flicker and fade; 4) the roots crumble back into the earth in clods of soil, the imps are free. No text, 16:9.
+```
+
+---
+
+## Рябина v2: дух матери «Осенняя ведьма» (2026-12-03)
+
+Зачем: старый концепт («бабка в платке», весь в янтаре) автору не нравился. Нужна ведьма — красивая женщина 40+, без платка. Облик и решения — 06_ART §5.3. Файлы — `Concepts/Characters/rjabina_v2/`.
+Как: **один чат Gemini «Rjabina Concept Sheet»**, инструмент «Изображения», 16:9. К первому промпту приложен лист героини `heroine_v2/06_cloak_on.png` — ради родства лица и того же стиля. Следующие листы — правкой в том же чате, чтобы лицо и платье не «плыли».
+
+**R2-A — три направления** (`A_directions_3.jpg`, выбран вариант 2)
+```
+Character concept sheet for a cozy-dark witch video game, in the same hand-painted style as the attached image: visible gouache brush strokes, soft dark ink outlines, bold graphic shapes, strong silhouettes, muted palette, coloured shadows (violet and teal) with warm amber highlights. The attached girl is the heroine. Draw her MOTHER, Rjabina, the autumn witch of the family, keeper of the hearth (fire and healing), now returned as a gentle ancestor ghost. Three different design options side by side, full body, front view, standing, same scale, a little taller than the heroine. In all three: a beautiful mature woman in her mid-forties, graceful, warm and slightly stern, NOT an old woman, no wrinkles of old age, NO headscarf, no kerchief; the same face shape, brown eyes and chestnut hair as the heroine but with auburn tones and one or two silver streaks; autumn palette of rowan red, rust, ochre and deep burgundy with a little moss green; she is translucent and softly glowing at the edges, her own colours still clearly visible, the hem of her dress dissolves into warm smoke and tiny embers, a few rowan leaves drift around her. Option 1: thick braid coiled into a crown with rowan sprigs, practical hearth-keeper dress with sleeves rolled to the elbows, embroidered apron-belt with keys and herb pouches. Option 2: elegant tall autumn witch, long burgundy dress with high collar, wide long sleeves trailing into smoke, loose wavy hair with rowan berries. Option 3: a rust-red cloak of the same cut as the heroine's (short capelet, hood down, amber button), plain long dress, low thick braid over the shoulder. No hats. Plain dark warm background, even lighting. No text, no labels, no UI.
+```
+
+**R2-B — лист для модели** (`B_model_sheet_tpose.jpg`)
+```
+Great, we choose Option 2 (the middle one, the elegant autumn witch). Keep her face, hair, dress, colours and style exactly the same. Now make a character model sheet of ONLY her for 3D modeling: strict T-pose (arms straight out horizontally, palms down, fingers together, legs slightly apart), orthographic front view, left side view and back view with no perspective, side by side, all on one ground line at the same scale and height, full body from head to feet. Show the long wide sleeves hanging down from the outstretched arms. The long wavy auburn hair with the silver streak and rowan berries is shaped as a few big clear wavy locks, one compact readable mass, the back view shows how long it is. Show the whole dress with its full hem and her feet in simple dark soft shoes; no smoke, no embers, no leaves, not translucent, so the shapes and colours are clear. Even flat lighting without shadows, plain light grey background, faint thin horizontal guide lines at the top of the head, chin, shoulders, waist, hips, knees and ankles. No text, no labels, no UI.
+```
+
+**R2-C — вид призрака** (`C_ghost_hearth.jpg`)
+```
+Now one illustration of the same woman as a ghost, same face, hair and dress, same hand-painted gouache style with soft dark ink outlines. Inside a cozy round wooden witch room at night, seen from slightly above. She stands by a stone hearth with a cauldron, straightening a candle with a gentle touch. She is a warm ancestor ghost: translucent so the hearth stones are faintly visible through her, softly glowing with warm amber light at the edges, her own burgundy, olive and auburn colours still clearly visible, the long wide sleeves and the hem of the dress dissolve into warm smoke with tiny embers, a few rowan leaves drift in the air. Next to her stands the heroine from the first attached image (the young witch with the teal cloak, plum skirt and pointed hat), a head shorter, looking up at her mother. Cozy but a little sad mood, warm amber light against cool blue moonlight from the window. No text, no labels, no UI.
+```
+Уроки: (1) «mid-forties» Gemini рисует лет на 35–40 — для ведьмы это и нужно; (2) на кадре R2-C героиня вышла младше и мультяшнее v2 — канон героини только `heroine_v2`; (3) R2-B первый раз молча откатился — помогла перезагрузка чата и повторная отправка; (4) скачивание: клик «Скачать» → полный файл `rd-gg-dl …=s0` из `performance` страницы → `fetch` → ссылка-скачивание; Chrome кладёт в `Downloads/concept/Props/`, копию Gemini `*.jfif` удалять после побайтной сверки.
+
+## Леший: груда и поднялся (2026-12-03)
+
+Gemini, инструмент «Изображения», 16:9, образец — вырезка Лешего с листа `Concepts/Characters/sheet_D_spirit_upright.jpg`. Результат — `leshy_v1_A.png`, `leshy_v1_B.png` (теперь в `Concepts/_OldConcepts/leshy_v1/`), сравнение `Concepts/Characters/leshy/_compare_AB.jpg`; выбран B → `leshy_concept.png`.
+
+Лист (вариант A):
+
+    Character concept sheet, hand-painted gouache 3D game style: visible gouache brushstrokes, soft dark ink outline, chunky bold shapes, muted moss / umber / slate palette, violet and teal shadows, plain misty teal background. Same creature as the attached image: Leshy, a forest guardian of bark, moss and deadwood with branching antlers. Show TWO states side by side at the same scale. LEFT, "heap": he has collapsed into a low mound of fallen dead branches, broken logs and thick moss, knee-high and about two meters wide; antler tips and one gnarled wooden hand poke out of the pile; two pale cold blue-white glowing eyes peer from a dark gap in the mound. Eerie and sad, not a monster. RIGHT, "risen": he has stood up out of the pile, stocky and hunched, shorter and much thicker than the reference: chunky trunk-like limbs, thick bark plates, heavy moss on shoulders and back, dead twigs still clinging, same antlers; his eyes now glow warm amber; tired and kind. Below each, a small view of the same state from a high isometric game camera. Flat even light, no text, no labels.
+
+Правка в том же чате (вариант B — выбран автором):
+
+    Keep the left "heap" exactly as it is. Redraw only the right "risen" Leshy: he has only just got up and is still weak, so make him smaller and leaner, about as tall as a man, hunched like an old crooked tree, not a muscular golem. Long knotted arms hanging low, thin gnarled legs like roots, a cloak of thick moss over shoulders and back, dead twigs and fallen branches from the heap still clinging to him, same antlers, same tired kind face with warm amber glowing eyes. Same style, background and layout, small isometric views below. No text.
+
+Урок: «stocky / thicker» даёт гориллу-голема (читается врагом); слабость и доброту лучше просить через «only just got up, still weak, hunched like an old tree». Картинка сохранена снимком из полноэкранного просмотра (≈1460 × 810), без скачивания.
+
+**earth_roots_grab_carpet** — вариант «ковёр» (взято кольцо)
+```
+Generate an image: hand-painted gouache-style 3D game art, soft dark ink outlines, muted moss and umber palette, teal mist, night. High isometric game camera. Four panels, the same forest clearing, a tiny witch with a candle at the side, gentle cozy folk-tale magic, not violent: 1) a soft pink glow spreads over the ground in a circle; 2) a low carpet of thin roots weaves across the circle like lace, a few strawberry leaves; 3) thin roots softly tangle the misty tails of three small smoky imps with ember eyes and hold them low over the root carpet; 4) the root lace fades back into the moss, the imps drift away. No text, 16:9.
+```
+
+**earth_roots_grab_single** — вариант «по лозе на каждого» (взяты лозы)
+```
+Generate an image: hand-painted gouache-style 3D game art, soft dark ink outlines, muted moss and umber palette, teal mist, night. High isometric game camera. Four panels, the same forest clearing, a tiny witch with a candle at the side, gentle cozy folk-tale magic, not violent: 1) three small pink glowing spots appear on the ground under three small smoky imps with ember eyes; 2) from each spot one smooth slender root rises like a vine, with a strawberry leaf and a white flower; 3) each root loosely coils around one imp like a soft lasso and holds it in place, pink veins glowing; 4) the roots uncoil and sink back into the soil, the imps drift away. No text, 16:9.
+```
+
+## Леший: уютный поднявшийся (2026-12-04)
+
+Тот же чат Gemini, что и груда. Худой Леший (вариант B) в игре вышел жутким, автор попросил «уютнее». Файлы: `Concepts/Characters/leshy/leshy_cozy_v2_1234.png`, `leshy_cozy_v2_5678.png`, `leshy_cozy_v3_9_12.png`, обзор `_cozy_v2_all8.jpg`, `_cozy_v3_9_12.jpg`, лист выбранного `leshy_bearhood_sheet.png`.
+
+Ключ всех запросов (дальше — по 4 варианта в ряд):
+
+    Make him COZY - like a kind old forest grandpa you want to sit next to by a fire. Cozy but NOT cute: no chibi, no big baby eyes, he is old, mossy, a bit sad and tired, but warm and gentle. ... 4 different design variants side by side in one row on a flat light grey-blue background, full body, front 3/4 view, same scale, no text. All variants keep: wood + moss + dry twig antlers, warm amber glowing eyes, painterly gouache style.
+
+Варианты 1–8: дед-пень, моховая кочка, Боровик со шляпкой, старый лось в пледе; дед в лаптях с коробом (5), дупло-очаг, медведь-коряга (7), бревно на ножках. Автору понравились 5 и 7 → смеси 9–12; выбран **10 «Дед в шкуре медведя»**:
+
+    BEAR HOOD ELDER: the folk grandpa from variant 5 wearing a big shaggy moss bear hide as a cloak, the bear head of roots and moss worn as a hood with antlers growing from it, his kind old face under the bear muzzle, bast shoes, staff.
+
+Лист для генератора (затем правка: глаза капюшона тёмные, без теней):
+
+    Character model sheet of exactly this character for image-to-3D generation ... NO staff, NO basket, nothing in the hands. Pose: A-pose, standing straight, arms held about 40 degrees away from the body ... The bear hide hangs from the head and shoulders down the back to the knees and must NOT cover the arms or connect the arms to the body. Three views in one row, same scale, aligned on one ground line: front, left side profile, back. Flat uniform light grey background, no ground shadows, no text, wide empty space between the figures.
+
+Уроки: (1) просьба «Т-поза» у Gemini даёт А-позу — для генератора годится; (2) без «wide empty space between the figures» виды стоят вплотную и `Tools/Art/sheet_slice.py` склеивает их в один; (3) «mix variants» Gemini иногда отвечает копией одного из них (9 = 5) — смесь лучше описывать словами целиком; (4) звериная голова-капюшон получает свои светящиеся глаза — запрещать отдельно.
+
+## Леший: груда v2 «моховой холм со спящей медвежьей головой» (2026-12-04)
+
+Тот же чат Gemini. Груда из кода рядом с генераторным дедом выглядела чужой, автор попросил «милее и по силуэтам». Файлы: варианты `Concepts/Characters/leshy/_heap_v2_variants_1234_preview.jpg` (только снимок экрана), лист `leshy_heap_v2_sheet.png`, нарезка `gen_input_heap/`.
+
+Варианты (4 в ряд, камера сверху ~40°): 1–2 «спящий дед под шкурой» (явно / спрятан), 3–4 «моховой холм» (мягкий / с ветками):
+
+    the same forest spirit in his dormant state ... a low mound about 2.5 m wide and 1.2 m tall ... In the dark gap there are two small pale cold blue-white eyes (the only glow) ... Silhouettes must echo the standing old man: same antlers, same moss bear hide, same palette. Keep shapes big, rounded and simple so they read from 15 meters away.
+
+Выбран 3 с головой из 2 → лист:
+
+    we choose variant 3. Change only one thing: under the twig antlers add ONE half-buried bear head from variant 2 (... its own eyes are dark and closed, NOT glowing) ... clean model sheet for 3D generation: three views - front, left side, back - orthographic, eye level, same scale, same ground line, plain pure white background, very wide empty white space between the views, no shadows, no text.
+
+Уроки: (1) полноэкранный просмотр картинки в Gemini вешает снимки Claude in Chrome — брать кнопкой «Скачать в полном размере»; Chrome кладёт файл в `Downloads/concept/Props` (`.jfif`); (2) без «ONE bear head» вариант 2 дал две медвежьи головы (сверху и мордой в щели) — путаница с 15 м.

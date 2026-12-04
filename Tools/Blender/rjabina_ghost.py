@@ -1,4 +1,4 @@
-"""ЗАГЛУШКА Рябины-призрака (пролог, В14). Концепт: Concepts/Prologue/rjabina_ghost_v1.jpg.
+"""ЗАГЛУШКА Рябины-призрака (пролог, В14) — ЗАМЕНЕНА моделью v2 (rjabina_v2_build.py); повторно не выгружать (--export пишет в архив). Концепт заглушки (старый, в архиве): Concepts/_OldConcepts/rjabina_v1/rjabina_ghost_v1.jpg. Новый облик — Concepts/Characters/rjabina_v2/ (06_ART §5.3).
 Облик сестёр открыт (06_ART §5.3) — это простая фигура в стиле до настоящей модели персонажа.
 Крупные формы: длинное платье-колокол (подол волной — растворяется в шейдере Ghost3D), шаль на плечах
 с мысом на спине, платок с узлом на затылке, руки сложены у пояса, веточка рябины на шали.
@@ -37,7 +37,7 @@ C = dict(
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 EXPORT = "--export" in ARGS
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else None
-OUT_FBX = "C:/Unity_Projects/StealthCastle/Assets/Art/Characters/RjabinaGhost/Rjabina_Ghost.fbx"
+OUT_FBX = "C:/Unity_Projects/StealthCastle/Assets/_OldModels_Code/RjabinaGhost/Rjabina_Ghost.fbx"  # в архиве (07 §7)
 rnd = random.Random(P["seed"])
 
 

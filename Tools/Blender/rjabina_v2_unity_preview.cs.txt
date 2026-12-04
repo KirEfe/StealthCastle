@@ -1,0 +1,77 @@
+// Рябина v2: проверочные кадры с игровой камеры (38°, yaw 45°, FOV 35, 15 м и крупно 7 м), день и ночь.
+// Служебная preview-сцена: открытые сцены не трогаются. Только вне Play.
+//   unity command eval --project-path . --result-only "$(sed 's/__TAG__/after/' Tools/Blender/rjabina_v2_unity_preview.cs.txt)"
+// __TAG__ — before (до замены модели) или after. Слева героиня (PlayerModel, масштаб), справа Рябина (Characters/RjabinaGhost).
+// Кадры → Concepts/Characters/rjabina_v2/unity/__TAG___<день|ночь>_<game|close>.png
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+const string tag = "__TAG__";
+var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+var made = new System.Collections.Generic.List<UnityEngine.Object>();
+UnityEngine.GameObject Put(string path, UnityEngine.Vector3 pos, float yaw)
+{
+    var pf = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);
+    var go = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(pf);
+    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, sc);
+    go.transform.SetPositionAndRotation(pos, UnityEngine.Quaternion.Euler(0f, yaw, 0f));
+    return go;
+}
+// камера смотрит на +X+Z (yaw 45): «лицом к камере» — поворот 225° (персонажи смотрят в +Z)
+var hero = Put("Assets/Prefabs/Isometric3D/PlayerModel.prefab", new UnityEngine.Vector3(-0.8f, 0f, 0.8f), 225f);
+var ghost = Put("Assets/Prefabs/Isometric3D/Characters/RjabinaGhost.prefab", new UnityEngine.Vector3(0.8f, 0f, -0.8f), 225f);
+var anim = hero.GetComponentInChildren<UnityEngine.Animator>();
+if (anim != null && anim.runtimeAnimatorController != null)
+{
+    foreach (var c in anim.runtimeAnimatorController.animationClips)
+        if (c.name == "Idle_Loop")
+        {
+            if (!UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StartAnimationMode();
+            UnityEditor.AnimationMode.BeginSampling();
+            UnityEditor.AnimationMode.SampleAnimationClip(anim.gameObject, c, 0.3f * c.length);
+            UnityEditor.AnimationMode.EndSampling();
+        }
+}
+var floor = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Plane);
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(floor, sc);
+floor.transform.localScale = UnityEngine.Vector3.one * 4f;
+var fm = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
+floor.GetComponent<UnityEngine.Renderer>().sharedMaterial = fm;
+made.Add(fm);
+var lg = new UnityEngine.GameObject("Sun");
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lg, sc);
+var light = lg.AddComponent<UnityEngine.Light>();
+light.type = UnityEngine.LightType.Directional; light.shadows = UnityEngine.LightShadows.Soft;
+lg.transform.rotation = UnityEngine.Quaternion.Euler(48f, -35f, 0f);
+var cg = new UnityEngine.GameObject("Cam");
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cg, sc);
+var cam = cg.AddComponent<UnityEngine.Camera>();
+cam.scene = sc; cam.fieldOfView = 35f; cam.clearFlags = UnityEngine.CameraClearFlags.SolidColor;
+var target = new UnityEngine.Vector3(0f, 0.85f, 0f);
+System.IO.Directory.CreateDirectory("Concepts/Characters/rjabina_v2/unity");
+var shots = new System.Collections.Generic.List<string>();
+foreach (var (tod, intensity, col, bg, floorCol) in new[] {
+    ("day", 1.3f, new UnityEngine.Color(1f, 0.95f, 0.86f), new UnityEngine.Color(0.32f, 0.36f, 0.34f), new UnityEngine.Color(0.45f, 0.33f, 0.22f)),
+    ("night", 0.18f, new UnityEngine.Color(0.55f, 0.65f, 0.95f), new UnityEngine.Color(0.04f, 0.05f, 0.07f), new UnityEngine.Color(0.12f, 0.1f, 0.08f)) })
+{
+    light.intensity = intensity; light.color = col; cam.backgroundColor = bg;
+    fm.SetColor("_BaseColor", floorCol);
+    foreach (var (shot, dist) in new[] { ("game", 15f), ("close", 6f) })
+    {
+        var rot = UnityEngine.Quaternion.Euler(38f, 45f, 0f);
+        cam.transform.SetPositionAndRotation(target - rot * UnityEngine.Vector3.forward * dist, rot);
+        const int W = 1600, H = 1000;
+        var rt = new UnityEngine.RenderTexture(W, H, 24) { antiAliasing = 4 };
+        cam.targetTexture = rt; cam.Render();
+        UnityEngine.RenderTexture.active = rt;
+        var t = new UnityEngine.Texture2D(W, H, UnityEngine.TextureFormat.RGB24, false);
+        t.ReadPixels(new UnityEngine.Rect(0, 0, W, H), 0, 0); t.Apply();
+        UnityEngine.RenderTexture.active = null; cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt);
+        string file = $"Concepts/Characters/rjabina_v2/unity/{tag}_{tod}_{shot}.png";
+        System.IO.File.WriteAllBytes(file, t.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(t);
+        shots.Add(file);
+    }
+}
+if (UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StopAnimationMode();
+UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc);
+foreach (var o in made) UnityEngine.Object.DestroyImmediate(o);
+return string.Join(", ", shots);

@@ -13,17 +13,22 @@ MonoBehaviour:
   m_Name: FxLibrary3D
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.FxLibrary3D
   fireSpark: {fileID: 992660894664911205, guid: 2acb604a0bdbf184badca2a09d3f0b8b, type: 3}
-  fireCast: {fileID: 0}
+  fireCast: {fileID: 1077231338833697282, guid: 1e03f648e0234e340bd00169209e6042, type: 3}
   candleFlame: {fileID: 2630840747625362141, guid: 212a5ac7c7b1aaa4e93b0c928ab05a31, type: 3}
   altarFire: {fileID: 3436186361970623747, guid: 643829352cec82e45ab9f084775113c4, type: 3}
   beaconFire: {fileID: 8118734719372717207, guid: 15f4f799a6649484eb77905e30575017, type: 3}
   beaconBase: {fileID: 128806875394746983, guid: ce8236e4772834e45b4e86ad9dd4394d, type: 3}
-  anchutkaVoice: {fileID: 0}
-  bundle: {fileID: 0}
-  earthRoots: {fileID: 0}
-  earthRootsFizzle: {fileID: 0}
-  rootBridge: {fileID: 0}
-  rootBridgeHanging: {fileID: 0}
+  anchutkaVoice: {fileID: 3755903418547623260, guid: edda222da09684b458e1fa2cb7567825, type: 3}
+  anchutkaWindup: {fileID: 484192534487725737, guid: c23c36d03dd29dc4db55732672668346, type: 3}
+  bundle: {fileID: 1877600566250431070, guid: f18a1445f53768d41ab337ea12e8c1e6, type: 3}
+  earthRoots: {fileID: 9063985709863401698, guid: 81281c4cd673d4947b4d901f9ea31781, type: 3}
+  earthRootsVine: {fileID: 8954996588522017679, guid: 1c1c12063c01c70429b332c019c61811, type: 3}
+  earthRootsFizzle: {fileID: 1368675417523894634, guid: d092af774aaf09e44a9ed4ce746b0158, type: 3}
+  rootBridge: {fileID: 7429614266084378386, guid: aa77cfdac230c1546a7294fcbf84d9b9, type: 3}
+  rootBridgeHanging: {fileID: 7848371554753079629, guid: c0830f2ef74f3a34d9404c5600efd5dc, type: 3}
+  rootBridgeGrow: {fileID: 9145975227982589966, guid: 2b721000fa2ccb349a82165a78177fc6, type: 3}
+  loopWhirl: {fileID: 5666219920114879630, guid: 0013df932dd2bb44e8c9f544be848eaa, type: 3}
+  loopWhirlStop: {fileID: 1670896779997578501, guid: dc5c4b9a33fee814abb8ac21eacdab09, type: 3}
   hearthFire: {fileID: 8025784901836267885, guid: eb967b372e3d7794293ae4a96ea2ce42, type: 3}
   hearthIgnite: {fileID: 3023408660870740354, guid: 62ddef263756f2e48af5dae14d3f66b5, type: 3}
   candleMaking: {fileID: 4862293023092983966, guid: 5dccdadabe7913047b5a31838e453ecf, type: 3}

@@ -11,8 +11,6 @@ namespace StealthCastle.Isometric3D.World
     public class World3D : MonoBehaviour
     {
         [SerializeField] private Transform playerSpawn;
-        [Tooltip("Безопасный участок вокруг дома (мировые координаты)")]
-        [SerializeField] private Bounds safeZone = new Bounds(new Vector3(54f, 0f, 12f), new Vector3(36f, 10f, 24f));
         [Tooltip("Где героиня просыпается после проигрыша, если дом — эта же сцена (W4)")]
         [SerializeField] private Transform wakePoint;
         [SerializeField] private float fadeTime = 0.8f;
@@ -25,7 +23,15 @@ namespace StealthCastle.Isometric3D.World
 
         public static World3D Current { get; private set; }
         public Transform PlayerSpawn => playerSpawn;
-        public Bounds SafeZone => safeZone;
+        /// <summary>Участок дома этой сцены (FogProfile3D.homePlots): есть ли, вся ли сцена, центр и радиус круга</summary>
+        public bool HasHomePlot => plotState != PlotState.None;
+        public bool HomePlotWholeScene => plotState == PlotState.Whole;
+        public Vector3 HomePlotCenter => plotCenter;
+        public float HomePlotRadius => plotRadius;
+        private enum PlotState { None, Whole, Circle }
+        private PlotState plotState;
+        private Vector3 plotCenter;
+        private float plotRadius;
         /// <summary>Сцена дома и метка пробуждения (проигрыш, F7 «Домой»)</summary>
         public string HomeScene => homeScene;
         public string HomeWakeSpawn => homeWakeSpawn;
@@ -44,6 +50,7 @@ namespace StealthCastle.Isometric3D.World
         {
             Current = this;
             arrivedAt = Time.time;
+            ResolveHomePlot();
             if (GetComponent<FogField3D>() == null) gameObject.AddComponent<FogField3D>(); // Клочья тумана (M1b), только в игре
             // Свеча, огненная искра и алтари (2026-11-26) — только в игре, сцены не пересобираем
             if (GetComponent<Candle3D>() == null) gameObject.AddComponent<Candle3D>();
@@ -96,10 +103,50 @@ namespace StealthCastle.Isometric3D.World
             if (Current == this) Current = null;
         }
 
+        /// <summary>«Дома»: внутри участка (круг по ограде) или вся сцена — участок. Читают мана, туман, свеча, мороки, светлячок</summary>
         public bool IsSafe(Vector3 position)
         {
-            var p = new Vector3(position.x, safeZone.center.y, position.z);
-            return safeZone.Contains(p);
+            switch (plotState)
+            {
+                case PlotState.Whole: return true;
+                case PlotState.Circle:
+                    float dx = position.x - plotCenter.x, dz = position.z - plotCenter.z;
+                    return dx * dx + dz * dz <= plotRadius * plotRadius;
+                default: return false;
+            }
+        }
+
+        private void ResolveHomePlot()
+        {
+            plotState = PlotState.None;
+            var plot = FogProfile3D.Default.PlotFor(gameObject.scene.name);
+            if (plot == null) return;
+            if (plot.wholeScene) { plotState = PlotState.Whole; return; }
+            Transform center = null;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                center = FindDeep(root.transform, plot.centerObject);
+                if (center != null) break;
+            }
+            if (center == null)
+            {
+                Debug.LogError($"[World3D] Участок дома: в сцене {gameObject.scene.name} нет объекта «{plot.centerObject}» (FogProfile3D.homePlots) — участка нет");
+                return;
+            }
+            plotCenter = center.position;
+            plotRadius = plot.radius;
+            plotState = PlotState.Circle;
+        }
+
+        private static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var found = FindDeep(t.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private Vector3 PlayerPosition => player != null ? player.transform.position : new Vector3(0f, 0f, -1000f);

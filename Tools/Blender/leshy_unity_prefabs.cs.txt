@@ -1,0 +1,129 @@
+// Леший (02 В1): сборка префабов после выгрузки из Blender. Запуск из корня проекта:
+//   unity command eval --project-path . --result-only "$(cat Tools/Blender/leshy_unity_prefabs.cs.txt)"
+// 1) груда — меню конвейера пропов (FurnitureProps3D.Build) → Props/LeshyHeap.prefab;
+// 2) поднявшийся — Characters/Leshy.prefab (GUID прежний): материал из атласа, глаза Leshy_Eye (тёплые),
+//    контур — второй SkinnedMeshRenderer «Outline (контур)» на копии сетки со сглаженными нормалями в тангентах
+//    (как у мебели; скиннится вместе с телом). Рост — масштаб модели (поле ниже), виден в инспекторе префаба.
+// Повторять после каждой выгрузки leshy_risen.py --export: копия сетки контура иначе устареет.
+// Только вне Play: 2026-12-03 FindAssets/Refresh во время чужого Play уронили редактор
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+var log = new System.Text.StringBuilder();
+UnityEditor.AssetDatabase.Refresh();
+var fp = System.Type.GetType("StealthCastle.Isometric3D.EditorTools.FurnitureProps3D, Assembly-CSharp-Editor");
+var build = fp.GetMethod("Build", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+log.Append("heap: " + build.Invoke(null, new object[] { "LeshyHeap", "Assets/Art/Generated/Furniture/LeshyHeap" }) + "\n");
+
+const string dir = "Assets/Art/Characters/Leshy";
+// 2026-12-04: модель из генератора (leshy_gen_build.py) выгружена уже в метрах (1,7 м до рогов) — масштаб модели 1;
+// рост правится полем Scale модели в префабе. Глаза — сферы «Eye_L/Eye_R (глаз)» на кости Head (сетки Leshy_Glow нет).
+// ×1,5 — решение автора 2026-12-04: глаза деда на уровне полей шляпы героини, она смотрит на него снизу вверх
+// (Хранитель — старший, рядом безопасно); рост до рогов ≈ 2,55 м. Сравнение — leshy/_scale_compare.jpg.
+const float modelScale = 1.5f;
+var tex = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + "/Leshy_BaseColor.png");
+var bodyMat = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(dir + "/Leshy_Body.mat");
+if (bodyMat == null)
+{
+    bodyMat = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
+    bodyMat.SetTexture("_BaseMap", tex);
+    bodyMat.SetColor("_BaseColor", UnityEngine.Color.white);
+    bodyMat.SetFloat("_Smoothness", 0.1f);
+    UnityEditor.AssetDatabase.CreateAsset(bodyMat, dir + "/Leshy_Body.mat");
+}
+// Свечение тела выключено: маска Leshy_Emission из запекания по цвету оказалась шумом (211 точек по всему атласу,
+// не глаза) — ночью мерцали бы случайные точки шкуры. Глаза — две сферы на кости Head (ниже).
+if (bodyMat.IsKeywordEnabled("_EMISSION") || bodyMat.GetTexture("_EmissionMap") != null)
+{
+    bodyMat.DisableKeyword("_EMISSION");
+    bodyMat.SetTexture("_EmissionMap", null);
+    bodyMat.SetColor("_EmissionColor", UnityEngine.Color.black);
+    UnityEditor.EditorUtility.SetDirty(bodyMat);
+    log.Append("body emission off\n");
+}
+foreach (var a in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(dir + "/Leshy.fbx"))
+    if (a is UnityEngine.Avatar av) log.Append($"avatar human={av.isHuman} valid={av.isValid}\n");
+var eye = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>("Assets/Art/Characters/Leshy_Eye.mat");
+eye.SetColor("_BaseColor", new UnityEngine.Color(1f, 0.72f, 0.32f));
+eye.EnableKeyword("_EMISSION");
+eye.SetColor("_EmissionColor", new UnityEngine.Color(1f, 0.6f, 0.2f) * 6f);   // ночью Лешего видно по глазам
+UnityEditor.EditorUtility.SetDirty(eye);
+var ink = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(dir + "/Leshy_Ink.mat");
+if (ink == null)
+{
+    ink = new UnityEngine.Material(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>("Assets/Art/Generated/Materials/M_outline_ink_furniture_nature_fine.mat"));
+    ink.SetFloat("_Width", 0.022f);
+    UnityEditor.AssetDatabase.CreateAsset(ink, dir + "/Leshy_Ink.mat");
+}
+
+UnityEngine.Mesh InkMesh(UnityEngine.Mesh src)
+{
+    string path = dir + "/Leshy_Body_Ink.asset";
+    var old = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(path);
+    var m = UnityEngine.Object.Instantiate(src);   // с весами и bindposes
+    m.name = src.name + "_Ink";
+    var v = m.vertices; var n = m.normals;
+    var sum = new System.Collections.Generic.Dictionary<UnityEngine.Vector3Int, UnityEngine.Vector3>();
+    UnityEngine.Vector3Int Key(UnityEngine.Vector3 p) => new UnityEngine.Vector3Int(UnityEngine.Mathf.RoundToInt(p.x * 10000f), UnityEngine.Mathf.RoundToInt(p.y * 10000f), UnityEngine.Mathf.RoundToInt(p.z * 10000f));
+    for (int i = 0; i < v.Length; i++) { var k = Key(v[i]); sum[k] = (sum.TryGetValue(k, out var acc) ? acc : UnityEngine.Vector3.zero) + n[i]; }
+    var t = new UnityEngine.Vector4[v.Length];
+    for (int i = 0; i < v.Length; i++) { var s = sum[Key(v[i])]; var d = s.sqrMagnitude > 1e-8f ? s.normalized : n[i]; t[i] = new UnityEngine.Vector4(d.x, d.y, d.z, 1f); }
+    m.tangents = t;
+    // 2026-12-04: старую сетку НЕ перезаписывать CopySerialized — у загруженной сетки остаются старые буферы скиннинга,
+    // и в Play «SkinnedMeshRenderer … 'Leshy_Body_Ink' … vertex stride»: контур не рисуется. Сетка — всегда новый ассет
+    // (на неё ссылается только «Outline (контур)», который пересоздаётся ниже, — GUID не важен).
+    if (old != null) UnityEditor.AssetDatabase.DeleteAsset(path);
+    UnityEditor.AssetDatabase.CreateAsset(m, path);
+    return m;
+}
+
+using (var scope = new UnityEditor.PrefabUtility.EditPrefabContentsScope("Assets/Prefabs/Isometric3D/Characters/Leshy.prefab"))
+{
+    var root = scope.prefabContentsRoot;
+    var anim = root.GetComponentInChildren<UnityEngine.Animator>(true);
+    var model = anim.transform;
+    model.gameObject.name = "Leshy";   // имя модели = имя FBX: по нему её ищет CharacterModels3D (Rebuild Leshy); было Spirit_Forest
+    var old = model.Find("Outline (контур)");
+    if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+    UnityEngine.SkinnedMeshRenderer body = null;
+    foreach (var r in model.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
+    {
+        if (r.name == "Leshy_Glow") { r.sharedMaterial = eye; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+        else if (r.name == "Leshy_Body") { r.sharedMaterial = bodyMat; body = r; }
+        log.Append("smr " + r.name + " bones " + r.bones.Length + "\n");
+    }
+    var go = new UnityEngine.GameObject("Outline (контур)");
+    go.transform.SetParent(body.transform.parent, false);
+    go.layer = body.gameObject.layer;
+    var o = go.AddComponent<UnityEngine.SkinnedMeshRenderer>();
+    o.sharedMesh = InkMesh(body.sharedMesh);
+    o.bones = body.bones; o.rootBone = body.rootBone; o.localBounds = body.localBounds;
+    o.sharedMaterial = ink;
+    o.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    o.receiveShadows = false;
+    model.localScale = UnityEngine.Vector3.one * modelScale;
+    model.localPosition = UnityEngine.Vector3.zero;
+    model.localRotation = UnityEngine.Quaternion.Euler(0f, 180f, 0f);   // FBX смотрит в −Z (лицом в −Y в Blender без поворота объекта) — префаб разворачивает, как и старую модель
+    // Глаза: янтарные зрачки лица под капюшоном найдены по цвету текстуры (eyescan, Blender, метры):
+    // (±0,07; −0,285; 1,185) в осях Blender. FBX → модель: (−x, z, −y). Сферы на Head ставятся один раз —
+    // дальше их место и размер правятся в префабе (повторный запуск их не трогает).
+    UnityEngine.Transform head = null;
+    foreach (var t in model.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name == "Head") head = t;
+    var sphere = UnityEngine.Resources.GetBuiltinResource<UnityEngine.Mesh>("New-Sphere.fbx");
+    foreach (var (eyeName, bx) in new[] { ("Eye_L (глаз)", 0.07f), ("Eye_R (глаз)", -0.07f) })
+    {
+        if (head.Find(eyeName) != null) continue;
+        var e = new UnityEngine.GameObject(eyeName);
+        e.layer = body.gameObject.layer;
+        e.transform.SetParent(head, false);
+        e.transform.position = model.TransformPoint(new UnityEngine.Vector3(-bx, 1.185f, 0.29f));
+        e.transform.localScale = UnityEngine.Vector3.one * 0.035f / head.lossyScale.x;
+        e.AddComponent<UnityEngine.MeshFilter>().sharedMesh = sphere;
+        var mr = e.AddComponent<UnityEngine.MeshRenderer>();
+        mr.sharedMaterial = eye;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        log.Append("eye " + eyeName + " " + e.transform.position.ToString("F3") + "\n");
+    }
+    log.Append("scale " + model.localScale.x.ToString("0.00"));
+}
+UnityEditor.AssetDatabase.SaveAssets();
+return log.ToString();

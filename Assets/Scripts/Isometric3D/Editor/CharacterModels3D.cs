@@ -7,8 +7,8 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.EditorTools
 {
     /// <summary>
-    /// Модели персонажей на скелете UAL: героиня (ведьма из Blender или женский манекен) и Леший (Хранитель,
-    /// Tools/Blender/spirit_kit.py). Импорт FBX в Humanoid, зацикленные клипы, контроллеры с состояниями по целому
+    /// Модели персонажей на скелете UAL: героиня (ведьма из Blender или женский манекен) и Леший (Хранитель;
+    /// модель — конвейер визуала Tools/Blender/leshy_gen_build.py, 07_PIPELINE §9). Импорт FBX в Humanoid, зацикленные клипы, контроллеры с состояниями по целому
     /// State, модели-префабы и вставка модели в PlayerModel.prefab (капсулы скрываются, не удаляются).
     /// Текущая героиня-заглушка — Hunyuan на теле манекена (BuildHunyuanBodyHeroine), пока нет новой (Р11).
     /// 2026-11-30: модель стража (Guard), AttachSpirit (дух поверх стража) и сборщики сравнения Tripo/Hunyuan удалены (Р12).
@@ -35,11 +35,14 @@ namespace StealthCastle.Isometric3D.EditorTools
         private const string ClothProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D.asset";
         private const string SkirtProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D_Skirt.asset";
         private const string CapeletProfilePath = "Assets/Prefabs/Isometric3D/Resources/ClothSpringProfile3D_Capelet.asset";
-        // Леший — Хранитель леса (Tools/Blender/spirit_kit.py): скелет манекена, рост 2,4 м. Имена файлов ассетов — старые (Spirit*)
-        private const string KeeperFbx = "Assets/Art/Characters/Spirit/Spirit_Forest.fbx";
+        // Леший — Хранитель леса (модель визуала из генератора, скелет UAL, ×1,5 в префабе ≈ 2,55 м). Префаб и аватар
+        // правит визуал руками — «Apply Mannequins» Лешего НЕ трогает; пересборка — только меню Rebuild Leshy с подтверждением
+        private const string KeeperFbx = "Assets/Art/Characters/Leshy/Leshy.fbx";
         private const float MannequinHeadTopOverHeadBone = 1.808f / 1.569f;
-        private const float KeeperHeight = 2.4f;
-        public const string KeeperPrefabPath = "Assets/Prefabs/Isometric3D/Characters/SpiritModel.prefab";
+        private const float KeeperHeight = 2.55f;
+        public const string KeeperPrefabPath = "Assets/Prefabs/Isometric3D/Characters/Leshy.prefab";
+        private const string KeeperControllerName = "Leshy.controller";
+        private const string KeeperEyeName = "Leshy_Eye.mat";
         private const string OutFolder = "Assets/Art/Characters";
         private const string PrefabFolder = "Assets/Prefabs/Isometric3D/Characters";
         private const string PlayerModelPath = "Assets/Prefabs/Isometric3D/PlayerModel.prefab";
@@ -48,6 +51,19 @@ namespace StealthCastle.Isometric3D.EditorTools
 
         [MenuItem("StealthCastle/3D/Characters/Apply Mannequins")]
         public static void ApplyFromMenu() => Debug.Log("[CharacterModels3D] " + Apply());
+
+        /// <summary>
+        /// Пересобрать Лешего с нуля: перезапишет префаб, контроллер и импорт FBX (поправки визуала — осанка в аватаре,
+        /// масштаб ×1,5, контур, тёплые глаза — пропадут). Только по прямому решению визуала
+        /// </summary>
+        [MenuItem("StealthCastle/3D/Characters/Rebuild Leshy (overwrites prefab!)")]
+        public static void RebuildKeeperFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("Пересобрать Лешего?",
+                    "Префаб Characters/Leshy, Leshy.controller и импорт Leshy.fbx будут перезаписаны. Ручные правки визуала пропадут.",
+                    "Пересобрать", "Отмена")) return;
+            Debug.Log("[CharacterModels3D] " + Apply(true));
+        }
 
         [MenuItem("StealthCastle/3D/Characters/Use Capsules")]
         public static void UseCapsulesFromMenu() => Debug.Log("[CharacterModels3D] " + SetMannequins(false));
@@ -80,7 +96,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             return string.Join("; ", log);
         }
 
-        public static string Apply()
+        public static string Apply(bool rebuildKeeper = false)
         {
             var log = new List<string>();
             EditorUtil3D.EnsureFolder(OutFolder);
@@ -89,7 +105,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             bool witch = AssetDatabase.LoadAssetAtPath<GameObject>(WitchFbx) != null;
             foreach (var path in new[] { Ual1, Ual2, FemaleFbx }) ConfigureImporter(path);
             if (witch) ConfigureImporter(WitchFbx);
-            bool keeper = AssetDatabase.LoadAssetAtPath<GameObject>(KeeperFbx) != null;
+            bool keeper = rebuildKeeper && AssetDatabase.LoadAssetAtPath<GameObject>(KeeperFbx) != null;
             if (keeper) ConfigureImporter(KeeperFbx);
 
             var clips = new Dictionary<string, AnimationClip>();
@@ -119,17 +135,18 @@ namespace StealthCastle.Isometric3D.EditorTools
                 CharacterAnimDriver3D.Kind.Heroine, heroineSpeeds, LayerMask.NameToLayer("Player"), log, TargetHeight);
             if (keeper)
             {
-                var keeperController = BuildController($"{OutFolder}/Spirit.controller", clips, new Dictionary<int, string>
+                // Поднявшийся Леший — двуногий дед (06_ART §5.4): обычные клипы, не Zombie_* (голова вниз).
+                // Idle_No_Loop — жест «нет», голова вниз: для поиска тоже Idle_Loop
+                var keeperController = BuildController($"{OutFolder}/{KeeperControllerName}", clips, new Dictionary<int, string>
                 {
-                    [CharacterAnimDriver3D.Idle] = "Zombie_Idle_Loop",      // Покачивается, как коряга на ветру
-                    [CharacterAnimDriver3D.PatrolWalk] = "Zombie_Walk_Fwd_Loop", // Бредёт, раскачиваясь, — коряга, а не часовой
-                    [CharacterAnimDriver3D.Walk] = "Zombie_Walk_Fwd_Loop",       // Проверить идёт так же
-                    [CharacterAnimDriver3D.Run] = "Jog_Fwd_Loop",            // Погоня
-                    [CharacterAnimDriver3D.Search] = "Idle_No_Loop",
+                    [CharacterAnimDriver3D.Idle] = "Idle_Loop",
+                    [CharacterAnimDriver3D.PatrolWalk] = "Walk_Loop",
+                    [CharacterAnimDriver3D.Walk] = "Walk_Loop",
+                    [CharacterAnimDriver3D.Run] = "Jog_Fwd_Loop",
+                    [CharacterAnimDriver3D.Search] = "Idle_Loop",
                 });
-                // Родные скорости меряны на моделях 1,8 м: у Лешего 2,4 м шаг длиннее во столько же раз
-                // Zombie_Walk: 0,56 (уточнено «беговой дорожкой» с точным движением: прежние 0,45 давали −25 %)
-                var keeperSpeeds = Speeds((CharacterAnimDriver3D.PatrolWalk, 0.56f), (CharacterAnimDriver3D.Walk, 0.56f), (CharacterAnimDriver3D.Run, 4.8f));
+                // Родные скорости меряны на моделях 1,8 м: у Лешего шаг длиннее во столько же раз, во сколько он выше
+                var keeperSpeeds = Speeds((CharacterAnimDriver3D.PatrolWalk, 0.79f), (CharacterAnimDriver3D.Walk, 0.79f), (CharacterAnimDriver3D.Run, 4.8f));
                 for (int i = 0; i < keeperSpeeds.Length; i++) keeperSpeeds[i] *= KeeperHeight / TargetHeight;
                 var keeperPrefab = BuildModel(KeeperPrefabPath, KeeperFbx, keeperController, null, CharacterAnimDriver3D.Kind.Npc, keeperSpeeds,
                     LayerMask.NameToLayer("Enemy"), log, KeeperHeight);
@@ -387,20 +404,19 @@ namespace StealthCastle.Isometric3D.EditorTools
             return saved;
         }
 
-        /// <summary>Глаза духа светятся бледно-зелёным: ночью от него видны прежде всего глаза («показывать меньше»)</summary>
+        /// <summary>Глаза Лешего светятся: ночью от него видны прежде всего глаза. Цвет — у визуала (Leshy_Eye.mat), не затираем</summary>
         private static void GlowingEyes(GameObject prefab)
         {
-            var eye = AssetDatabase.LoadAssetAtPath<Material>($"{OutFolder}/Spirit_Eye.mat");
+            var eye = AssetDatabase.LoadAssetAtPath<Material>($"{OutFolder}/{KeeperEyeName}");
             if (eye == null)
             {
                 eye = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                AssetDatabase.CreateAsset(eye, $"{OutFolder}/Spirit_Eye.mat");
+                eye.SetColor("_BaseColor", new Color(0.8f, 0.9f, 0.78f));
+                eye.EnableKeyword("_EMISSION");
+                eye.SetColor("_EmissionColor", new Color(0.75f, 1f, 0.7f) * 2.5f);
+                eye.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                AssetDatabase.CreateAsset(eye, $"{OutFolder}/{KeeperEyeName}");
             }
-            eye.SetColor("_BaseColor", new Color(0.8f, 0.9f, 0.78f));
-            eye.EnableKeyword("_EMISSION");
-            eye.SetColor("_EmissionColor", new Color(0.75f, 1f, 0.7f) * 2.5f);
-            eye.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            EditorUtility.SetDirty(eye);
             using (var scope = new PrefabUtility.EditPrefabContentsScope(AssetDatabase.GetAssetPath(prefab)))
             {
                 foreach (var r in scope.prefabContentsRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true))

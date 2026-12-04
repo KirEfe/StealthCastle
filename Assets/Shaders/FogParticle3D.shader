@@ -44,7 +44,7 @@ Shader "StealthCastle/FogParticle3D"
             float _FogAlpha;          // Плотность клочка при текущей силе тумана
             float4 _FogHero;          // xyz — ноги героини, w — радиус пузыря
             float4 _FogParams;        // x — край пузыря, y — мягкий край у земли (м), z — подсветка точечными светами
-            float4 _FogHome;          // xy — центр участка, zw — полуразмеры
+            float4 _FogHome;          // xy — центр участка, z — радиус (круг по ограде, FogProfile3D.homePlots)
             float4 _FogHomeEdge;      // x — множитель на участке, y — край (м)
             int _FogClearingCount;
             float4 _FogClearings[MAX_CLEARINGS];      // xy — центр, z — радиус, w — край
@@ -80,8 +80,7 @@ Shader "StealthCastle/FogParticle3D"
             float LocalFactor(float2 xz)
             {
                 float local = 1.0;
-                float2 homeD = abs(xz - _FogHome.xy) - _FogHome.zw;
-                float homeOut = length(max(homeD, 0.0)) + min(max(homeD.x, homeD.y), 0.0); // < 0 внутри
+                float homeOut = length(xz - _FogHome.xy) - _FogHome.z; // < 0 внутри
                 local *= lerp(_FogHomeEdge.x, 1.0, smoothstep(0.0, max(0.01, _FogHomeEdge.y), homeOut));
                 for (int i = 0; i < _FogClearingCount; i++)
                 {

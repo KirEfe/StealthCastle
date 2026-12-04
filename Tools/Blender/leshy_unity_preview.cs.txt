@@ -1,0 +1,99 @@
+// Леший (02 В1): проверочный кадр с игровой камеры леса (38°, yaw 45°, 15 м, FOV 35 — как CameraSystem3D в Z1_v2test).
+// Служебная preview-сцена: открытые сцены не трогаются, слот редактора не нужен. Только вне Play.
+//   unity command eval --project-path . --result-only "$(cat Tools/Blender/leshy_unity_preview.cs.txt)"
+// Слева груда (Props/LeshyHeap), в центре героиня (PlayerModel, для масштаба), справа поднявшийся (Characters/Leshy)
+// в позе покоя Idle_Loop. Кадры: день и ночь, игровая дистанция и крупно → Concepts/Characters/leshy/unity_*.png
+if (UnityEditor.EditorApplication.isPlaying || UnityEditor.EditorApplication.isCompiling) return "editor busy (Play/compile) — ждать";
+var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+var made = new System.Collections.Generic.List<UnityEngine.Object>();
+UnityEngine.GameObject Put(string path, UnityEngine.Vector3 pos, float yaw)
+{
+    var pf = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);
+    var go = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(pf);
+    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, sc);
+    go.transform.SetPositionAndRotation(pos, UnityEngine.Quaternion.Euler(0f, yaw, 0f));
+    return go;
+}
+void Pose(UnityEngine.GameObject go, string clipName, float t)
+{
+    var anim = go.GetComponentInChildren<UnityEngine.Animator>();
+    if (anim == null || anim.runtimeAnimatorController == null) return;
+    UnityEngine.AnimationClip clip = null;
+    foreach (var c in anim.runtimeAnimatorController.animationClips) if (c.name == clipName) clip = c;
+    // клипы UAL гуманоидные — общий клип героини подходит деду (в контроллере Лешего пока Zombie_*)
+    var heroCtrl = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Prefabs/Isometric3D/PlayerModel.prefab").GetComponentInChildren<UnityEngine.Animator>().runtimeAnimatorController;
+    if (clip == null) foreach (var c in heroCtrl.animationClips) if (c.name == clipName) clip = c;
+    if (clip == null) return;
+    // AnimationMode: поза гуманоида в режиме редактора (PlayableGraph в preview-сцене позу не применил)
+    if (!UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StartAnimationMode();
+    UnityEditor.AnimationMode.BeginSampling();
+    UnityEditor.AnimationMode.SampleAnimationClip(anim.gameObject, clip, t * clip.length);
+    UnityEditor.AnimationMode.EndSampling();
+}
+// камера смотрит на +X+Z (yaw 45): «лицом к камере» = поворот 225° для персонажей (смотрят в +Z), 45° для пропа (лицом в −Z)
+var heap = Put("Assets/Prefabs/Isometric3D/Props/LeshyHeap.prefab", new UnityEngine.Vector3(-1.6f, 0f, 1.6f), 45f);
+var hero = Put("Assets/Prefabs/Isometric3D/PlayerModel.prefab", new UnityEngine.Vector3(0f, 0f, 0f), 225f);
+var risen = Put("Assets/Prefabs/Isometric3D/Characters/Leshy.prefab", new UnityEngine.Vector3(1.7f, 0f, -1.7f), 225f);
+Pose(hero, "Idle_Loop", 0.3f);
+Pose(risen, "Idle_Loop", 0.3f);   // 2026-12-04: дед — обычный покой (Idle_No_Loop — жест «нет», голова вниз)
+// Стопы на один уровень: корень PlayerModel не на уровне ног — опустить/поднять каждого так, чтобы низ сетки был на полу
+string Ground(UnityEngine.GameObject g)
+{
+    float minY = float.MaxValue; var tmp = new UnityEngine.Mesh();
+    foreach (var r in g.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>())
+    {
+        if (!r.enabled || !r.gameObject.activeInHierarchy || r.name.Contains("Outline") || r.sharedMaterial == null || r.sharedMaterial.name.ToLower().Contains("ink") || r.sharedMaterial.name.ToLower().Contains("silhou") || r.sharedMaterial.name.ToLower().Contains("xray")) continue;
+        r.BakeMesh(tmp, true);
+        var m = r.transform.localToWorldMatrix;
+        foreach (var v in tmp.vertices) { var w = m.MultiplyPoint3x4(v); if (w.y < minY) minY = w.y; }
+    }
+    UnityEngine.Object.DestroyImmediate(tmp);
+    g.transform.position += UnityEngine.Vector3.up * -minY;
+    return g.name + " lift " + (-minY).ToString("0.00");
+}
+Ground(hero); Ground(risen);   // корень PlayerModel на 0,79 м выше стоп — без этого героиня стояла по колено в полу
+var floor = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Plane);
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(floor, sc);
+floor.transform.localScale = UnityEngine.Vector3.one * 4f;
+var fm = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
+fm.SetColor("_BaseColor", new UnityEngine.Color(0.36f, 0.42f, 0.26f));
+floor.GetComponent<UnityEngine.Renderer>().sharedMaterial = fm;
+made.Add(fm);
+var lg = new UnityEngine.GameObject("Sun");
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lg, sc);
+var light = lg.AddComponent<UnityEngine.Light>();
+light.type = UnityEngine.LightType.Directional; light.shadows = UnityEngine.LightShadows.Soft;
+lg.transform.rotation = UnityEngine.Quaternion.Euler(48f, -35f, 0f);
+var cg = new UnityEngine.GameObject("Cam");
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cg, sc);
+var cam = cg.AddComponent<UnityEngine.Camera>();
+cam.scene = sc; cam.fieldOfView = 35f; cam.clearFlags = UnityEngine.CameraClearFlags.SolidColor;
+var target = new UnityEngine.Vector3(0f, 0.7f, 0f);
+var shots = new System.Collections.Generic.List<string>();
+foreach (var (tod, intensity, col, bg) in new[] {
+    ("day", 1.3f, new UnityEngine.Color(1f, 0.95f, 0.86f), new UnityEngine.Color(0.32f, 0.36f, 0.34f)),
+    ("night", 0.18f, new UnityEngine.Color(0.55f, 0.65f, 0.95f), new UnityEngine.Color(0.04f, 0.05f, 0.07f)) })
+{
+    light.intensity = intensity; light.color = col; cam.backgroundColor = bg;
+    fm.SetColor("_BaseColor", tod == "day" ? new UnityEngine.Color(0.36f, 0.42f, 0.26f) : new UnityEngine.Color(0.12f, 0.15f, 0.12f));
+    foreach (var (tag, dist) in new[] { ("game", 15f), ("close", 7f) })
+    {
+        var rot = UnityEngine.Quaternion.Euler(38f, 45f, 0f);
+        cam.transform.SetPositionAndRotation(target - rot * UnityEngine.Vector3.forward * dist, rot);
+        const int W = 1600, H = 1000;
+        var rt = new UnityEngine.RenderTexture(W, H, 24) { antiAliasing = 4 };
+        cam.targetTexture = rt; cam.Render();
+        UnityEngine.RenderTexture.active = rt;
+        var tex = new UnityEngine.Texture2D(W, H, UnityEngine.TextureFormat.RGB24, false);
+        tex.ReadPixels(new UnityEngine.Rect(0, 0, W, H), 0, 0); tex.Apply();
+        UnityEngine.RenderTexture.active = null; cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt);
+        string file = $"Concepts/Characters/leshy/unity_{tod}_{tag}.png";
+        System.IO.File.WriteAllBytes(file, tex.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(tex);
+        shots.Add(file);
+    }
+}
+if (UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StopAnimationMode();
+UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc);
+foreach (var o in made) UnityEngine.Object.DestroyImmediate(o);
+return string.Join(", ", shots);

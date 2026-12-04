@@ -128,10 +128,11 @@ def smart_uv(o, angle=1.15, margin=0.01):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def solidify(o, thickness, offset=-1.0, rim=True):
+def solidify(o, thickness, offset=-1.0, rim=True, even=True, clamp=0.0):
+    """clamp > 0 — ограничить толщину у острых/вырожденных вершин (у смятой ткани «ровная толщина» выстреливала иглами)"""
     select_only(o)
     so = o.modifiers.new("sol", "SOLIDIFY"); so.thickness = thickness; so.offset = offset
-    so.use_rim = rim; so.use_even_offset = True
+    so.use_rim = rim; so.use_even_offset = even; so.thickness_clamp = clamp
     bpy.ops.object.modifier_apply(modifier="sol")
 
 
@@ -295,12 +296,15 @@ def lin(c):
 
 
 # ---------- позы проверки (кости Mixamo, повороты в локальных осях кости, градусы)
+IDLE_ARM = 30  # опускание рук от А-позы покоя к idle игры (локальная X плеча; Z у этого скелета — мах вперёд-назад)
 POSES = {
     "crouch": {"LeftUpLeg": (-95, 0, 0), "RightUpLeg": (-95, 0, 0), "LeftLeg": (120, 0, 0), "RightLeg": (120, 0, 0),
                "LeftFoot": (-25, 0, 0), "RightFoot": (-25, 0, 0), "Spine": (20, 0, 0), "Spine1": (10, 0, 0)},
     "step": {"LeftUpLeg": (-45, 0, 0), "LeftLeg": (40, 0, 0), "RightUpLeg": (25, 0, 0), "RightLeg": (15, 0, 0),
              "LeftArm": (0, 0, 0), "RightArm": (0, 0, 0)},
     "arm_up": {"LeftArm": (0, 0, -120), "RightShoulder": (0, 0, 0), "LeftForeArm": (0, 0, -20)},
+    # руки вдоль тела, как idle в игре (из А-позы покоя): здесь видно, как слои одежды на плечах ложатся друг на друга
+    "idle": {"LeftArm": (-IDLE_ARM, 0, 0), "RightArm": (-IDLE_ARM, 0, 0)},
 }
 
 
@@ -344,12 +348,12 @@ def poke(inner, outer, inner_mask=None, near=0.05, tol=0.0015):
 
 
 # ---------- рендер для сверки (Workbench, текстура, орто-камера)
-HIDES = {"Heroine_Upper_Blouse": ("Z_Torso", "Z_Arms"), "Heroine_Lower_Skirt": ("Z_Hips",), "Heroine_Feet_Boots": ("Z_Feet",)}
+HIDES = {"Heroine_Upper_Blouse": ("Z_Torso", "Z_Arms"), "Heroine_Upper_BlouseCloth": ("Z_Torso", "Z_Arms"), "Heroine_Lower_Skirt": ("Z_Hips",), "Heroine_Feet_Boots": ("Z_Feet",)}
 
 
 def render_views(path, objs, views=("front", "side", "back"), res=(420, 760), center=None, ortho=1.9, pose=None, light="STUDIO"):
     sc = bpy.context.scene
-    hide = {z for o in objs for z in HIDES.get(o, ())}
+    hide = {z for o in objs for z in HIDES.get(o.replace("_LOD0", ""), ())}
     if hide and "Heroine_Body" in objs:   # зоны тела под одеждой — невидимы (как в игре)
         b = body(); tmp = b.copy(); tmp.data = b.data.copy(); tmp.name = "_body_vis"
         sc.collection.objects.link(tmp)
@@ -366,6 +370,7 @@ def render_views(path, objs, views=("front", "side", "back"), res=(420, 760), ce
     sh = sc.display.shading
     sh.light = light; sh.color_type = "TEXTURE"; sh.show_object_outline = True; sh.show_shadows = False
     sh.show_cavity = False
+    sh.show_specular_highlight = False     # без блика: концепт матовый (гуашь), блик просмотрщика выдавал ткань за пластик
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
     sc.render.film_transparent = False
     sc.world = sc.world or bpy.data.worlds.new("W")
@@ -407,3 +412,226 @@ def tris(o):
 
 def report(tag, d):
     print(tag + ">", json.dumps(d, ensure_ascii=False))
+
+
+# ---------- вещи из генератора с готовой текстурой (2026-12-04): посадка лёгкой сетки + запекание цвета ----------
+def import_gen(path, name):
+    """импорт glb генератора как есть (с материалом и развёрткой), трансформ — в данные; объект <name>"""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    mesh = [o for o in new if o.type == "MESH"][0]
+    bpy.context.view_layer.update()
+    mw = mesh.matrix_world.copy()
+    for o in new:
+        if o is not mesh:
+            bpy.data.objects.remove(o, do_unlink=True)
+    mesh.parent = None
+    mesh.data.transform(mw); mesh.matrix_world.identity()
+    old = bpy.data.objects.get(name)
+    if old:
+        bpy.data.objects.remove(old, do_unlink=True)
+    mesh.name = name; mesh.data.name = name
+    return mesh
+
+
+def bake_from(hi, lo, name, size, out_dir, exact=(0.004, 0.02), wide=(0.04, 0.10)):
+    """цвет (альбедо) с модели генератора hi на лёгкую сетку lo (развёртка уже есть) -> PNG <name>_BaseColor.
+    Два прохода, как у тела (heroine_gen_prep.py): копия lo, прижатая к hi, с малым отступом даёт чёткий рисунок;
+    её промахи (на изгибах) берутся из прохода по самой lo с большим отступом."""
+    sc = bpy.context.scene
+    eng = sc.render.engine
+    sc.render.engine = "CYCLES"; sc.cycles.samples = 1
+    bk = sc.render.bake
+    bk.use_selected_to_active = True; bk.margin = 16
+    bk.use_pass_direct = False; bk.use_pass_indirect = False; bk.use_pass_color = True
+    tmpm = bpy.data.materials.new("_bake"); tmpm.use_nodes = True
+    nt = tmpm.node_tree; tn = nt.nodes.new("ShaderNodeTexImage")
+    mats = list(lo.data.materials)
+
+    def magenta(n):
+        im = bpy.data.images.new(n, size, size); im.generated_color = (1, 0, 1, 1); return im
+
+    def bake_into(obj, image, ext, ray):
+        obj.data.materials.clear(); obj.data.materials.append(tmpm)
+        tn.image = image; nt.nodes.active = tn
+        bk.cage_extrusion = ext; bk.max_ray_distance = ray
+        for o in bpy.context.view_layer.objects:
+            o.select_set(False)
+        hi.select_set(True); obj.select_set(True); bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"})
+
+    # exact=None — один проход лучами снаружи (от оболочки, вынесенной на ext): у полых моделей генератора прижатая
+    # копия цепляет изнанку (пятна на сапоге 2026-12-04), а луч снаружи первым встречает лицевую сторону
+    proxy = None
+    if exact:
+        proxy = bpy.data.objects.new("_bake_proxy", lo.data.copy()); sc.collection.objects.link(proxy)
+        proxy.matrix_world = lo.matrix_world
+        select_only(proxy)
+        sw = proxy.modifiers.new("sw", "SHRINKWRAP"); sw.target = hi; sw.wrap_method = "NEAREST_SURFACEPOINT"
+        bpy.ops.object.modifier_apply(modifier="sw")
+    a, b = magenta("_bake_a"), magenta("_bake_b")
+    if exact:
+        bake_into(proxy, a, *exact)
+    bake_into(lo, b, *wide)
+    if not exact:
+        a.pixels[:] = b.pixels[:]
+    A = np.array(a.pixels[:], np.float32).reshape(-1, 4); Bw = np.array(b.pixels[:], np.float32).reshape(-1, 4)
+    miss = ((A[:, 0] > 0.95) & (A[:, 1] < 0.05) & (A[:, 2] > 0.95)) | (A[:, :3].max(1) < 0.004) | (A[:, 3] < 0.5)
+    A[miss] = Bw[miss]
+    # пустое между островками развёртки — средним цветом вещи: чёрный фон подтекает в края при фильтрации текстуры
+    # (сотни мелких островков на LOD0 сапога дали «камуфляжные» пятна, 2026-12-04)
+    empty = ((A[:, 0] > 0.95) & (A[:, 1] < 0.05) & (A[:, 2] > 0.95)) | (A[:, :3].max(1) < 0.004)
+    if (~empty).any():
+        A[empty, :3] = A[~empty, :3].mean(0); A[empty, 3] = 1.0
+    old = bpy.data.images.get(name + "_BaseColor")   # всегда новая: старая могла быть упакованной копией текстуры
+    if old:                                            # генератора — рендер брал её вместо запечённой (2026-12-04)
+        bpy.data.images.remove(old)
+    img = bpy.data.images.new(name + "_BaseColor", size, size)
+    img.pixels[:] = A.ravel()
+    if out_dir:
+        img.filepath_raw = os.path.join(out_dir, name + "_BaseColor.png"); img.file_format = "PNG"; img.save()
+    if proxy is not None:
+        me_p = proxy.data
+        bpy.data.objects.remove(proxy, do_unlink=True); bpy.data.meshes.remove(me_p)
+    for im in (a, b):
+        bpy.data.images.remove(im)
+    lo.data.materials.clear()
+    for m in mats:
+        lo.data.materials.append(m)
+    bpy.data.materials.remove(tmpm)
+    sc.render.engine = eng
+    return img, int(miss.sum()) / len(A)
+
+
+def use_texture(o, img):
+    """картинка — в цвет основы материала вещи (после attach)"""
+    mat = o.data.materials[0]; nt = mat.node_tree
+    tn = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None) or nt.nodes.new("ShaderNodeTexImage")
+    tn.image = img
+    nt.links.new(tn.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+# ---------- LOD0 «витрина» (инвентарь, крупный план; решение автора 2026-12-04) ----------
+# Две детализации на вещь: LOD0 — почти сетка генератора с её родной развёрткой и текстурой (крупный план в инвентаре),
+# LOD1 — лёгкая игровая (камера 15 м; бюджет комплекта 20 тыс. — только для неё). Посадка и скелет общие.
+def mirror_x(o):
+    """добавить зеркальную по x копию геометрии (развёртка та же)"""
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    geom = bmesh.ops.duplicate(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces))["geom"]
+    for g in geom:
+        if isinstance(g, bmesh.types.BMVert):
+            g.co.x = -g.co.x
+    bmesh.ops.reverse_faces(bm, faces=[g for g in geom if isinstance(g, bmesh.types.BMFace)])
+    bm.normal_update(); bm.to_mesh(o.data); bm.free()
+
+
+def gen_texture(hi, name, size, out_dir):
+    """картинка цвета основы из материала модели генератора -> PNG <name>_BaseColor (size×size)"""
+    mat = hi.data.materials[0]; nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    lk = bsdf.inputs["Base Color"].links
+    src = lk[0].from_node.image if lk and lk[0].from_node.type == "TEX_IMAGE" else \
+        next(n.image for n in nt.nodes if n.type == "TEX_IMAGE" and n.image and n.image.colorspace_settings.name == "sRGB")
+    img = src.copy(); img.name = name + "_BaseColor"
+    if tuple(img.size) != (size, size):
+        img.scale(size, size)
+    if out_dir:
+        img.filepath_raw = os.path.join(out_dir, name + "_BaseColor.png"); img.file_format = "PNG"; img.save()
+    return img
+
+
+def make_lod0(hi, name, tris_n, gap, bvw=None, mirror=False, tex=1024, out_dir=None, z_from=-1.0, bake=True):
+    """LOD0 из посаженной модели генератора hi: сварка, упрощение, выталкивание из bvw только НАРУЖНЫХ вершин
+    (модели полые: внутреннюю стенку тело касается — её не видно), зеркальная копия, материал. Веса — за вызывающим.
+    bake=True — своя развёртка + запекание с hi: упрощение по родной развёртке рвёт текстуру на швах (заплатки,
+    тёмные щепки — проверено на сапоге 2026-12-04); bake=False — родная развёртка и текстура как есть."""
+    me = hi.data.copy(); me.name = name
+    o = replace_obj(name, me)
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(me); bm.free()
+    if tris(o) > tris_n:
+        select_only(o)
+        d = o.modifiers.new("dec", "DECIMATE"); d.ratio = tris_n / tris(o); d.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier="dec")
+    pushed = 0
+    if bvw is not None:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+        for _ in range(2):
+            for v in bm.verts:
+                if v.co.z < z_from:
+                    continue
+                loc, nrm, fi, dist = bvw.find_nearest(v.co, 0.05)
+                if loc is None or v.normal.dot(nrm) <= 0.2:
+                    continue
+                dd = (v.co - loc).dot(nrm)
+                if -0.04 < dd < gap:
+                    v.co += nrm * (gap - dd); pushed += 1
+        bm.normal_update(); bm.to_mesh(o.data); bm.free()
+    o.data.materials.clear()
+    if bake:
+        while o.data.uv_layers:
+            o.data.uv_layers.remove(o.data.uv_layers[0])
+        smart_uv(o, margin=0.004)
+        img, _ = bake_from(hi, o, name, tex, out_dir, exact=(0.002, 0.01), wide=(0.02, 0.05))
+    else:
+        img = gen_texture(hi, name, tex, out_dir)
+    if mirror:
+        mirror_x(o)
+    attach(o, name + "_Mat"); use_texture(o, img)
+    return o, pushed
+
+
+def surface_points(objs_filters):
+    """[(точка, нормаль)] вершин внутренних слоёв (мир); objs_filters: [(объект, фильтр(o, мир_точка) или None)]"""
+    out = []
+    for o, flt in objs_filters:
+        me = o.data
+        used = {v for f in me.polygons for v in f.vertices}
+        m3 = o.matrix_world.to_3x3()
+        for i in used:
+            v = me.vertices[i]; w = o.matrix_world @ v.co
+            if flt is None or flt(o, w):
+                out.append((w, (m3 @ v.normal).normalized()))
+    return out
+
+
+def reverse_push(o, pts, gap, iters=4, smooth=True, max_out=0.03):
+    """обратная проверка для тонкой оболочки (плащ, рубаха): точка внутреннего слоя, которая ближе всего к ЛИЦЕВОЙ
+    стороне вещи (нормаль грани смотрит туда же, куда нормаль точки) и не глубже gap под ней, — пролезла сквозь
+    крупную грань; эта грань отодвигается наружу. Потом мягкое сглаживание сдвинутых (без возврата протыкания)."""
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    mw = o.matrix_world; imw = mw.inverted()
+    shifted = set(); total = 0
+    for it in range(iters):
+        bm.faces.ensure_lookup_table(); bm.normal_update()
+        bvb = BVHTree.FromBMesh(bm)
+        hit = 0
+        for q, nq in pts:
+            ql = imw @ q
+            loc, nrm, fi, dist = bvb.find_nearest(ql, 0.06)
+            if loc is None:
+                continue
+            f = bm.faces[fi]
+            if f.normal.dot(nq) <= 0.3:          # ближе изнанка — точка под вещью, всё в порядке
+                continue
+            dd = (ql - loc).dot(f.normal)         # > -gap: точка снаружи лица или почти на нём
+            lateral = ((ql - loc) - f.normal * dd).length
+            # только точка ПОД гранью (проекция внутри, не за краем) и неглубоко снаружи: у края вещи (открытый перед
+            # плаща) внутренний слой законно лежит снаружи — без этих условий полы выталкивало вперёд (2026-12-04)
+            if -gap < dd < max_out and lateral < 1e-3:
+                for v in f.verts:
+                    v.co += nq * (dd + gap); shifted.add(v)
+                hit += 1
+        total += hit
+        if not hit:
+            break
+        if smooth and it < iters - 1:
+            zone = shifted | {e.other_vert(v) for v in shifted for e in v.link_edges}
+            new = {v: v.co * 0.6 + sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) * 0.4
+                   for v in zone if v.link_edges and not v.is_boundary}
+            for v, c in new.items():
+                v.co = c
+    bm.normal_update(); bm.to_mesh(o.data); bm.free()
+    return total
