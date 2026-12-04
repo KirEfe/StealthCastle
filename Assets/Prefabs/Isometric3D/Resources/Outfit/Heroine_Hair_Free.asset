@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f99f0f7d03df5d4e9cf1014f7e44644, type: 3}
+  m_Name: Heroine_Hair_Free
+  m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.Player.OutfitItem
+  slot: 0
+  model: {fileID: 919132149155446097, guid: 493fcde86680bcd41b365b97bb2994c1, type: 3}
+  material: {fileID: 2100000, guid: 3176d0a876f31bc43b0ec799ad9c1773, type: 2}
+  showcaseModel: {fileID: 0}
+  showcaseMaterial: {fileID: 0}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  hidesZones: []
+  hatHair: 0
+  springs: []

@@ -32,7 +32,6 @@ namespace StealthCastle.Isometric3D.World
             var m = Mana3D.Current;
             if (m == null || mana <= 0f) return;
             m.Drain(mana);
-            MorokNotes.Show($"{who}: −{mana:0} маны");
             Core.Telemetry3D.Event("morok_touch").Str("who", who).Num("mana", mana).Num("left", m.Value).At(at).Send();
         }
 

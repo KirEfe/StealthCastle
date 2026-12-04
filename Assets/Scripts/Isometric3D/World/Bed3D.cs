@@ -7,7 +7,7 @@ namespace StealthCastle.Isometric3D.World
     public class Bed3D : WorldInteractable3D
     {
         protected override string Prompt => DayNight3D.Current == null ? null
-            : DayNight3D.Current.IsNight ? "[E]  Спать до утра" : "[E]  Ждать ночи";
+            : DialogueSet3D.Text(DayNight3D.Current.IsNight ? "prompt.bed.morning" : "prompt.bed.night");
 
         protected override void Interact() => World3D.Current?.Sleep();
     }

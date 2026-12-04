@@ -26,6 +26,7 @@ namespace StealthCastle.Isometric3D.World
         public const string PageEarth = "page.earth";
         public const string BridgeZ1Ravine = "bridge.z1_ravine";
         public const string MedallionRavineFelt = "medallion.ravine_felt";
+        public const string SliceDone = "slice.done";                 // Конец среза у порога Бора пройден (К28)
 
         // Пролог в доме (02 §14.1, К21–К27)
         public const string PrologueStarted = "prologue.started";     // Новая игра: героиня поставлена у калитки

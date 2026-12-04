@@ -108,7 +108,7 @@ namespace StealthCastle.Isometric3D.World
                 inside = true; // Метка возврата внутри круга
                 if (s.HasFlag(data.firstReturnFlag)) return;
                 s.SetFlag(data.firstReturnFlag);
-                SliceHud3D.Say(DialogueSet3D.Speaker(data.firstReturnKey), DialogueSet3D.Text(data.firstReturnKey));
+                UI.SpeechView3D.Say(DialogueSet3D.Speaker(data.firstReturnKey), DialogueSet3D.Text(data.firstReturnKey));
             });
         }
 

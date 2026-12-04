@@ -16,8 +16,9 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Время открытия/закрытия, с")]
         [SerializeField] private float swingSeconds = 0.6f;
         [SerializeField] private bool startOpen;
-        [SerializeField] private string promptOpen = "[E]  Открыть люк";
-        [SerializeField] private string promptClose = "[E]  Закрыть люк";
+        [Tooltip("Ключи подсказок (03 §5): закрыт / открыт")]
+        [SerializeField] private string openKey = "prompt.hatch.open";
+        [SerializeField] private string closeKey = "prompt.hatch.close";
         [Tooltip("Концы стремянок, которые работают только при открытой крышке (верхний конец спуска в погреб)")]
         [SerializeField] private Ladder3D[] gatedLadders = new Ladder3D[0];
         [Tooltip("Прямоугольник проёма (локально, XZ): стоя на крышке, её не открыть — героиня упала бы в погреб")]
@@ -52,7 +53,7 @@ namespace StealthCastle.Isometric3D.World
 
         protected override Vector3 InteractionPoint => transform.TransformPoint(interactionOffset);
 
-        protected override string Prompt => StandsOnLid || NearLadder ? null : open ? promptClose : promptOpen;
+        protected override string Prompt => StandsOnLid || NearLadder ? null : DialogueSet3D.Text(open ? closeKey : openKey);
 
         private bool NearLadder
         {

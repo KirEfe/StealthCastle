@@ -28,7 +28,7 @@ namespace StealthCastle.Probe
         public static readonly (string item, string[] hides)[] Items =
         {
             ("Heroine_Hair_Free", new string[0]),
-            ("Heroine_Lower_Skirt", new[] { "Z_Hips" }),
+            ("Heroine_Lower_Skirt", new[] { "Z_Hips", "Z_Knees" }) /* Z_Knees — верх голени под юбкой: нога протыкала ткань над подолом */,
             ("Heroine_Upper_Blouse", new[] { "Z_Torso", "Z_Arms" }),
             ("Heroine_Feet_Boots", new[] { "Z_Feet" }),
             ("Heroine_Belt_Satchel", new string[0]),
@@ -37,7 +37,7 @@ namespace StealthCastle.Probe
             ("Heroine_Hat_Witch", new string[0]),
             ("Heroine_Hair_Hat", new string[0]),                         // волосы под шляпу (вместо Hair_Free)
             // LOD0 «витрина» (инвентарь, крупный план) — те же зоны
-            ("Heroine_Lower_Skirt_LOD0", new[] { "Z_Hips" }),
+            ("Heroine_Lower_Skirt_LOD0", new[] { "Z_Hips", "Z_Knees" }),
             ("Heroine_Upper_BlouseCloth_LOD0", new[] { "Z_Torso", "Z_Arms" }),
             ("Heroine_Feet_Boots_LOD0", new[] { "Z_Feet" }),
             ("Heroine_Cloak_LOD0", new string[0]),

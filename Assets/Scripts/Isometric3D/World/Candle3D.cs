@@ -28,8 +28,6 @@ namespace StealthCastle.Isometric3D.World
         private Player.PlayerController3D player;
         private FxLight3D flameLight;
         private Transform flame;
-        private string lastEvent;
-        private float lastEventTime = -10f;
 
         private void Awake() => Current = this;
         private void OnDestroy() { if (Current == this) Current = null; }
@@ -92,13 +90,12 @@ namespace StealthCastle.Isometric3D.World
 
         private void Toggle()
         {
-            if (S.CandleLit) { S.CandleLit = false; Note("Свеча погашена"); Track("candle_off"); return; }
+            if (S.CandleLit) { S.CandleLit = false; Track("candle_off"); return; }
             if (S.CandleTier < 0 || S.CandleLeft <= 0f)
             {
-                if (!TakeNext()) { Note("Нет свечей"); return; }
+                if (!TakeNext()) { NoCandles(); return; }
             }
             S.CandleLit = true;
-            Note($"Зажжена: {P.tiers[S.CandleTier].name}");
             Track("candle_on");
         }
 
@@ -117,9 +114,16 @@ namespace StealthCastle.Isometric3D.World
         private void BurnedOut()
         {
             Track("candle_burned_out");
-            if (TakeNext()) { Note($"Свеча догорела — зажжена новая: {P.tiers[S.CandleTier].name}"); return; }
+            if (TakeNext()) return; // Догорела — в руке следующая из запаса
             S.CandleLit = false;
-            Note("Свеча догорела. Свечей больше нет");
+            NoCandles();
+        }
+
+        /// <summary>Свечей нет (F или догорела последняя) — реплика героини (03 §5)</summary>
+        private void NoCandles()
+        {
+            const string key = "heroine.no_candles";
+            UI.SpeechView3D.Say(DialogueSet3D.Speaker(key), DialogueSet3D.Text(key));
         }
 
         private void Refill(WitchcraftProfile3D p)
@@ -149,23 +153,6 @@ namespace StealthCastle.Isometric3D.World
             get { int n = 0; foreach (var c in S.CandleStock) n += c; return n; }
         }
 
-        /// <summary>Строка для полоски маны</summary>
-        public string StateText
-        {
-            get
-            {
-                string recent = Time.time - lastEventTime < 3f ? $"  <color=#FFD27A>{lastEvent}</color>" : "";
-                string stock = $"запас {StockTotal}";
-                if (Burning)
-                {
-                    int sec = Mathf.CeilToInt(S.CandleLeft);
-                    return $"[F] свеча: <color=#FFC870>горит {sec / 60}:{sec % 60:00}</color>, {stock}{recent}";
-                }
-                return $"[F] свеча: <color=#9AA>погашена</color>, {stock}{recent}";
-            }
-        }
-
-        private void Note(string text) { lastEvent = text; lastEventTime = Time.time; }
 
         private void Track(string name)
         {

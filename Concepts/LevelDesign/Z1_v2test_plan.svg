@@ -127,7 +127,6 @@
 <circle cx="278.2" cy="96.9" r="2.5" fill="#7da35f" opacity="0.9"/>
 <circle cx="310.6" cy="145.6" r="4.3" fill="#7da35f" opacity="0.9"/>
 <circle cx="312.8" cy="144.7" r="3.4" fill="#7da35f" opacity="0.9"/>
-<circle cx="253.5" cy="333.8" r="3.2" fill="#7da35f" opacity="0.9"/>
 <circle cx="113.3" cy="305.7" r="3.1" fill="#7da35f" opacity="0.9"/>
 <circle cx="69.9" cy="296.4" r="6.6" fill="#8d8478" stroke="#2c4a28" stroke-width="1"/>
 <line x1="92.8" y1="295.7" x2="80.7" y2="282.4" stroke="#6b4a2a" stroke-width="4" stroke-linecap="round"/>
@@ -212,22 +211,22 @@
 <text x="333.0" y="101.0" font-size="11" font-weight="700" text-anchor="middle" fill="#8d8a92">13</text>
 <circle cx="265.79999999999995" cy="158.20000000000002" r="11" fill="#fff" stroke="#d4a017" stroke-width="2.5"/>
 <text x="265.79999999999995" y="162.20000000000002" font-size="11" font-weight="700" text-anchor="middle" fill="#d4a017">14</text>
-<circle cx="189.0" cy="436.0" r="11" fill="#fff" stroke="#6b8e3a" stroke-width="2.5"/>
-<text x="189.0" y="440.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6b8e3a">15</text>
-<circle cx="303.0" cy="301.0" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
-<text x="303.0" y="305.0" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">16</text>
-<circle cx="303.0" cy="331.0" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
-<text x="303.0" y="335.0" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">17</text>
-<circle cx="273.0" cy="301.0" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
-<text x="273.0" y="305.0" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">18</text>
+<circle cx="189.0" cy="442.0" r="11" fill="#fff" stroke="#6b8e3a" stroke-width="2.5"/>
+<text x="189.0" y="446.0" font-size="11" font-weight="700" text-anchor="middle" fill="#6b8e3a">15</text>
+<circle cx="271.5" cy="287.5" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
+<text x="271.5" y="291.5" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">16</text>
+<circle cx="316.5" cy="332.5" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
+<text x="316.5" y="336.5" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">17</text>
+<circle cx="265.79999999999995" cy="338.20000000000005" r="11" fill="#fff" stroke="#e8701a" stroke-width="2.5"/>
+<text x="265.79999999999995" y="342.20000000000005" font-size="11" font-weight="700" text-anchor="middle" fill="#e8701a">18</text>
 <circle cx="274.5" cy="322.0" r="11" fill="#fff" stroke="#7d7468" stroke-width="2.5"/>
 <text x="274.5" y="326.0" font-size="11" font-weight="700" text-anchor="middle" fill="#7d7468">19</text>
 <circle cx="186.0" cy="367.0" r="11" fill="#fff" stroke="#7d7468" stroke-width="2.5"/>
 <text x="186.0" y="371.0" font-size="11" font-weight="700" text-anchor="middle" fill="#7d7468">20</text>
 <circle cx="126.0" cy="185.5" r="6" fill="#d9a520" stroke="#fff" stroke-width="1.5"/>
 <text x="126.0" y="189.0" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">В</text>
-<circle cx="264.0" cy="350.5" r="6" fill="#d9a520" stroke="#fff" stroke-width="1.5"/>
-<text x="264.0" y="354.0" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">В</text>
+<circle cx="314.4" cy="353.79999999999995" r="6" fill="#d9a520" stroke="#fff" stroke-width="1.5"/>
+<text x="314.4" y="357.29999999999995" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">В</text>
 <circle cx="331.5" cy="154.0" r="6" fill="#d9a520" stroke="#fff" stroke-width="1.5"/>
 <text x="331.5" y="157.5" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">В</text>
 <circle cx="160.5" cy="322.0" r="6" fill="#3f7a3a" stroke="#fff" stroke-width="1.5"/>
@@ -256,8 +255,8 @@
 <text x="338.4" y="186.0" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">Т</text>
 <circle cx="224.70000000000002" cy="300.70000000000005" r="6" fill="#6fa04f" stroke="#fff" stroke-width="1.5"/>
 <text x="224.70000000000002" y="304.20000000000005" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">Т</text>
-<circle cx="234.0" cy="259.0" r="6" fill="#6fa04f" stroke="#fff" stroke-width="1.5"/>
-<text x="234.0" y="262.5" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">Т</text>
+<circle cx="246.0" cy="268.0" r="6" fill="#6fa04f" stroke="#fff" stroke-width="1.5"/>
+<text x="246.0" y="271.5" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">Т</text>
 <circle cx="161.10000000000002" cy="118.60000000000001" r="6" fill="#6fa04f" stroke="#fff" stroke-width="1.5"/>
 <text x="161.10000000000002" y="122.10000000000001" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">Т</text>
 <circle cx="171.89999999999998" cy="164.20000000000002" r="6" fill="#6fa04f" stroke="#fff" stroke-width="1.5"/>
@@ -320,10 +319,10 @@
 <text x="215.0" y="596.0" font-size="12"><tspan font-weight="700" fill="#9aa7b4">12.</tspan> Север: стена тумана → Z4 Низина (Воздух)</text>
 <text x="30.0" y="614.0" font-size="12"><tspan font-weight="700" fill="#8d8a92">13.</tspan> Северо-восток: засохшая стена → Z6 Мёртвая роща (Исцеление)</text>
 <text x="215.0" y="614.0" font-size="12"><tspan font-weight="700" fill="#d4a017">14.</tspan> Задание 2: зарубка с именем Лешего — юго-западный бок дуба, к камере (ЛД5)</text>
-<text x="30.0" y="632.0" font-size="12"><tspan font-weight="700" fill="#6b8e3a">15.</tspan> Порог Бора: 15–20 м сосняка, без мороков; триггер «конец среза»</text>
-<text x="215.0" y="632.0" font-size="12"><tspan font-weight="700" fill="#e8701a">16.</tspan> Маяк СВ — вверх по экрану от центра луга (ЛД3)</text>
-<text x="30.0" y="650.0" font-size="12"><tspan font-weight="700" fill="#e8701a">17.</tspan> Маяк ЮВ — вправо по экрану</text>
-<text x="215.0" y="650.0" font-size="12"><tspan font-weight="700" fill="#e8701a">18.</tspan> Маяк СЗ — влево по экрану</text>
+<text x="30.0" y="632.0" font-size="12"><tspan font-weight="700" fill="#6b8e3a">15.</tspan> Порог Бора: хвоя, без мороков; высокие сосны — только к СВ от тропы и на востоке, к камере (ЮЗ) низкий подлесок (К1); триггер «конец среза»</text>
+<text x="215.0" y="632.0" font-size="12"><tspan font-weight="700" fill="#e8701a">16.</tspan> Маяк (имя метки СВ — историческое): за краем луга, влево по экрану (10,6 м вбок), из центра не виден (ЛД3)</text>
+<text x="30.0" y="650.0" font-size="12"><tspan font-weight="700" fill="#e8701a">17.</tspan> Маяк (имя метки ЮВ — историческое): за краем луга, вправо по экрану (10,6 м вбок), с края кадра из центра лишь выглядывает</text>
+<text x="215.0" y="650.0" font-size="12"><tspan font-weight="700" fill="#e8701a">18.</tspan> Маяк (имя метки СЗ — историческое): за краем луга, вниз по экрану (10,5 м), из центра не виден</text>
 <text x="30.0" y="668.0" font-size="12"><tspan font-weight="700" fill="#7d7468">19.</tspan> Кривой пень — примета: кружение возвращает сюда (ЛД2)</text>
 <text x="215.0" y="668.0" font-size="12"><tspan font-weight="700" fill="#7d7468">20.</tspan> Медальон теплеет — зона r 6 у края оврага (К14)</text>
 <text x="30" y="696.0" font-size="12" fill="#444">Тропы: светлая широкая — главная (3 м), уже — побочная, пунктир — звериная (обход)</text>
@@ -331,5 +330,5 @@
 <text x="30" y="730.0" font-size="12" fill="#444">К1: вплотную к тропе со стороны камеры (юго-запад) деревьев нет — только кусты</text>
 <text x="30" y="747.0" font-size="12" fill="#444">Ресурсы: В воск, К крапива, Д ветки, Т травы, Г грибы, С смола, Я ягоды, Б береста, Г̲ глина</text>
 <text x="30" y="764.0" font-size="12" fill="#444">Фиолетовый пунктир — ночные петли; красная трапеция — кадр камеры у дуба (вперёд — на северо-восток)</text>
-<text x="30" y="781.0" font-size="12" fill="#444">Деревьев 55, кустов 68 (seed 12) — расстановка-набросок по правилам, не финал</text>
+<text x="30" y="781.0" font-size="12" fill="#444">Деревьев 55, кустов 67 (seed 12) — расстановка-набросок по правилам, не финал</text>
 </svg>

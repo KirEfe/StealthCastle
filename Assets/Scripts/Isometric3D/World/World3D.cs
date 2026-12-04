@@ -51,14 +51,14 @@ namespace StealthCastle.Isometric3D.World
             Current = this;
             arrivedAt = Time.time;
             ResolveHomePlot();
+            AwakenProgress = HomeAwake ? 1f : 0f; // Загрузка с пробуждённым домом — тумана на участке уже нет (К29)
             if (GetComponent<FogField3D>() == null) gameObject.AddComponent<FogField3D>(); // Клочья тумана (M1b), только в игре
             // Свеча, огненная искра и алтари (2026-11-26) — только в игре, сцены не пересобираем
             if (GetComponent<Candle3D>() == null) gameObject.AddComponent<Candle3D>();
             if (GetComponent<FireSpell3D>() == null) gameObject.AddComponent<FireSpell3D>();
             if (GetComponent<EarthGift3D>() == null) gameObject.AddComponent<EarthGift3D>(); // Дар Земля (К9)
             if (GetComponent<Gifts3D>() == null) gameObject.AddComponent<Gifts3D>();         // Активный дар, Q и колесо (К11)
-            if (GetComponent<SliceHud3D>() == null) gameObject.AddComponent<SliceHud3D>(); // Временный вывод среза (строка задания, реплики)
-            if (GetComponent<UI.Hud3D>() == null) gameObject.AddComponent<UI.Hud3D>();       // HUD на префабах: подсказка, медальон, карточка страницы
+            if (GetComponent<UI.Hud3D>() == null) gameObject.AddComponent<UI.Hud3D>();       // HUD на префабах (02 §16, 07 §12)
             if (GetComponent<InteractGlint3D>() == null) gameObject.AddComponent<InteractGlint3D>(); // Подсветка предмета с подсказкой
             SliceProfile3D.Bind(gameObject.scene); // Срез: говорящие и Хранители на метках по именам из профиля
             Bundle3D.SpawnIfHere(gameObject.scene); // Узелок с добычей, если лежит в этой сцене (К13)
@@ -103,17 +103,66 @@ namespace StealthCastle.Isometric3D.World
             if (Current == this) Current = null;
         }
 
-        /// <summary>«Дома»: внутри участка (круг по ограде) или вся сцена — участок. Читают мана, туман, свеча, мороки, светлячок</summary>
-        public bool IsSafe(Vector3 position)
+        /// <summary>
+        /// «Дома»: на участке (круг по ограде или вся сцена) и туман оттуда ушёл — дом пробуждён (К29), во время ухода —
+        /// внутри круга ясности. Читают мана, туман, свеча, мороки, светлячок
+        /// </summary>
+        public bool IsSafe(Vector3 position) => IsHome(position) && Cleared(position);
+
+        /// <summary>На участке дома по геометрии, пробуждён дом или нет</summary>
+        public bool IsHome(Vector3 position)
         {
             switch (plotState)
             {
                 case PlotState.Whole: return true;
-                case PlotState.Circle:
-                    float dx = position.x - plotCenter.x, dz = position.z - plotCenter.z;
-                    return dx * dx + dz * dz <= plotRadius * plotRadius;
+                case PlotState.Circle: return PlotDistance(position) <= plotRadius;
                 default: return false;
             }
+        }
+
+        /// <summary>
+        /// К29: дом пробуждён — очаг зажжён искрой (пролог 0.6) или пролог пройден/пропущен/выключен.
+        /// До этого на участке слабый туман (FogProfile3D.asleepFactor), мана тает (asleepManaDrain) и не растёт
+        /// </summary>
+        public static bool HomeAwake
+        {
+            get
+            {
+                var s = GameSession3D.Instance;
+                return !SliceProfile3D.Default.prologue.enabled
+                       || s.HasFlag(SliceKeys3D.PrologueHearth) || s.HasFlag(SliceKeys3D.PrologueDone);
+            }
+        }
+
+        /// <summary>Уход тумана с участка: 0 — дом спит, 1 — туман за оградой (FogProfile3D.awakenSeconds)</summary>
+        public float AwakenProgress { get; private set; }
+
+        /// <summary>Круг ясности от центра участка: растёт до ограды за awakenSeconds (вся сцена — сразу целиком в конце)</summary>
+        public float ClearRadius => AwakenProgress >= 1f ? float.PositiveInfinity
+            : plotState == PlotState.Circle ? AwakenProgress * plotRadius : -1f;
+
+        private bool Cleared(Vector3 position) => AwakenProgress >= 1f || PlotDistance(position) <= ClearRadius;
+
+        /// <summary>Множитель силы тумана на участке: ясно — homeFactor, дом спит — asleepFactor</summary>
+        public float HomeFactorAt(Vector3 position)
+        {
+            var p = FogProfile3D.Default;
+            return Cleared(position) ? p.homeFactor : p.asleepFactor;
+        }
+
+        private float PlotDistance(Vector3 position)
+        {
+            if (plotState != PlotState.Circle) return 0f;
+            float dx = position.x - plotCenter.x, dz = position.z - plotCenter.z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        private void Update()
+        {
+            if (AwakenProgress >= 1f || !HomeAwake) return;
+            float seconds = FogProfile3D.Default.awakenSeconds;
+            AwakenProgress = seconds > 0f ? Mathf.Min(1f, AwakenProgress + Time.deltaTime / seconds) : 1f;
+            if (AwakenProgress >= 1f) Core.Telemetry3D.Event("home_awake").Str("scene", gameObject.scene.name).Send();
         }
 
         private void ResolveHomePlot()
@@ -183,9 +232,11 @@ namespace StealthCastle.Isometric3D.World
                 .Int("day", dayNight != null ? dayNight.Day : 0).At(PlayerPosition).Send();
             // Строки затемнения — через перевод строки; третья (про узелок) — только если сумка не была пуста (03 §5)
             bool carried = GameSession3D.Instance.Bag.Total > 0;
+            // На участке, пока дом не пробуждён (К29), — своя строка: очнулась в постели, узелок во дворе
+            string key = IsHome(PlayerPosition) ? "fade.morok_takes_home" : "fade.morok_takes";
             System.Func<string> message = () =>
             {
-                var lines = DialogueSet3D.Text("fade.morok_takes", dayNight != null ? dayNight.Day : 1).Split('\n');
+                var lines = DialogueSet3D.Text(key, dayNight != null ? dayNight.Day : 1).Split('\n');
                 return string.Join("\n", lines, 0, carried ? lines.Length : Mathf.Min(lines.Length, 2));
             };
             // Узелок (К13): несённое ложится на ближайшее проходимое место там, где забрал морок; старый пропадает
@@ -251,6 +302,15 @@ namespace StealthCastle.Isometric3D.World
         }
 
         /// <summary>
+        /// Сценка (конец среза, К28): управление выключено, мана не тает, мороки не трогают — как в затемнении, но без него
+        /// </summary>
+        public void Hold(bool on)
+        {
+            Busy = on;
+            player?.SetInputEnabled(!on);
+        }
+
+        /// <summary>
         /// Перенести героиню в точку в затемнении (кружение Лешего): темнеет → перенос, поворот как у точки, камера на месте →
         /// пауза → светлеет → atLight. Часы и свет суток не трогаем
         /// </summary>
@@ -295,24 +355,8 @@ namespace StealthCastle.Isometric3D.World
 
         private float fade;
         private string fadeText;
-        private Texture2D black;
-        private GUIStyle fadeStyle;
 
-        private void OnGUI()
-        {
-            if (fade <= 0f) return;
-            if (black == null)
-            {
-                black = new Texture2D(1, 1);
-                black.SetPixel(0, 0, Color.black);
-                black.Apply();
-                fadeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(Screen.height / 24f) };
-                fadeStyle.normal.textColor = new Color(0.9f, 0.88f, 0.8f);
-            }
-            GUI.color = new Color(1f, 1f, 1f, fade);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), black);
-            if (!string.IsNullOrEmpty(fadeText)) GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), fadeText, fadeStyle);
-            GUI.color = Color.white;
-        }
+        // Затемнение — общий холст UI.ScreenFade3D (поверх HUD); здесь только значение и подпись
+        private void LateUpdate() => UI.ScreenFade3D.Set(this, fade, fadeText);
     }
 }

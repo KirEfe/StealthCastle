@@ -30,7 +30,79 @@ MonoBehaviour:
   warmFadeSeconds: 0.6
   warmPulseDepth: 0.3
   warmPulseSeconds: 1.6
+  mana: {fileID: 5475650964763022693, guid: cf38b3fffddbb61479d8d4fa85268854, type: 3}
+  lowManaFog: {fileID: 2888982352516379465, guid: bb8fb92081c59294ca85fb38d20c4937, type: 3}
+  manaHomeShowSeconds: 3
+  elementFadeSeconds: 0.4
+  lowManaFogMax: 0.85
+  lowManaFogFadeSeconds: 1
+  candles: {fileID: 6637767414951534630, guid: 7ae5dede9a0ad444aaa73272ef79b2ae, type: 3}
+  gifts: {fileID: 1980944122287119316, guid: dc18e462100679e488352931a8e3aa99, type: 3}
+  giftWheel: {fileID: 5663924014795956380, guid: 4bba5ebe2ca6eb745bc12f5caa2e56d1, type: 3}
+  giftIcons:
+  - giftId: fire
+    on: {fileID: 21300000, guid: d7c329f981bcd024eb4231e23d67880c, type: 3}
+    off: {fileID: 21300000, guid: 15d110f4bbb043b45828a4633e2d3f3f, type: 3}
+  - giftId: earth
+    on: {fileID: 21300000, guid: 23a04c7eced921440bdff9cfa87c8528, type: 3}
+    off: {fileID: 21300000, guid: 4807d534afdade144a2b2a116dead71d, type: 3}
+  costDotThresholds:
+  - 0.01
+  - 10
+  dayDial: {fileID: 9177539197240182045, guid: eacdf06e6a4799c48bcf5eeab3db634a, type: 3}
+  dayDialNoonAngle: -90
+  dayDialDirection: -1
+  quest: {fileID: 8532188432017601056, guid: d2857ec68f8bde94f9e4d9a382e4f01f, type: 3}
+  portraits:
+  - giver: leshy
+    sprite: {fileID: 21300000, guid: f716e7323677a0247812e871b171b66b, type: 3}
+  - giver: rjabina
+    sprite: {fileID: 21300000, guid: ec878b0f07d011c42bcfd90bd1d9d3e4, type: 3}
+  - giver: zemlyanika
+    sprite: {fileID: 21300000, guid: 3428a2837c81f144c8b40cca0a2e19d1, type: 3}
+  - giver: medallion
+    sprite: {fileID: 21300000, guid: fee74fd251c0fc94bab570e984500b16, type: 3}
+  speech: {fileID: 3402900647154320610, guid: 59771a4baa0b28c46879e177424608ca, type: 3}
+  bagHud: {fileID: 1220521290679093966, guid: 50c513a759b7b47468b48fa041fcfbe0, type: 3}
+  bagWindow: {fileID: 5391931657434033346, guid: 50f9c52b5f03d0b4b82ef42744583165, type: 3}
+  chestWindow: {fileID: 5923613535275078157, guid: 6efe82adaad8fae46bedae0b91523d1a, type: 3}
+  slot: {fileID: 8027850204806418698, guid: 27d2823b969a71b4181e66128069d085, type: 3}
+  resourceIcons:
+  - kind: 0
+    sprite: {fileID: 21300000, guid: 0ca2aef2754eb9841827c7fe29efed8f, type: 3}
+  - kind: 1
+    sprite: {fileID: 21300000, guid: 2c397c56f07000f43a8f9866f77093ce, type: 3}
+  - kind: 3
+    sprite: {fileID: 21300000, guid: 36e1ae0569be5b54dae75be8fac1acf2, type: 3}
+  - kind: 4
+    sprite: {fileID: 21300000, guid: 829aad4dd6b9b304ba9b12f75abbae9c, type: 3}
+  - kind: 5
+    sprite: {fileID: 21300000, guid: 0f9d9dfdb886e594d88e013f313f8a50, type: 3}
+  - kind: 6
+    sprite: {fileID: 21300000, guid: 8dcc59eedbe27e54d9e86646ed216c8a, type: 3}
+  - kind: 7
+    sprite: {fileID: 21300000, guid: e1dcdd457c7dc404ea30ce8bd121b0eb, type: 3}
+  - kind: 8
+    sprite: {fileID: 21300000, guid: 32e7d8e880dca674aa0708a1fb4b23e7, type: 3}
+  - kind: 9
+    sprite: {fileID: 21300000, guid: d169a11153140ab479b73672a761785e, type: 3}
+  pickupTimes: {x: 0.15, y: 0.7, z: 0.3}
+  refuseFlashSeconds: 0.5
+  bagShowAfterPickupSeconds: 2.5
+  slotHintFormat: "{0} — {1}"
+  bagCountFormat: "{0}/{1}"
+  endCard: {fileID: 3687347250470334963, guid: 2c088725c524ad34e8f5e180d8484c21, type: 3}
+  endCardSortingOrder: 1100
+  burnFadeSeconds: 1.2
+  burnPulseDepth: 0.25
+  burnPulseSeconds: 1.1
+  fadeSortingOrder: 1000
+  fadeFontSize: 44
+  fadeTextColor: {r: 0.9, g: 0.88, b: 0.8, a: 1}
+  fadeFont: {fileID: 0}
   pageCards:
   - giftId: fire
     prefab: {fileID: 6930797859409134315, guid: 0a276719fd1551742ac0e6b60ff3346c, type: 3}
+  - giftId: earth
+    prefab: {fileID: 6193461729898681645, guid: 1079c37e063f1a147a6ce02a4c3e86ed, type: 3}
   whoFormat: "\u2014 {0}"

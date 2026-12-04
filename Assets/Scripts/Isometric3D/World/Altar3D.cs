@@ -132,11 +132,10 @@ namespace StealthCastle.Isometric3D.World
                 if (state.tier < 0)
                 {
                     var candle = Candle3D.Current;
-                    return candle != null && candle.StockTotal > 0 ? "[E] поставить свечу в алтарь" : "Алтарь пуст — нет свечей";
+                    return DialogueSet3D.Text(candle != null && candle.StockTotal > 0 ? "prompt.altar.place" : "prompt.altar.empty");
                 }
-                if (!state.lit) return "[E] зажечь свечу на алтаре (её задули мороки)";
-                int sec = Mathf.CeilToInt(state.left);
-                return $"Алтарь горит: {P.tiers[Mathf.Clamp(state.tier, 0, P.tiers.Length - 1)].name}, ещё {sec / 60}:{sec % 60:00}";
+                if (!state.lit) return DialogueSet3D.Text("prompt.altar.relight");
+                return null; // Горит — делать нечего; в HUD почти нет текста (03 §5)
             }
         }
 

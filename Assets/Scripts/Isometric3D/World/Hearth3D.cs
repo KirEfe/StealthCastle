@@ -50,7 +50,7 @@ namespace StealthCastle.Isometric3D.World
                 }
             }
             string key = made > 0 ? p.hearthMadeKey : p.hearthNothingKey;
-            SliceHud3D.Say(DialogueSet3D.Speaker(key), DialogueSet3D.Text(key, made));
+            UI.SpeechView3D.Say(DialogueSet3D.Speaker(key), DialogueSet3D.Text(key, made));
         }
 
         /// <summary>Сколько свечей можно сделать из сумки и сундука вместе</summary>

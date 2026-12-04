@@ -49,44 +49,38 @@ MonoBehaviour:
     bloom: 1.7
     sightIntensity: 1.1
   firefly:
-    color: {r: 0.75, g: 1, b: 0.55, a: 1}
-    lightIntensity: 4
-    lightRange: 9
-    castShadows: 1
-    shadowStrength: 0.85
-    coreGlow: 6
-    coreSize: 0.22
-    haloGlow: 0.55
-    haloSize: 0.9
     haloPulse: 0.06
-    flicker: 0.08
-    flickerSpeed: 7
+    haloPulseSpeed: 5
+    minCoreScale: 0.3
+    minHaloScale: 0.4
+    flicker: 0.04
+    flickerSpeed: 1.5
     orbitRadius: 0.7
     orbitHeight: 1.6
     orbitSpeed: 1.3
     followSmoothing: 0.25
+    spawnHeight: 2
+    bobHeight: 0.15
+    bobSpeed: 2.1
+    guideBobHeight: 0.2
+    guideBobSpeed: 3
     fadeSpeed: 4
     burstOn: 18
     burstOff: 30
-    trailPerMeter: 10
-    trailPerSecond: 6
-    trailLifetime: {x: 0.5, y: 1.1}
-    trailSize: {x: 0.04, y: 0.09}
-    trailGlow: 3
-    motesPerSecond: 9
-    motesRadius: 2.4
-    motesSize: {x: 0.025, y: 0.05}
-    motesGlow: 1.6
     lowManaFraction: 0.3
     lowManaBrightness: 0.45
-    lowManaFlicker: 0.45
-    lowManaDropouts: 0.35
-    sightRange: 3.2
-    sightColor: {r: 0.6, g: 0.65, b: 0.9, a: 1}
+    lowManaFlicker: 0.08
+    lowManaDropouts: 0
+    lowManaDropoutDepth: 0.35
+    lowManaDropoutSpeed: 3
   windows:
     color: {r: 1, g: 0.62, b: 0.28, a: 1}
     intensity: 2.2
     flicker: 0.12
+    flickerSpeedA: 3.1
+    flickerSpeedB: 1.3
+    flickerPhaseB: 0.7
+    windowPhaseStep: 1.7
   tonemapping: 1
   bloomThreshold: 0.95
   bloomScatter: 0.65

@@ -158,7 +158,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             return string.Join("; ", log);
         }
 
-        private static float[] HeroineSpeeds() =>
+        internal static float[] HeroineSpeeds() =>
             Speeds((CharacterAnimDriver3D.Sneak, 0.52f), (CharacterAnimDriver3D.Walk, 2.2f), (CharacterAnimDriver3D.Run, 4.8f));
 
         /// <summary>Текущая героиня-заглушка: ведьма Hunyuan на теле манекена UAL (веса с манекена, голова и сумка — жёстко)</summary>
@@ -476,7 +476,7 @@ namespace StealthCastle.Isometric3D.EditorTools
         }
 
         /// <summary>Вставить модель в префаб: капсулы под якорем скрываются, модель — ногами на пол (−0,9 от центра)</summary>
-        private static string Attach(string prefabPath, string anchorName, GameObject modelPrefab)
+        internal static string Attach(string prefabPath, string anchorName, GameObject modelPrefab)
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null) return $"{prefabPath}: missing";
             using (var scope = new PrefabUtility.EditPrefabContentsScope(prefabPath))

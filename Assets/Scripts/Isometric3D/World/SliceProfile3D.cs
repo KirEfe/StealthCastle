@@ -81,6 +81,56 @@ namespace StealthCastle.Isometric3D.World
             [Min(0f)] public float refugeFactor = 0f;
             [Min(0f)] public float refugeRadius = 8f;
             [Min(0.01f)] public float refugeEdge = 3f;
+
+            [Header("Прогулка после спасения (живой Леший, 04 §9)")]
+            [Tooltip("Родитель точек прогулки — путь от корня сцены: Point_NN_<дело> (поворот — куда смотрит) и Border_NN " +
+                     "(граница, многоугольник по номерам). Пусто или нет в сцене — дед стоит у метки")]
+            public string walkObject = "Places/KeeperWalk";
+            [Tooltip("Шаг деда, м/с (клип шага снят под 1,12 м/с — аниматор подгоняет темп, ноги не скользят)")]
+            [Min(0.1f)] public float walkSpeed = 0.8f;
+            [Tooltip("Поворот, °/с")]
+            [Min(1f)] public float walkTurnSpeed = 180f;
+            [Tooltip("Пауза на точке, с: от и до (в паузе — «дело» точки)")]
+            public Vector2 walkPause = new Vector2(6f, 12f);
+            [Tooltip("Дело кончилось — столько секунд встаёт (поза дела переходит в покой), потом шагает: иначе скользит в позе")]
+            [Min(0f)] public float walkRiseSeconds = 0.5f;
+            [Tooltip("Поднялся — постоять столько секунд, потом бродить")]
+            [Min(0f)] public float walkStartDelay = 3f;
+            [Tooltip("Героиня ближе этого (м) — дед бросает дело, останавливается и смотрит на неё")]
+            [Min(0f)] public float faceHeroineRadius = 3.5f;
+            [Tooltip("State аниматора первого дела (Leshy.controller: Chore_0 = 10, Chore_5 = 15)")]
+            public int choreStateBase = 10;
+            [Tooltip("Сколько клипов дел (Chore_0…N−1)")]
+            [Min(0)] public int choreCount = 6;
+            [Tooltip("Дело точки по слову в имени (Point_NN_<слово>) → номера клипов дел (−1 — просто стоит). " +
+                     "Клипы: 0 присел к земле, 1 на колене тянется, 2 пробует ягоду, 3 кропит мох, 4 ворожит, 5 сидит. " +
+                     "Слова нет в списке — случайный клип 0…choreCount−1")]
+            public KeeperDeed[] deeds =
+            {
+                new KeeperDeed { word = "home", chores = new[] { 5, -1 } },
+                new KeeperDeed { word = "mushroom", chores = new[] { 0, 1, 2 } },
+                new KeeperDeed { word = "moss", chores = new[] { 3, 0 } },
+                new KeeperDeed { word = "look", chores = new[] { 4, -1 } },
+            };
+
+            /// <summary>Номер клипа дела для слова точки; −1 — стоит без дела</summary>
+            public int PickChore(string word)
+            {
+                if (deeds != null)
+                    foreach (var d in deeds)
+                        if (d != null && d.word == word)
+                            return d.chores != null && d.chores.Length > 0 ? d.chores[UnityEngine.Random.Range(0, d.chores.Length)] : -1;
+                return choreCount > 0 ? UnityEngine.Random.Range(0, choreCount) : -1;
+            }
+        }
+
+        [Serializable]
+        public class KeeperDeed
+        {
+            [Tooltip("Слово после второго подчёркивания в имени точки: home, mushroom, moss, look…")]
+            public string word;
+            [Tooltip("Клипы дела (0…choreCount−1), −1 — просто стоит; выбирается случайный")]
+            public int[] chores;
         }
 
         [Serializable]
@@ -166,6 +216,8 @@ namespace StealthCastle.Isometric3D.World
             [Min(0f)] public float cost = 30f;
             [Tooltip("Мост растёт с дальнего края столько секунд")]
             [Min(0.1f)] public float growSeconds = 2.5f;
+            [Tooltip("Под сколько секунд роста снята пыль FxLibrary3D.rootBridgeGrow: другой growSeconds — темп пыли подгоняется (FxLibrary3D.Fit)")]
+            [Min(0.1f)] public float growFxBaseSeconds = 2.5f;
             [Tooltip("Земля в точку ближе этого к линии моста — растит мост, а не корни, м")]
             [Min(0.5f)] public float aimRadius = 2.5f;
             [Tooltip("Пол моста: толщина и заход на берега, м")]
@@ -301,6 +353,57 @@ namespace StealthCastle.Isometric3D.World
             }
         }
 
+        /// <summary>Конец среза (К28, В15): порог Бора — триггер, медальон горит, звук Бора, реплика, затемнение, карточка</summary>
+        [Serializable]
+        public class SliceEnd
+        {
+            public string scene = "Isometric3D_Z1_v2test";
+            [Tooltip("Метка порога (ЛД11): по ней триггер и источник звука Бора")]
+            public string objectName = "15_threshold";
+            [Tooltip("Героиня ближе этого (по земле) — конец среза, м")]
+            [Min(0.5f)] public float radius = 2.5f;
+            [Tooltip("Флаг «срез пройден» (сохраняется): после него карточки нет, порог говорит blockedKey")]
+            public string doneFlag = SliceKeys3D.SliceDone;
+            public string voiceKey = "end.zemlyanika.voice";
+            public string blockedKey = "heroine.threshold";
+            [Tooltip("Реплика «ещё не сейчас» не чаще, с")]
+            [Min(0f)] public float blockedCooldown = 6f;
+
+            [Header("Ход сценки, с (реальное время)")]
+            [Tooltip("От входа на порог до начала затемнения: медальон разгорается, звучит голос")]
+            [Min(0f)] public float beforeFadeSeconds = 3.5f;
+            [Min(0.05f)] public float fadeSeconds = 1.5f;
+            [Tooltip("Темнота под карточкой (1 — чёрный)")]
+            [Range(0f, 1f)] public float fadeAlpha = 0.85f;
+
+            [Header("Карточка (end.card.*)")]
+            public string titleKey = "end.card.title";
+            public string bodyKey = "end.card.body";
+            public string thanksKey = "end.card.thanks";
+            public string homeButtonKey = "end.btn.home";
+            public string menuButtonKey = "end.btn.menu";
+            [Tooltip("«Вернуться домой»: метка в доме (пусто — точка пробуждения World3D)")]
+            public string homeSpawn = "GateInside";
+            [Tooltip("«Вернуться домой»: затемнение дороги и подпись на чёрном не меньше, с")]
+            [Min(0.05f)] public float homeFadeSeconds = 0.6f;
+            [Min(0f)] public float homeHoldSeconds = 1f;
+            [Tooltip("«В меню»: сцена меню. Пусто — меню ещё нет: выход из игры (в редакторе — стоп Play)")]
+            public string menuScene = "";
+
+            [Header("Звук Бора за порогом (В15)")]
+            [Tooltip("Петля bor_ambience.wav (2D, громкость — по расстоянию героини до порога)")]
+            public AudioClip ambience;
+            [Range(0f, 1f)] public float ambienceVolume = 0.7f;
+            [Tooltip("Громкость, пока идёт сценка конца")]
+            [Range(0f, 1f)] public float ambienceEndVolume = 1f;
+            [Tooltip("Ближе этого к порогу — полная громкость, м")]
+            [Min(0f)] public float ambienceFullRadius = 6f;
+            [Tooltip("Дальше этого — тишина, м (мост — ~13 м от порога, медальон у оврага — ~25 м)")]
+            [Min(0.1f)] public float ambienceSilentRadius = 18f;
+            [Tooltip("Громкость догоняет нужную за столько секунд")]
+            [Min(0.01f)] public float ambienceFadeSeconds = 1f;
+        }
+
         [Header("Пролог в доме (К21–К27)")]
         public Prologue prologue = new Prologue();
 
@@ -325,6 +428,9 @@ namespace StealthCastle.Isometric3D.World
         [Header("Медальон теплеет")]
         public List<Medallion> medallions = new List<Medallion>();
 
+        [Header("Конец среза: порог Бора (К28)")]
+        public SliceEnd sliceEnd = new SliceEnd();
+
         [Header("Узелок с добычей («морок забирает», К13)")]
         [Tooltip("Узелок ложится на ближайшее проходимое место в этом радиусе от места проигрыша, м")]
         [Min(0.5f)] public float bundleSnapRadius = 4f;
@@ -337,7 +443,7 @@ namespace StealthCastle.Isometric3D.World
         [Tooltip("Карточку страницы можно закрыть не раньше, чем через столько секунд (реальное время)")]
         [Min(0f)] public float cardMinSeconds = 1.5f;
 
-        [Header("Реплика на экране (временный HUD)")]
+        [Header("Реплика на экране (UI_Speech)")]
         [Tooltip("Реплика висит не меньше, с")]
         [Min(0.5f)] public float speechMinSeconds = 3f;
         [Tooltip("…плюс столько секунд на каждый символ")]
@@ -438,6 +544,16 @@ namespace StealthCastle.Isometric3D.World
                 c.Init(page);
             }
             if (p.prologue.scene == scene.name) Prologue3D.Create(scene, p.prologue, Find);
+            if (p.sliceEnd.scene == scene.name)
+            {
+                var t = Find(p.sliceEnd.objectName, "slice end threshold");
+                if (t != null)
+                {
+                    var c = t.GetComponent<SliceEnd3D>();
+                    if (c == null) c = t.gameObject.AddComponent<SliceEnd3D>();
+                    c.Init(p.sliceEnd);
+                }
+            }
             foreach (var circle in p.circles)
             {
                 if (circle.scene != scene.name) continue;

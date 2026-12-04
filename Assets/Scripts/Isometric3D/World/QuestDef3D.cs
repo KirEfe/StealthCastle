@@ -22,7 +22,12 @@ namespace StealthCastle.Isometric3D.World
             [Tooltip("Или когда счётчик дошёл до цели")]
             public string counter;
             [Min(1)] public int target = 1;
+            [Tooltip("Кто дал этот шаг — портрет в HUD (HudProfile3D.portraits). Пусто — giver задания")]
+            public string giver;
         }
+
+        [Tooltip("Кто дал задание — портрет в HUD (HudProfile3D.portraits: leshy, rjabina, zemlyanika, medallion)")]
+        public string giver;
 
         [Tooltip("Задание видно, когда стоит этот флаг (пусто — с начала игры)")]
         public string startFlag;
@@ -43,6 +48,8 @@ namespace StealthCastle.Isometric3D.World
                 if (!StepDone(s, step)) return step;
             return null;
         }
+
+        public string GiverOf(Step step) => step != null && !string.IsNullOrEmpty(step.giver) ? step.giver : giver;
 
         public string StepText(GameSession3D s, Step step)
         {
@@ -73,12 +80,20 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Строка HUD: текущий шаг первого начатого и невыполненного задания; null — заданий нет</summary>
         public static string CurrentLine(GameSession3D s)
         {
+            var quest = Current(s, out var step);
+            return quest != null ? quest.StepText(s, step) : null;
+        }
+
+        /// <summary>Задание в HUD: первое начатое и невыполненное, и его текущий шаг; null — заданий нет</summary>
+        public static QuestDef3D Current(GameSession3D s, out Step step)
+        {
+            step = null;
             if (s == null) return null;
             foreach (var quest in All)
             {
                 if (!quest.Started(s)) continue;
-                var step = quest.CurrentStep(s);
-                if (step != null) return quest.StepText(s, step);
+                step = quest.CurrentStep(s);
+                if (step != null) return quest;
             }
             return null;
         }

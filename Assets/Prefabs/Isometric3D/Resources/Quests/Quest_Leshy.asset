@@ -13,25 +13,31 @@ MonoBehaviour:
   m_Name: Quest_Leshy
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.QuestDef3D
   startFlag: leshy.quest_started
+  giver: leshy
   order: 0
   steps:
   - textKey: quest.leshy1.find
     doneFlag: leshy.meadow_found
     counter: 
     target: 1
+    giver: 
   - textKey: quest.leshy1.fires
     doneFlag: 
     counter: leshy.beacons
     target: 3
+    giver: 
   - textKey: quest.leshy2.ask
     doneFlag: leshy.oak_told
     counter: 
     target: 1
+    giver: 
   - textKey: quest.leshy2.oak
     doneFlag: leshy.name_known
     counter: 
     target: 1
+    giver: 
   - textKey: quest.leshy2.call
     doneFlag: leshy.saved
     counter: 
     target: 1
+    giver: 

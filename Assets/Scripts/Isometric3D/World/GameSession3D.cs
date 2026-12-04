@@ -389,7 +389,6 @@ namespace StealthCastle.Isometric3D.World
         // --- Переходы между сценами (S3) ----------------------------------------------------
 
         private float fade;
-        private Texture2D black;
 
         /// <summary>Калитка: затемнение → сохранение → загрузка сцены → героиня у метки spawn → свет</summary>
         public void Travel(string scene, string spawn, string reason = "gate")
@@ -453,29 +452,9 @@ namespace StealthCastle.Isometric3D.World
         }
 
         private string fadeText;
-        private GUIStyle fadeStyle;
 
-        private void OnGUI()
-        {
-            if (fade <= 0f) return;
-            if (black == null)
-            {
-                black = new Texture2D(1, 1);
-                black.SetPixel(0, 0, Color.black);
-                black.Apply();
-            }
-            if (fadeStyle == null)
-            {
-                // Как подпись затемнения в World3D (сон, поимка в сцене)
-                fadeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(Screen.height / 24f) };
-                fadeStyle.normal.textColor = new Color(0.9f, 0.88f, 0.8f);
-            }
-            GUI.depth = -100;
-            GUI.color = new Color(1f, 1f, 1f, fade);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), black);
-            if (!string.IsNullOrEmpty(fadeText)) GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), fadeText, fadeStyle);
-            GUI.color = Color.white;
-        }
+        // Затемнение — общий холст UI.ScreenFade3D (поверх HUD); здесь только значение и подпись
+        private void LateUpdate() => UI.ScreenFade3D.Set(this, fade, fadeText);
 
         // --- Собранные точки -----------------------------------------------------------------
 
@@ -531,6 +510,14 @@ namespace StealthCastle.Isometric3D.World
         {
             saveTimer = 0f;
             if (suppressSave) return;
+            // Перекомпиляция во время Play перезагружает домен: словари и списки сессии не сериализуются
+            // и становятся null — состояние уже потеряно. Писать его нельзя (затрёт настоящий сейв)
+            if (flags == null || counters == null || gifts == null || altars == null || collected == null)
+            {
+                suppressSave = true;
+                Debug.LogWarning("[GameSession3D] Состояние сессии потеряно после перекомпиляции во время Play — сохранение выключено до перезапуска Play, сейв на диске не тронут");
+                return;
+            }
             try
             {
                 var data = new Data

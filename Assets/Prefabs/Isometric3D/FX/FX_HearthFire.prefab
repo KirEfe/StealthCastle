@@ -9782,8 +9782,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 823c22fe4fc8b144796fc6e4ae62a918, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.FxLight3D
-  flicker: 0.18
-  flickerSpeed: 6
+  flicker: 0.08
+  flickerSpeed: 2
   fadeAfterSpawn: 0
 --- !u!1 &5013569133739477861
 GameObject:

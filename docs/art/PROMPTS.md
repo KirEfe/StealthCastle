@@ -1285,3 +1285,35 @@ Generate an image: hand-painted gouache-style 3D game art, soft dark ink outline
     we choose variant 3. Change only one thing: under the twig antlers add ONE half-buried bear head from variant 2 (... its own eyes are dark and closed, NOT glowing) ... clean model sheet for 3D generation: three views - front, left side, back - orthographic, eye level, same scale, same ground line, plain pure white background, very wide empty white space between the views, no shadows, no text.
 
 Уроки: (1) полноэкранный просмотр картинки в Gemini вешает снимки Claude in Chrome — брать кнопкой «Скачать в полном размере»; Chrome кладёт файл в `Downloads/concept/Props` (`.jfif`); (2) без «ONE bear head» вариант 2 дал две медвежьи головы (сверху и мордой в щели) — путаница с 15 м.
+
+## Иконки 9 ресурсов (В11, 2026-12-04)
+
+Решение автора: иконки рисуются отдельно (не рендер с моделей). Одна картинка — все девять сразу: так стиль у иконок один, а не девять разных прогонов. Потом нарезка `Tools/Art/sheet_slice.py` (иконки в ряд с широкими промежутками) → `Assets/Art/UI/Resources/UI_Res_<kind>.png` (папка визуала UI). Формы — как у моделей точек сбора (`ArtSource/Generated/Props/res_points/_sheet_v1.jpg`): игрок узнаёт в сумке то, что видел в лесу. Рамку и подложку даёт окно HUD, в иконке их нет.
+
+    A set of nine inventory item icons for a cozy-dark witch game, hand-painted gouache style, visible brush strokes, soft dark brown ink outline around each icon, muted forest palette with warm amber highlights, bold simple silhouettes readable at 48 pixels, each item seen in three-quarter view from slightly above. One single row of nine icons, all the same size, very wide empty white space between the icons, plain pure white background, no frames, no slots, no shadows, no text, no numbers. Left to right: 1) a chunk of golden honeycomb with wax cells; 2) a bundle of dark green nettle stems tied with twine; 3) three short dry grey-brown sticks tied together; 4) a small bunch of meadow herbs with yellow St John's wort and white chamomile flowers; 5) two brown-capped boletus mushrooms with thick white stems; 6) a glossy amber drop of spruce resin on a small piece of bark; 7) a cluster of bright red forest berries with two green leaves; 8) a curled roll of white birch bark with black marks and orange inner side; 9) a rounded lump of wet reddish-ochre river clay with a finger dent.
+
+Если Gemini склеит ряд — просить «3 rows of 3, very wide white space».
+
+## Звук Бора за порогом (02 В15, 2026-12-04)
+
+Синтез (v1–v4, скрипт удалён) автор забраковал: «белый шум», «ураган». Природу синтезом не сделать — нужна живая запись или генератор звука. Что нужно услышать: **старый сосновый лес издалека, тихо и тепло** — мягкий шелест хвои высоко в кронах, редкие далёкие птицы, может быть дятел или кукушка. Без порывов, без низкого гула, без дождя, людей и машин. Почему: конец среза — обещание «там большой лес», а не угроза.
+
+**ComfyUI — Stable Audio Open 1.0** (встроенный шаблон Audio → Stable Audio; `stable-audio-open-1.0.safetensors` в `checkpoints`, `t5_base.safetensors` в `text_encoders`). Лицензия модели — Stability AI Community License: бесплатно, пока годовой доход меньше $1 млн. Настройки: длительность 47 с (максимум), шаги 100–150, CFG 6–7, сэмплер `dpmpp_3m_sde_gpu`, планировщик `exponential`; 6–8 сидов, выбрать на слух.
+
+Основа (петля):
+
+    Calm ancient pine forest ambience, field recording, soft gentle breeze high in tall pine needles, distant songbirds, a far woodpecker now and then, very quiet, peaceful, spacious, warm summer afternoon, high quality stereo
+
+Вечерний вариант:
+
+    Still old pine forest at dusk, very quiet, faint whisper of wind in the treetops, a single distant cuckoo, soft creak of an old trunk, sparse and spacious, field recording, high quality stereo
+
+Негатив (для обоих):
+
+    loud wind, gusts, storm, rain, thunder, white noise, hiss, static, low rumble, music, melody, voices, people, footsteps, traffic, cars, airplane, insects buzzing close, distortion, low quality
+
+Отдельные звуки (если основа без них): `single distant woodpecker drumming in a pine forest, one burst, quiet background, field recording` (длительность 4 с); `slow creak of an old pine trunk swaying, wooden, close, no wind` (4 с).
+
+**Живые записи CC0 (freesound.org, кандидаты 2026-12-04, лицензию проверить на странице перед загрузкой):** «A Quiet Forest Edge» — newlocknew, тихий сосново-берёзовый лес, птицы (есть комары) — freesound.org/people/newlocknew/sounds/856018/; «Forest Summer Day Quiet Calm Nowind» — Villehardt, Финляндия — …/Villehardt/sounds/613995/; «Pinewood In Memoriam» — klankbeeld, зимний сосняк, тихо (возможен голос автора) — …/klankbeeld/sounds/383506/; «Nature ambience Troodos» — gladkiy, сосняк на рассвете — …/gladkiy/sounds/393693/; «Quiet Spring Woodland Ambience» — ecfike, уже петля — …/ecfike/sounds/160893/.
+
+**Взяты (2026-12-04, решение автора):** 856018 и 613995 → `bor_ambience_edge.wav`, `bor_ambience_finland.wav`. Дальше (Claude): бесшовная петля 30–40 с, уровень около −24 дБ, срез низов ниже 80 Гц → `Assets/Art/Audio/Bor/bor_ambience.wav`; источник — в `Concepts/Audio/bor_src/SOURCES.md` (как у Анчуток).

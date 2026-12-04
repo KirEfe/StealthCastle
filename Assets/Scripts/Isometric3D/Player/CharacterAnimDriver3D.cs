@@ -46,6 +46,12 @@ namespace StealthCastle.Isometric3D.Player
         /// <summary>Реальная скорость по полу, м/с (для тестов)</summary>
         public float GroundSpeed => groundSpeed;
 
+        /// <summary>Состояние задаёт хозяин (Keeper3D: «дела» деда, State 10+); −1 — по скорости, как обычно</summary>
+        public int ForcedState { get; set; } = -1;
+
+        /// <summary>Подгонять темп шага и без Rigidbody (NPC, которого двигают по transform: дед на поляне)</summary>
+        public bool MatchSpeedWithoutBody { get; set; }
+
         public void Configure(Kind characterKind, float[] speeds = null)
         {
             kind = characterKind;
@@ -66,7 +72,7 @@ namespace StealthCastle.Isometric3D.Player
         {
             if (animator == null) return;
             UpdateGroundSpeed();
-            int state = kind == Kind.Heroine ? HeroineState() : NpcState();
+            int state = ForcedState >= 0 ? ForcedState : kind == Kind.Heroine ? HeroineState() : NpcState();
             animator.SetInteger(StateId, state);
             if (hasSpeedParameter) animator.SetFloat(SpeedId, groundSpeed);
             animator.speed = PlaybackSpeed(state);
@@ -90,7 +96,7 @@ namespace StealthCastle.Isometric3D.Player
 
         private float PlaybackSpeed(int state)
         {
-            if (body == null || nativeSpeeds == null || state < 0 || state >= nativeSpeeds.Length) return 1f;
+            if ((body == null && !MatchSpeedWithoutBody) || nativeSpeeds == null || state < 0 || state >= nativeSpeeds.Length) return 1f;
             float native = nativeSpeeds[state];
             if (native <= 0.05f) return 1f;
             return groundSpeed < 0.1f ? 1f : Mathf.Clamp(groundSpeed / native, minAnimSpeed, maxAnimSpeed);

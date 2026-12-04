@@ -22,8 +22,6 @@ namespace StealthCastle.Isometric3D.World
         private float readyAt;
         private readonly List<Spark> sparks = new List<Spark>();
         private readonly Collider[] hits = new Collider[16];
-        private string note;
-        private float noteTime = -10f;
 
         private class Spark
         {
@@ -72,7 +70,7 @@ namespace StealthCastle.Isometric3D.World
             var p = P;
             if (player == null || Time.time < readyAt) return;
             var mana = Mana3D.Current;
-            if (mana != null && !mana.Spend(p.fireManaCost)) { Note("Не хватает маны"); return; }
+            if (mana != null && !mana.Spend(p.fireManaCost)) return; // Маны не хватает — медальон дара уже серый (HUD)
             readyAt = Time.time + p.fireCooldown;
             var origin = Feet() + Vector3.up * p.fireHeight;
             var dir = Aim(p, origin);
@@ -148,7 +146,7 @@ namespace StealthCastle.Isometric3D.World
                     return Flight.Hit;
                 }
                 var altar = c.GetComponentInParent<Altar3D>();
-                if (altar != null) { if (altar.Relight()) Note("Искра зажгла свечу на алтаре"); return Flight.Hit; }
+                if (altar != null) { altar.Relight(); return Flight.Hit; }
                 var target = c.GetComponentInParent<ISparkTarget3D>(); // Огонь-маяк, очаг пролога
                 if (target != null && target.TakeSpark()) return Flight.Hit;
             }
@@ -175,16 +173,6 @@ namespace StealthCastle.Isometric3D.World
             return Flight.Flying;
         }
 
-        private void Note(string text) { note = text; noteTime = Time.time; }
 
-        /// <summary>Строка для полоски маны</summary>
-        public string StateText
-        {
-            get
-            {
-                string recent = Time.time - noteTime < 2.5f ? $"  <color=#FFB070>{note}</color>" : "";
-                return $"[ЛКМ] искра −{P.fireManaCost:0}{recent}";
-            }
-        }
     }
 }

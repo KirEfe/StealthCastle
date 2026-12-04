@@ -123,7 +123,6 @@ namespace StealthCastle.Isometric3D.World
             {
                 Aggro = false;
                 Core.Telemetry3D.Event("morok_flock_cleared").Str("who", "anchutka").At(transform.position).Send();
-                MorokNotes.Show("Стая анчутков развеяна");
             }
         }
 

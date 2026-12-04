@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Quest_EarthPage
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.QuestDef3D
   startFlag: leshy.saved
+  giver: zemlyanika
   order: 1
   steps:
   - textKey: quest.page.find
     doneFlag: page.earth
     counter: 
     target: 1
+    giver: 
   - textKey: quest.ravine
     doneFlag: bridge.z1_ravine
     counter: 
     target: 1
+    giver: medallion

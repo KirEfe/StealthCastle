@@ -11,10 +11,31 @@ namespace StealthCastle.Isometric3D.World
     {
         private SliceProfile3D.Talk talk;
 
+        /// <summary>
+        /// Кто говорит, если он ходит (Keeper3D: дед бродит по поляне): от него меряется расстояние и по нему стоит подсказка.
+        /// null — сам объект-метка
+        /// </summary>
+        public Transform Anchor { get; set; }
+
         public void Init(SliceProfile3D.Talk data)
         {
             talk = data;
             radius = data.radius;
+        }
+
+        protected override Vector3 InteractionPoint => Anchor != null ? Anchor.position : transform.position;
+
+        public override Bounds FocusBounds(float fallbackSize = 1f)
+        {
+            if (Anchor == null) return base.FocusBounds(fallbackSize);
+            bool any = false;
+            var b = new Bounds(Anchor.position, new Vector3(fallbackSize, 0f, fallbackSize));
+            foreach (var r in Anchor.GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; }
+            }
+            return b;
         }
 
         protected override string Prompt
@@ -38,7 +59,7 @@ namespace StealthCastle.Isometric3D.World
             if (talk == null || player == null) return;
             var world = World3D.Current;
             if (world == null || world.Busy) return;
-            var d = player.transform.position - transform.position;
+            var d = player.transform.position - InteractionPoint;
             if (new Vector2(d.x, d.z).magnitude > talk.autoRadius || Mathf.Abs(d.y) > heightRange) return;
             var line = Pick(true);
             if (line != null) Say(line);
@@ -70,7 +91,7 @@ namespace StealthCastle.Isometric3D.World
             if (line.appendKeys != null)
                 foreach (var key in line.appendKeys)
                     if (!string.IsNullOrEmpty(key)) text += "\n\n" + DialogueSet3D.Text(key);
-            SliceHud3D.Say(DialogueSet3D.Speaker(line.textKey), text);
+            UI.SpeechView3D.Say(DialogueSet3D.Speaker(line.textKey), text);
             Core.Telemetry3D.Event("talk").Str("who", name).Str("key", line.textKey).At(transform.position).Send();
             var s = GameSession3D.Instance;
             foreach (var f in line.setFlags) s.SetFlag(f);

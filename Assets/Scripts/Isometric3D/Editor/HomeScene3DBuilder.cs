@@ -123,7 +123,7 @@ namespace StealthCastle.Isometric3D.EditorTools
             so.FindProperty("playerSpawn").objectReferenceValue = parts.gateInside;
             so.FindProperty("wakePoint").objectReferenceValue = parts.wake;
             so.FindProperty("wallMask").intValue = 1 << wallLayer;
-            // Вся сцена — дом: участок задаёт FogProfile3D.homePlots (wholeScene), не сцена
+            // Участок задаёт FogProfile3D.homePlots (круг по плетню), не сцена
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var dayNight = root.AddComponent<DayNight3D>();

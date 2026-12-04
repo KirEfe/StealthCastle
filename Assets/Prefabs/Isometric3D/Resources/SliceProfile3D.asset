@@ -316,6 +316,32 @@ MonoBehaviour:
     objectName: 20_medallion
     radius: 6
     flag: medallion.ravine_felt
+  sliceEnd:
+    scene: Isometric3D_Z1_v2test
+    objectName: 15_threshold
+    radius: 2.5
+    doneFlag: slice.done
+    voiceKey: end.zemlyanika.voice
+    blockedKey: heroine.threshold
+    blockedCooldown: 6
+    beforeFadeSeconds: 3.5
+    fadeSeconds: 1.5
+    fadeAlpha: 0.85
+    titleKey: end.card.title
+    bodyKey: end.card.body
+    thanksKey: end.card.thanks
+    homeButtonKey: end.btn.home
+    menuButtonKey: end.btn.menu
+    homeSpawn: GateInside
+    homeFadeSeconds: 0.6
+    homeHoldSeconds: 1
+    menuScene: 
+    ambience: {fileID: 8300000, guid: aed2a9df60f03254293ea80e9c111b9c, type: 3}
+    ambienceVolume: 0.7
+    ambienceEndVolume: 1
+    ambienceFullRadius: 6
+    ambienceSilentRadius: 18
+    ambienceFadeSeconds: 1
   bundleSnapRadius: 4
   bundleRadius: 1.8
   bundlePromptKey: prompt.bundle.take

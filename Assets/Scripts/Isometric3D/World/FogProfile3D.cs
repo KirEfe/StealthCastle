@@ -31,8 +31,18 @@ namespace StealthCastle.Isometric3D.World
         [Header("Местные круги")]
         [Tooltip("Множитель силы на участке дома: 0 — туман не заходит (огонь дома отгоняет)")]
         [Range(0f, 1f)] public float homeFactor = 0f;
-        [Tooltip("Плавный край тумана у забора участка, м (только вид)")]
+        [Tooltip("Плавный край тумана у забора участка, м (только вид): снаружи круга, во двор не заходит")]
         [Min(0f)] public float homeEdge = 3f;
+
+        [Header("Участок до пробуждения дома (К29, 02 §3)")]
+        [Tooltip("Сила тумана на участке, пока дом не пробуждён (искра в очаг), — доля лесной: 0,33 — треть, " +
+                 "дневник и камин видны с 2–3 м. Вид и сила в механике")]
+        [Range(0f, 1f)] public float asleepFactor = 0.33f;
+        [Tooltip("Расход маны на участке до пробуждения — доля лесного (manaDrainPerStrength × общая сила × ночь). " +
+                 "0,33 днём: 0,2/с, полная мана за ~8 мин — пролог (~42 с ходьбы и чтение) с большим запасом. Мана там не растёт")]
+        [Range(0f, 1f)] public float asleepManaDrain = 0.33f;
+        [Tooltip("Пробуждение: за столько секунд круг ясности расходится от центра участка до ограды")]
+        [Min(0f)] public float awakenSeconds = 4f;
 
         /// <summary>Участок дома в одной сцене: круг внутри ограды или вся сцена</summary>
         [System.Serializable]
@@ -48,11 +58,11 @@ namespace StealthCastle.Isometric3D.World
         }
 
         [Header("Участок дома — где «дома» (World3D.IsSafe)")]
-        [Tooltip("По сцене. Сцены нет в списке — участка нет (везде лес). Туман на участке до пробуждения дома (блок 3) — менять здесь")]
+        [Tooltip("По сцене. Сцены нет в списке — участка нет (везде лес). До пробуждения дома на участке слабый туман (asleepFactor)")]
         public HomePlot[] homePlots =
         {
             new HomePlot { scene = "Isometric3D_Z1_v2test", centerObject = "Fence (плетень по кругу)", radius = 14.2f },
-            new HomePlot { scene = "Isometric3D_Home", wholeScene = true },
+            new HomePlot { scene = "Isometric3D_Home", centerObject = "Fence (плетень по кругу)", radius = 14.2f },
         };
 
         public HomePlot PlotFor(string scene)

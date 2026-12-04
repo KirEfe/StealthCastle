@@ -64,7 +64,6 @@ namespace StealthCastle.Isometric3D.World
             if (mana != null && !mana.Spend(p.earthRootsCost))
             {
                 FxLibrary3D.Spawn(lib.earthRootsFizzle, "корни вздрогнули", null, at, Quaternion.identity);
-                MorokNotes.Show("Не хватает маны");
                 Core.Telemetry3D.Event("gift_fail").Str("gift", GiftId).Str("why", "mana").At(at).Send();
                 return;
             }

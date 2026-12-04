@@ -44,8 +44,8 @@ Shader "StealthCastle/FogParticle3D"
             float _FogAlpha;          // Плотность клочка при текущей силе тумана
             float4 _FogHero;          // xyz — ноги героини, w — радиус пузыря
             float4 _FogParams;        // x — край пузыря, y — мягкий край у земли (м), z — подсветка точечными светами
-            float4 _FogHome;          // xy — центр участка, z — радиус (круг по ограде, FogProfile3D.homePlots)
-            float4 _FogHomeEdge;      // x — множитель на участке, y — край (м)
+            float4 _FogHome;          // xy — центр участка, z — радиус (круг по ограде, FogProfile3D.homePlots), w — круг ясности (К29)
+            float4 _FogHomeEdge;      // x — множитель на участке (дом пробуждён), y — край (м), z — множитель, пока дом спит
             int _FogClearingCount;
             float4 _FogClearings[MAX_CLEARINGS];      // xy — центр, z — радиус, w — край
             float _FogClearingFactors[MAX_CLEARINGS];
@@ -80,8 +80,11 @@ Shader "StealthCastle/FogParticle3D"
             float LocalFactor(float2 xz)
             {
                 float local = 1.0;
-                float homeOut = length(xz - _FogHome.xy) - _FogHome.z; // < 0 внутри
-                local *= lerp(_FogHomeEdge.x, 1.0, smoothstep(0.0, max(0.01, _FogHomeEdge.y), homeOut));
+                float homeEdge = max(0.01, _FogHomeEdge.y);
+                float homeDist = length(xz - _FogHome.xy);
+                // Внутри круга ясности — x, дальше по участку — z (дом спит); край участка размыт наружу, во двор не заходит
+                float inner = lerp(_FogHomeEdge.x, _FogHomeEdge.z, smoothstep(0.0, homeEdge, homeDist - _FogHome.w));
+                local *= lerp(inner, 1.0, smoothstep(0.0, homeEdge, homeDist - _FogHome.z));
                 for (int i = 0; i < _FogClearingCount; i++)
                 {
                     float4 c = _FogClearings[i];

@@ -344,7 +344,7 @@ namespace StealthCastle.Isometric3D.World
                 nearGate = near;
             }
             // Первая свеча в запасе — «F — зажечь свечу», когда реплика Рябины дочитана
-            if (!s.HasFlag(SliceKeys3D.HintCandleShown) && !SliceHud3D.Speaking && !UI.PageCard3D.IsOpen && CandlesInStock(s) > 0)
+            if (!s.HasFlag(SliceKeys3D.HintCandleShown) && !UI.SpeechView3D.Speaking && !UI.PageCard3D.IsOpen && CandlesInStock(s) > 0)
             {
                 SayKey(cfg.hintCandleKey);
                 s.SetFlag(SliceKeys3D.HintCandleShown);
@@ -358,7 +358,7 @@ namespace StealthCastle.Isometric3D.World
             return n;
         }
 
-        private static void SayKey(string key) => SliceHud3D.Say(DialogueSet3D.Speaker(key), DialogueSet3D.Text(key));
+        private static void SayKey(string key) => UI.SpeechView3D.Say(DialogueSet3D.Speaker(key), DialogueSet3D.Text(key));
 
         /// <summary>К24: E у круга камней со свечой — Рябина встаёт и уходит к камину</summary>
         private void Summon()
@@ -366,7 +366,7 @@ namespace StealthCastle.Isometric3D.World
             if (!CandleBurning) { SayKey(cfg.darkKey); return; }
             Core.Telemetry3D.Event("prologue_summon").At(transform.position).Send();
             summoning = true;
-            S.SetFlag(SliceKeys3D.PrologueRjabina); // Медальон и ветвь — по флагу (SliceHud3D)
+            S.SetFlag(SliceKeys3D.PrologueRjabina); // Медальон и ветвь — по флагу (UI.Medallion3D)
             SayKey(cfg.summonKey);
             StartCoroutine(SummonRoutine());
         }

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.World
 {
     /// <summary>
-    /// Свет и часы суток в сцене (W2). Само время живёт в GameSession3D (S1) — оно идёт и дома, и в лесу;
-    /// этот компонент показывает его: плавная смена света и надпись часов в HUD.
+    /// Свет суток в сцене (W2). Само время живёт в GameSession3D (S1) — оно идёт и дома, и в лесу;
+    /// этот компонент показывает его плавной сменой света; в HUD сутки — диск UI_DayDial (UI.DayDialView3D).
     /// Значения дня и ночи — в ассете LightingProfile3D (правится в инспекторе, в том числе в Play mode).
     /// API (IsNight, Day, SetNight, OnPhaseChanged…) оставлен прежним и пересылает в сессию
     /// </summary>
@@ -48,8 +48,6 @@ namespace StealthCastle.Isometric3D.World
         private LightingProfile3D appliedProfile;
         private int appliedVersion = -1;
         private Camera cam;
-        private UI.HUDController hud;
-        private string lastClock;
 
         private void Awake()
         {
@@ -66,7 +64,6 @@ namespace StealthCastle.Isometric3D.World
         {
             cam = Camera.main;
             if (cam != null) dayBackground = cam.backgroundColor;
-            hud = FindFirstObjectByType<UI.HUDController>(); // Строка часов — панель ClockPanel (UISetup3D)
             // Вошли в сцену — свет сразу по текущей фазе; свет героини ночью — Firefly3D
             SnapLight();
         }
@@ -95,7 +92,6 @@ namespace StealthCastle.Isometric3D.World
             {
                 ApplyLight(); // Правка профиля в инспекторе — сразу
             }
-            UpdateClock();
         }
 
         /// <summary>Переключить фазу сейчас (отладка, сон). Новая фаза начинается с начала</summary>
@@ -134,19 +130,6 @@ namespace StealthCastle.Isometric3D.World
             RenderSettings.fogColor = Color.Lerp(day.fogColor, night.fog, n);
             RenderSettings.fogDensity = Mathf.Lerp(day.fog ? day.fogDensity : 0f, night.fogDensity, n);
             if (cam != null) cam.backgroundColor = Color.Lerp(dayBackground, night.fog, n);
-        }
-
-        private void UpdateClock()
-        {
-            if (hud == null || hud.ClockText == null) return;
-            int seconds = Mathf.CeilToInt(Remaining);
-            string phase = IsNight ? "Ночь" : "День";
-            string text = $"{phase} {Day}  ·  {seconds / 60}:{seconds % 60:00}";
-            if (Remaining <= Core.BalanceProfile3D.Active.duskWarning) text += IsNight ? "  ·  светает" : "  ·  смеркается";
-            if (ClockSpeed > 1f) text += $"  ·  ×{ClockSpeed:0}";
-            if (text == lastClock) return;
-            lastClock = text;
-            hud.ClockText.text = text;
         }
     }
 }

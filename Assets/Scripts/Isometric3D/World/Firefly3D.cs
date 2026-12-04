@@ -45,21 +45,10 @@ namespace StealthCastle.Isometric3D.World
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        public string StateText
-        {
-            get
-            {
-                if (Guiding) return "<color=#CF8>светлячок ведёт домой…</color>";
-                return homeNote ?? "[G] светлячок: дорога домой";
-            }
-        }
-
         /// <summary>Сейчас показывает дорогу домой</summary>
         public bool Guiding => Time.time < guideUntil;
         private float guideUntil = -10f;
         private GuideThread3D thread;
-        private string homeNote;
-        private float homeNoteUntil;
 
         private void Awake() => Current = this;
         private void OnDestroy() { if (Current == this) Current = null; }
@@ -109,11 +98,9 @@ namespace StealthCastle.Isometric3D.World
 
             var keyboard = Keyboard.current;
             var guide = WitchcraftProfile3D.Default;
-            if (Time.time > homeNoteUntil) homeNote = null;
             if (keyboard != null && keyboard.gKey.wasPressedThisFrame && (world == null || !world.Busy))
             {
                 if (HomeGoal(out var homeGoal)) { guideUntil = Time.time + guide.guideSeconds; thread.SetGoal(homeGoal); }
-                else { homeNote = "<color=#9AA>светлячок: ты дома</color>"; homeNoteUntil = Time.time + 2f; }
                 Core.Telemetry3D.Event("firefly_guide").Bool("ok", Guiding).At(player.transform.position).Send();
             }
             if (thread != null) thread.Showing = Guiding;

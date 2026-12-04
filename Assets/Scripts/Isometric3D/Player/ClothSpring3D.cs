@@ -14,6 +14,9 @@ namespace StealthCastle.Isometric3D.Player
 
         public ClothSpringProfile3D Profile => profileOverride != null ? profileOverride : ClothSpringProfile3D.Default;
 
+        /// <summary>Профиль пружины от вещи (HeroineOutfit3D): задать до Start</summary>
+        public void SetProfile(ClothSpringProfile3D profile) => profileOverride = profile;
+
         /// <summary>Наибольшее отклонение кости ткани от покоя в этом кадре, ° (для стенда)</summary>
         public float MaxDeviation { get; private set; }
 
@@ -98,13 +101,20 @@ namespace StealthCastle.Isometric3D.Player
         {
             var p = Profile;
             if (string.IsNullOrWhiteSpace(p.followBones)) return;
-            var smr = GetComponentInChildren<SkinnedMeshRenderer>();
+            // Сеток может быть несколько (героиня v2: тело и вещи) — поза кости берётся из той, где кость есть
+            var skins = GetComponentsInChildren<SkinnedMeshRenderer>();
             var all = GetComponentsInChildren<Transform>(true);
             // Поза привязки (как сетка смоделирована) — из bindposes скина; кость не в скине — текущая
             Matrix4x4 Bind(Transform t)
             {
-                int i = smr != null ? System.Array.IndexOf(smr.bones, t) : -1;
-                return i >= 0 ? smr.transform.localToWorldMatrix * smr.sharedMesh.bindposes[i].inverse : t.localToWorldMatrix;
+                foreach (var smr in skins)
+                {
+                    if (smr.sharedMesh == null) continue;
+                    int i = System.Array.IndexOf(smr.bones, t);
+                    if (i >= 0 && i < smr.sharedMesh.bindposes.Length)
+                        return smr.transform.localToWorldMatrix * smr.sharedMesh.bindposes[i].inverse;
+                }
+                return t.localToWorldMatrix;
             }
             var names = p.followBones.Split(',');
             foreach (var b in bones)

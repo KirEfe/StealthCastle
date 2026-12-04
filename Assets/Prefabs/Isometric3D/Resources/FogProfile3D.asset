@@ -18,6 +18,9 @@ MonoBehaviour:
   manaDrainPerStrength: 0.6
   homeFactor: 0
   homeEdge: 3
+  asleepFactor: 0.33
+  asleepManaDrain: 0.33
+  awakenSeconds: 4
   homePlots:
   - scene: Isometric3D_Z1_v2test
     wholeScene: 0
@@ -25,9 +28,10 @@ MonoBehaviour:
       \u043A\u0440\u0443\u0433\u0443)"
     radius: 14.2
   - scene: Isometric3D_Home
-    wholeScene: 1
-    centerObject: 
-    radius: 0
+    wholeScene: 0
+    centerObject: "Fence (плетень по
+      кругу)"
+    radius: 14.2
   viewEnabled: 1
   dayColor: {r: 0.5072583, g: 0.70440245, b: 0.6344785, a: 1}
   nightColor: {r: 0.26, g: 0.31, b: 0.4, a: 1}

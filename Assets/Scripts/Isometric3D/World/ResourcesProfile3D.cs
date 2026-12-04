@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace StealthCastle.Isometric3D.World
@@ -54,6 +54,8 @@ namespace StealthCastle.Isometric3D.World
         public string chestTitleKey = "ui.chest.title";
         public string depositAllKey = "ui.chest.deposit_all";
         public string discardKey = "ui.bag.discard";
+        public string bagCloseKey = "ui.bag.close";
+        public string chestCloseKey = "ui.chest.close";
         public string hearthPromptKey = "prompt.hearth.candle";
         public string hearthMadeKey = "rjabina.hearth.made";
         public string hearthNothingKey = "rjabina.hearth.nothing";

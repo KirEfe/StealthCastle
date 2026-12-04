@@ -136,12 +136,44 @@ def solidify(o, thickness, offset=-1.0, rim=True, even=True, clamp=0.0):
     bpy.ops.object.modifier_apply(modifier="sol")
 
 
-def lip(o, thickness=0.004, depth=0.015):
+def thicken(o, thickness, smooth=4):
+    """толщина ткани наружу от сетки — вместо Solidify для смятой ткани: сдвиг идёт по СГЛАЖЕННЫМ нормалям вершин.
+    У Solidify нормаль вершины на открытом крае считается по 1–2 граням и скачет от вершины к вершине — срез выходил
+    зубцами и «бахромой» (плащ, 2026-12-04). Развёртка наружной стороны и торца — та же, что у исходной"""
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+    uvl = bm.loops.layers.uv.active
+    n = {v: v.normal.copy() for v in bm.verts}
+    for _ in range(int(smooth)):
+        n = {v: ((n[v] + sum((n[e.other_vert(v)] for e in v.link_edges), Vector()) / max(len(v.link_edges), 1)).normalized()
+                 if v.link_edges else n[v]) for v in bm.verts}
+    verts, faces = list(bm.verts), list(bm.faces)
+    border = [(e.verts[0], e.verts[1]) for e in bm.edges if e.is_boundary]
+    vuv = {}
+    if uvl:
+        for a_, b_ in border:
+            for v in (a_, b_):
+                if v not in vuv:
+                    vuv[v] = next(l[uvl].uv.copy() for l in v.link_loops)
+    vmap = bmesh.ops.duplicate(bm, geom=verts + list(bm.edges) + faces)["vert_map"]
+    for v in verts:
+        vmap[v].co = v.co + n[v] * thickness
+    bmesh.ops.reverse_faces(bm, faces=faces)          # исходная сторона становится изнанкой
+    for a_, b_ in border:
+        f = bm.faces.new((a_, b_, vmap[b_], vmap[a_])); f.smooth = True
+        if uvl:
+            for l, src in zip(f.loops, (a_, b_, b_, a_)):
+                l[uvl].uv = vuv[src]
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
+def lip(o, thickness=0.004, depth=0.015, pick=None, sharp=False, smooth=0):
     """кромка-подворот вместо полной толщины: от края ткани — торец (внутрь по нормали на thickness) и полоса изнанки
     шириной depth вглубь вещи. На срезе (ворот, манжета, край плаща) видна толщина и изнанка, граней втрое меньше,
-    чем у Solidify на всю вещь."""
+    чем у Solidify на всю вещь. pick(ребро) — отбор рёбер края (например, без ворота); sharp — рёбра кромки жёсткие
+    (без этого сглаживание нормалей размывает срез в «подушку»)."""
     bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
-    edges = [e for e in bm.edges if e.is_boundary]
+    edges = [e for e in bm.edges if e.is_boundary and (pick is None or pick(e))]
     bverts = {v for e in edges for v in e.verts}
     info = {}
     for v in bverts:
@@ -149,6 +181,18 @@ def lip(o, thickness=0.004, depth=0.015):
         d = (sum((x.co for x in inner), Vector()) / len(inner) - v.co) if inner else -v.normal
         d = d - v.normal * d.dot(v.normal)
         info[v] = (v.normal.copy(), d.normalized() if d.length > 1e-6 else Vector((0, 0, 0)))
+    # smooth: нормаль и направление подворота сглаживаются вдоль края — на смятой ткани нормаль краевой вершины скачет,
+    # и кромка выходила зубцами (плащ в Unity, 2026-12-04)
+    for _ in range(int(smooth)):
+        new = {}
+        for v in bverts:
+            nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary and e.other_vert(v) in info]
+            if len(nb) < 2:
+                new[v] = info[v]; continue
+            n_ = (info[v][0] * 2 + sum((info[x][0] for x in nb), Vector())).normalized()
+            d_ = info[v][1] * 2 + sum((info[x][1] for x in nb), Vector())
+            new[v] = (n_, d_.normalized() if d_.length > 1e-6 else info[v][1])
+        info = new
     lay = bm.faces.layers.int.get("lip") or bm.faces.layers.int.new("lip")
     r = bmesh.ops.extrude_edge_only(bm, edges=edges)
     for g in r["geom"]:
@@ -160,7 +204,12 @@ def lip(o, thickness=0.004, depth=0.015):
             src = [e.other_vert(g) for e in g.link_edges if e.other_vert(g) in info]
             if src:
                 n, d = info[src[0]]; g.co = src[0].co - n * thickness; m1[g] = (n, d)
-    e2 = [e for e in bm.edges if e.is_boundary]
+    # второй шаг — только от дальнего края торца (при отборе рёбер у полосы есть ещё и боковые края)
+    e2 = [e for e in bm.edges if e.is_boundary] if pick is None else \
+        [g for g in r["geom"] if isinstance(g, bmesh.types.BMEdge) and all(v in m1 for v in g.verts)]
+    if sharp:
+        for e in edges + e2:
+            e.smooth = False
     r2 = bmesh.ops.extrude_edge_only(bm, edges=e2)
     for g in r2["geom"]:
         if isinstance(g, bmesh.types.BMFace):
@@ -305,6 +354,11 @@ POSES = {
     "arm_up": {"LeftArm": (0, 0, -120), "RightShoulder": (0, 0, 0), "LeftForeArm": (0, 0, -20)},
     # руки вдоль тела, как idle в игре (из А-позы покоя): здесь видно, как слои одежды на плечах ложатся друг на друга
     "idle": {"LeftArm": (-IDLE_ARM, 0, 0), "RightArm": (-IDLE_ARM, 0, 0)},
+    # приближение игрового idle (анимация в Unity): кроме рук опущены плечевые кости и наклонена спина. Здесь ломались веса
+    # плаща, которых в позе idle не видно (осколки у пелерины, рубаха сквозь полотнище на лопатках, 2026-12-04)
+    "idle_game": {"LeftArm": (-48, 0, 12), "RightArm": (-48, 0, 12), "LeftShoulder": (-12, 0, 0), "RightShoulder": (-12, 0, 0),
+                  "Spine": (10, 0, 0), "Spine1": (8, 0, 0), "Spine2": (4, 0, 0), "Neck": (-8, 0, 0),
+                  "LeftForeArm": (0, 0, 18), "RightForeArm": (0, 0, 18)},
 }
 
 
@@ -348,7 +402,7 @@ def poke(inner, outer, inner_mask=None, near=0.05, tol=0.0015):
 
 
 # ---------- рендер для сверки (Workbench, текстура, орто-камера)
-HIDES = {"Heroine_Upper_Blouse": ("Z_Torso", "Z_Arms"), "Heroine_Upper_BlouseCloth": ("Z_Torso", "Z_Arms"), "Heroine_Lower_Skirt": ("Z_Hips",), "Heroine_Feet_Boots": ("Z_Feet",)}
+HIDES = {"Heroine_Upper_Blouse": ("Z_Torso", "Z_Arms"), "Heroine_Upper_BlouseCloth": ("Z_Torso", "Z_Arms"), "Heroine_Lower_Skirt": ("Z_Hips", "Z_Knees"), "Heroine_Feet_Boots": ("Z_Feet",)}
 
 
 def render_views(path, objs, views=("front", "side", "back"), res=(420, 760), center=None, ortho=1.9, pose=None, light="STUDIO"):

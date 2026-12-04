@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StealthCastle.Isometric3D.Player
 {
     /// <summary>
-    /// Модель героини: при старте ставит префаб модели (PlayerModel.prefab → сейчас HeroineHunyuanBodyModel)
+    /// Модель героини: при старте ставит префаб модели (PlayerModel.prefab → с 2026-12-04 HeroineV2Model, одежда — HeroineOutfit3D)
     /// в контейнер модели и переводит его на слой героини (рендерер рисует её силуэт сквозь стены).
     /// 2026-11-30: бывший PlayerDisguiseVisual3D — файл переименован с тем же GUID (.meta), поэтому компонент
     /// в сценах Home и Z1_v2test сохранился вместе со ссылками defaultPlayerModel и modelContainer.

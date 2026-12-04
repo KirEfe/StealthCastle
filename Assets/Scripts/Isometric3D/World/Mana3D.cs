@@ -21,9 +21,6 @@ namespace StealthCastle.Isometric3D.World
         public float FogDrain { get; private set; }
 
         private Player.PlayerController3D player;
-        private Texture2D pixel;
-        private GUIStyle style;
-        private GUIStyle labelStyle;
         private bool reportedEmpty;
 
         private void Awake()
@@ -85,39 +82,5 @@ namespace StealthCastle.Isometric3D.World
 
         /// <summary>Загрузка сохранения</summary>
         public void SetValue(float value) => Value = Mathf.Clamp(value, 0f, Max);
-
-        private void OnGUI()
-        {
-            if (UI.PageCard3D.IsOpen) return; // Карточка страницы — на весь экран
-            float scale = Screen.height / 720f;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            if (pixel == null)
-            {
-                pixel = new Texture2D(1, 1);
-                pixel.SetPixel(0, 0, Color.white);
-                pixel.Apply();
-                style = new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleLeft, richText = true, padding = new RectOffset(10, 10, 4, 4) };
-                style.normal.textColor = Color.white;
-            }
-            var firefly = Firefly3D.Current;
-            var candle = Candle3D.Current;
-            var spell = FireSpell3D.Current;
-            string state = (candle != null ? candle.StateText + "   " : "") + (spell != null ? spell.StateText + "   " : "") + (firefly != null ? firefly.StateText : "");
-            GUI.Box(new Rect(14f, 124f, 1000f, 28f), "Мана", style);
-            var bar = new Rect(70f, 133f, 200f, 10f);
-            GUI.color = new Color(0.15f, 0.15f, 0.25f, 0.9f);
-            GUI.DrawTexture(bar, pixel);
-            GUI.color = Empty ? new Color(0.5f, 0.5f, 0.6f) : new Color(0.45f, 0.75f, 1f);
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Fraction, bar.height), pixel);
-            GUI.color = Color.white;
-            if (labelStyle == null)
-            {
-                labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, richText = true, alignment = TextAnchor.MiddleLeft };
-                labelStyle.normal.textColor = Color.white;
-            }
-            string fog = FogDrain > 0.001f ? $"   <color=#B8C4D0>туман −{FogDrain:0.0}/с</color>" : "";
-            GUI.Label(new Rect(280f, 124f, 730f, 28f), $"{Mathf.CeilToInt(Value)}{fog}   {state}", labelStyle);
-            GUI.matrix = Matrix4x4.identity;
-        }
     }
 }

@@ -5,16 +5,15 @@ namespace StealthCastle.Isometric3D.World
     /// <summary>
     /// Точка сбора (К17, 02 §13): E — порция вида в сумку (ResourcesProfile3D.portion), точка пустеет и вырастает со сменой суток.
     /// Сумка полна — точка не трогается. Убранный вид (лунник) не виден и не собирается.
-    /// Собранность — в сессии (ключ «сцена/имя»), отрастание — GameSession3D при смене фазы
+    /// Собранность — в сессии (ключ «сцена/имя»), отрастание — GameSession3D при смене фазы.
+    /// Вид (В11, 07 §2.1): дочерние Full (полная + блик) и Empty (собранная) — собрано: Full прячется, Empty видна.
+    /// Без них (улей, крапива на метках пролога) — по-старому: прячутся все рендереры. Пульса нет (решение автора 2026-12-04)
     /// </summary>
     public class ResourceNode3D : WorldInteractable3D
     {
         [SerializeField] private ResourceKind3D kind;
         [Tooltip("Не используется с 2026-11-30: дальность E — ResourcesProfile3D.gatherRadius")]
         [SerializeField] private float pickRadius = 1.1f;
-        [Tooltip("Пульсация размера: отличает ресурс от неподвижного декора")]
-        [SerializeField] private float pulse = 0.15f;
-        [Tooltip("Частота пульса, рад/с")] [SerializeField] private float pulseSpeed = 4f;
         [Tooltip("Улей во дворе (К23): порция — ResourcesProfile3D.hivePortion (меньше, чем дикие соты)")]
         [SerializeField] private bool hive;
         [Tooltip("Устарело (2026-12-02): порции — в ResourcesProfile3D (улей — флажок hive). Больше 0 — своя порция этой точки, мимо профиля")]
@@ -23,10 +22,9 @@ namespace StealthCastle.Isometric3D.World
         [SerializeField] private bool hideWhenEmpty = true;
 
         private Renderer[] renderers;
+        private GameObject full, empty; // Вид двух состояний (префабы ResourcePoint_<Kind>)
         private bool collected;
         private bool inPhase;
-        private Vector3 baseScale;
-        private float phaseOffset;
 
         public ResourceKind3D Kind => kind;
         private string Key => gameObject.scene.name + "/" + name;
@@ -59,8 +57,9 @@ namespace StealthCastle.Isometric3D.World
         private void Awake()
         {
             renderers = GetComponentsInChildren<Renderer>(true);
-            baseScale = transform.localScale;
-            phaseOffset = Random.value * 6.28f;
+            var f = transform.Find("Full");
+            var e = transform.Find("Empty");
+            if (f != null && e != null) { full = f.gameObject; empty = e.gameObject; }
             foreach (var c in GetComponentsInChildren<Collider>(true)) c.enabled = false; // Не мешают ходить
         }
 
@@ -84,17 +83,17 @@ namespace StealthCastle.Isometric3D.World
 
         private void Refresh()
         {
+            if (full != null)
+            {
+                full.SetActive(Available);
+                empty.SetActive(inPhase && !Available); // Убранный вид и не своя фаза — ни того, ни другого
+                return;
+            }
             bool show = Available || (!hideWhenEmpty && inPhase);
             foreach (var r in renderers) r.enabled = show;
         }
 
         protected override string Prompt => Available ? DialogueSet3D.Text(ResourcesProfile3D.Default.gatherPromptKey) : null;
-
-        protected override void Update()
-        {
-            base.Update();
-            if (Available && hideWhenEmpty) transform.localScale = baseScale * (1f + pulse * Mathf.Sin(Time.time * pulseSpeed + phaseOffset)); // Предмет (улей) не пульсирует
-        }
 
         protected override void Interact()
         {

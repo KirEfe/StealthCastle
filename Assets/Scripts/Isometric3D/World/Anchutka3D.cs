@@ -178,7 +178,6 @@ namespace StealthCastle.Isometric3D.World
             if (Dispelled) return false;
             Dispelled = true;
             Core.Telemetry3D.Event("morok_dispel").Str("who", "anchutka").Str("by", by).At(transform.position).Send();
-            MorokNotes.Show("Анчуток развеян");
             if (body != null) body.enabled = false;
             if (visual != null) visual.gameObject.SetActive(false);
             if (Current == State.Windup) StopWindupVoice();

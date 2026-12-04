@@ -26,7 +26,7 @@ namespace StealthCastle.Isometric3D.World
         protected override void Interact()
         {
             if (GameSession3D.Instance.TakeBundle()) Destroy(gameObject);
-            else MorokNotes.Show(DialogueSet3D.Text(ResourcesProfile3D.Default.bagFullKey)); // Что не влезло — осталось в узелке
+            else Inventory3D.Refuse(); // Что не влезло — осталось в узелке; HUD: «Сумка полна»
         }
     }
 }

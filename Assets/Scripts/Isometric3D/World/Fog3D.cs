@@ -17,11 +17,11 @@ namespace StealthCastle.Isometric3D.World
         /// <summary>Ночью — nightMultiplier, днём — 1</summary>
         public static float PhaseFactor => GameSession3D.Instance.IsNight ? P.nightMultiplier : 1f;
 
-        /// <summary>Местные круги: участок дома (homeFactor) и все FogClearing3D, перемноженные</summary>
+        /// <summary>Местные круги: участок дома (homeFactor; дом спит — asleepFactor) или все FogClearing3D, перемноженные</summary>
         public static float LocalFactor(Vector3 position)
         {
             var world = World3D.Current;
-            if (world != null && world.IsSafe(position)) return P.homeFactor;
+            if (world != null && world.IsHome(position)) return world.HomeFactorAt(position); // Дом спит — слабый туман (К29)
             float factor = 1f;
             var clearings = FogClearing3D.All;
             for (int i = 0; i < clearings.Count; i++) factor *= clearings[i].FactorAt(position);
@@ -31,6 +31,13 @@ namespace StealthCastle.Isometric3D.World
         public static float StrengthAt(Vector3 position) => Global * PhaseFactor * LocalFactor(position);
 
         /// <summary>Маны в секунду, которые туман тянет в этой точке</summary>
-        public static float ManaDrainAt(Vector3 position) => StrengthAt(position) * P.manaDrainPerStrength;
+        public static float ManaDrainAt(Vector3 position)
+        {
+            // К29: на участке, пока дом спит, — свой медленный расход (FogProfile3D.asleepManaDrain), не от силы вида
+            var world = World3D.Current;
+            if (world != null && world.IsHome(position) && !world.IsSafe(position))
+                return Global * PhaseFactor * P.asleepManaDrain * P.manaDrainPerStrength;
+            return StrengthAt(position) * P.manaDrainPerStrength;
+        }
     }
 }

@@ -6,7 +6,11 @@
 import bpy
 
 ZONES = [("Z_Head", ("Head", "Neck")), ("Z_Torso", ("Spine", "Shoulder")), ("Z_Hips", ("Hips", "UpLeg")),
-         ("Z_Arms", ("Arm",)), ("Z_Hands", ("Hand",)), ("Z_Shins", ("Leg",)), ("Z_Feet", ("Foot", "Toe"))]
+         ("Z_Arms", ("Arm",)), ("Z_Hands", ("Hand",)), ("Z_Shins", ("Leg",)), ("Z_Feet", ("Foot", "Toe")),
+         ("Z_Knees", ())]      # верх голени под юбкой — не по кости, а по высоте (см. P)
+
+P = dict(knees_below_joint=0.11)   # Z_Knees: грани голени выше «колено − это, м» (на 5–6 см выше подола юбки). Юбка прячет эту зону:
+                                   # в игровом idle нога выставлена вперёд и протыкала ткань над подолом даже с пружиной (2026-12-04)
 
 
 def zone_of(bone):
@@ -45,6 +49,9 @@ def run():
         if m is None:
             m = base.copy(); m.name = "Heroine_Body_" + z
         me.materials.append(m); idx[z] = len(me.materials) - 1
+    rig = bpy.data.objects["Heroine_Rig"]; mw = body.matrix_world
+    knee = min((rig.matrix_world @ rig.data.bones["mixamorig:" + n].head_local).z for n in ("LeftLeg", "RightLeg"))
+    zcut = knee - P["knees_below_joint"]
     cnt = {}
     for p in me.polygons:
         acc = {}
@@ -52,6 +59,8 @@ def run():
             for z, w in vz[vi].items():
                 acc[z] = acc.get(z, 0) + w
         z = max(acc, key=acc.get) if acc else "Z_Torso"
+        if z == "Z_Shins" and all((mw @ me.vertices[vi].co).z > zcut for vi in p.vertices):
+            z = "Z_Knees"
         p.material_index = idx[z]; cnt[z] = cnt.get(z, 0) + len(p.vertices) - 2
     bpy.ops.wm.save_mainfile()
     return cnt

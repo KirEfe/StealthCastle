@@ -91,7 +91,6 @@ namespace StealthCastle.Isometric3D.World
             if (mana != null && !mana.Spend(data.cost))
             {
                 FxLibrary3D.Spawn(FxLibrary3D.Default.earthRootsFizzle, "корни вздрогнули", null, farEnd, Quaternion.identity);
-                MorokNotes.Show("Не хватает маны");
                 Core.Telemetry3D.Event("gift_fail").Str("gift", SliceKeys3D.GiftEarth).Str("why", "mana").Str("target", "bridge").At(farEnd).Send();
                 return true; // Цель — мост; корни при этом не бьём
             }
@@ -107,7 +106,9 @@ namespace StealthCastle.Isometric3D.World
             SpawnBridge();
             // Пыль роста — только здесь, при живом росте; при загрузке готового моста (Finish(true)) её нет
             var dust = FxLibrary3D.PickOrPlaceholder(FxLibrary3D.Default.rootBridgeGrow, null, nameof(FxLibrary3D.rootBridgeGrow));
-            if (dust != null) FxLibrary3D.Spawn(dust, "пыль роста моста", null, farEnd, Quaternion.LookRotation(nearEnd - farEnd));
+            if (dust != null)
+                FxLibrary3D.Fit(FxLibrary3D.Spawn(dust, "пыль роста моста", null, farEnd, Quaternion.LookRotation(nearEnd - farEnd)),
+                    1f, data.growFxBaseSeconds / data.growSeconds); // Пыль снята под growFxBaseSeconds — темп под рост моста
             float len = Vector3.Distance(farEnd, nearEnd);
             for (float t = 0f; t < data.growSeconds; t += Time.deltaTime)
             {

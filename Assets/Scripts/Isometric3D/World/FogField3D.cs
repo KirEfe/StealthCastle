@@ -139,12 +139,17 @@ namespace StealthCastle.Isometric3D.World
             if (world != null)
             {
                 // Участок — круг (центр, радиус); вся сцена — огромный круг; участка нет — радиус 0 (за краем = лес)
+                // w — круг ясности (К29): дом спит — −1e4 (везде asleepFactor), туман уходит — растёт до ограды, пробуждён — = r
                 float r = world.HomePlotWholeScene ? 1e6f : world.HasHomePlot ? world.HomePlotRadius : 0f;
                 var c = world.HomePlotCenter;
-                Shader.SetGlobalVector(HomeId, new Vector4(c.x, c.z, r, 0f));
-                Shader.SetGlobalVector(HomeEdgeId, new Vector4(world.HasHomePlot ? p.homeFactor : 1f, p.homeEdge, 0f, 0f));
+                float clear = world.AwakenProgress >= 1f ? r : world.ClearRadius;
+                if (clear < 0f) clear = -1e4f;
+                Shader.SetGlobalVector(HomeId, new Vector4(c.x, c.z, r, clear));
+                Shader.SetGlobalVector(HomeEdgeId, world.HasHomePlot
+                    ? new Vector4(p.homeFactor, p.homeEdge, p.asleepFactor, 0f)
+                    : new Vector4(1f, p.homeEdge, 1f, 0f));
             }
-            else Shader.SetGlobalVector(HomeEdgeId, new Vector4(1f, 0.01f, 0f, 0f));
+            else Shader.SetGlobalVector(HomeEdgeId, new Vector4(1f, 0.01f, 1f, 0f));
 
             var all = FogClearing3D.All;
             int count = Mathf.Min(all.Count, MaxClearings);

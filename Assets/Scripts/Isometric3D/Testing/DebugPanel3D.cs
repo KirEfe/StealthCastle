@@ -169,6 +169,14 @@ namespace StealthCastle.Isometric3D.Testing
                 if (GUILayout.Button("Домой без потерь  [F7]")) GoHomeWorld();
                 if (GUILayout.Button("Спасти Хранителя (+1, туман слабее)")) SaveKeeper();
                 if (GUILayout.Button("Задание: следующий шаг")) AdvanceQuest();
+                var end = FindFirstObjectByType<World.SliceEnd3D>();
+                if (end != null && GUILayout.Button("На порог Бора (конец среза, К28)")) ToThreshold(end);
+                string done = World.SliceProfile3D.Default.sliceEnd.doneFlag;
+                if (World.GameSession3D.Instance.HasFlag(done) && GUILayout.Button("Сбросить «срез пройден»"))
+                {
+                    World.GameSession3D.Instance.SetFlag(done, false);
+                    Report("Конец среза снова покажется на пороге");
+                }
                 if (World.SliceProfile3D.PrologueRunning(World.GameSession3D.Instance) && GUILayout.Button("Пропустить пролог (Огонь, свечи)")) SkipPrologue();
                 using (new GUILayout.HorizontalScope())
                 {
@@ -313,6 +321,15 @@ namespace StealthCastle.Isometric3D.Testing
             if (dayNight == null) { Report("День/ночь: в этой сцене нет смены суток"); return; }
             dayNight.Toggle(World.DayNight3D.Source.Debug);
             Report(dayNight.IsNight ? $"Ночь {dayNight.Day}" : $"День {dayNight.Day}");
+        }
+
+        /// <summary>Героиню — на порог Бора: сценка конца среза запускается сама (мост не нужен)</summary>
+        public void ToThreshold(World.SliceEnd3D end)
+        {
+            var player = FindFirstObjectByType<Player.PlayerController3D>();
+            if (player == null || end == null) return;
+            player.TeleportTo(end.transform.position + Vector3.up);
+            Report("Героиня на пороге Бора");
         }
 
         public void CycleClockSpeed()

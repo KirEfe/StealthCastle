@@ -13,25 +13,31 @@ MonoBehaviour:
   m_Name: Quest_Prologue
   m_EditorClassIdentifier: Assembly-CSharp::StealthCastle.Isometric3D.World.QuestDef3D
   startFlag: 
+  giver: medallion
   order: -10
   steps:
   - textKey: quest.prologue.diary
     doneFlag: prologue.diary
     counter: 
     target: 1
+    giver: 
   - textKey: quest.prologue.candle
     doneFlag: prologue.candle
     counter: 
     target: 1
+    giver: 
   - textKey: quest.prologue.grave
     doneFlag: prologue.rjabina
     counter: 
     target: 1
+    giver: 
   - textKey: quest.prologue.niche
     doneFlag: prologue.grimoire
     counter: 
     target: 1
+    giver: rjabina
   - textKey: quest.prologue.hearth
     doneFlag: prologue.hearth
     counter: 
     target: 1
+    giver: rjabina

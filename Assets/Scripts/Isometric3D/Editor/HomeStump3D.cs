@@ -837,23 +837,23 @@ namespace StealthCastle.Isometric3D.EditorTools
             lamp.shadows = LightShadows.Soft;
 
             // Стремянки (Д27): на полати — у внутренней кромки 60°; в погреб — у люка
-            Ladder(f1, "Стремянка на полати", P3(60f, 1.3f, y), P3(60f, 2.8f, yp), "[E]  Подняться на полати", "[E]  Спуститься");
+            Ladder(f1, "Стремянка на полати", P3(60f, 1.3f, y), P3(60f, 2.8f, yp));
             var hc = StumpCenter + HatchLocal.center;
-            Ladder(f1, "Стремянка в погреб", new Vector3(hc.x, y, hc.y - 1.0f), new Vector3(hc.x, yc, hc.y - 1.0f), "[E]  Спуститься в погреб", "[E]  Подняться");
+            Ladder(f1, "Стремянка в погреб", new Vector3(hc.x, y, hc.y - 1.0f), new Vector3(hc.x, yc, hc.y - 1.0f));
             Box(cellar, "Стремянка (вид)", new Vector3(hc.x, yc + CellarDepth * 0.5f, hc.y - 0.2f), new Vector3(0.6f, CellarDepth, 0.1f), wood, false)
                 .transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
             var lad = Box(f1, "Стремянка (вид)", (P3(60f, 1.5f, y) + P3(60f, 1.95f, yp)) * 0.5f, new Vector3(0.6f, PolatiH + 0.4f, 0.1f), wood, false);
             lad.transform.localRotation = Quaternion.Euler(0f, 90f - 60f + 90f, 0f) * Quaternion.Euler(-12f, 0f, 0f);
         }
 
-        /// <summary>Стремянка: два конца с Ladder3D и NavMeshLink для проверки путей</summary>
-        private static void Ladder(Transform parent, string name, Vector3 bottom, Vector3 top, string up, string down)
+        /// <summary>Стремянка: два конца с Ladder3D (подсказки — ключи prompt.ladder.up/down по высоте цели) и NavMeshLink для проверки путей</summary>
+        private static void Ladder(Transform parent, string name, Vector3 bottom, Vector3 top)
         {
             var g = Group(parent, name);
             var b = new GameObject("Низ").transform; b.SetParent(g, false); b.localPosition = bottom;
             var t = new GameObject("Верх").transform; t.SetParent(g, false); t.localPosition = top;
-            b.gameObject.AddComponent<Ladder3D>().Configure(t, up, 1.3f);
-            t.gameObject.AddComponent<Ladder3D>().Configure(b, down, 1.3f);
+            b.gameObject.AddComponent<Ladder3D>().Configure(t, 1.3f);
+            t.gameObject.AddComponent<Ladder3D>().Configure(b, 1.3f);
             var link = g.gameObject.AddComponent<Unity.AI.Navigation.NavMeshLink>();
             link.startPoint = bottom; link.endPoint = top; link.width = 0.6f; link.bidirectional = true;
             Mark(t.gameObject, LevelMarker3D.Kind.Room, 0, name + " — верхний конец (Д27)");
@@ -947,7 +947,10 @@ namespace StealthCastle.Isometric3D.EditorTools
             disk.transform.SetParent(parent, false);
             disk.transform.localPosition = new Vector3(p.x, y + 0.02f, p.y);
             disk.transform.localScale = new Vector3(diameter, 0.005f, diameter);
-            disk.GetComponent<Renderer>().sharedMaterial = Mat("Manor_GhostPlace", new Color(0.75f, 0.85f, 1f));
+            // Метка без вида: рендерер выключен (2026-12-04) — белый диск под Рябиной не нужен, место видно в редакторе по метке
+            var diskRenderer = disk.GetComponent<Renderer>();
+            diskRenderer.sharedMaterial = Mat("Manor_GhostPlace", new Color(0.75f, 0.85f, 1f));
+            diskRenderer.enabled = false;
             Mark(disk, LevelMarker3D.Kind.GhostPlace, id, note);
         }
 
