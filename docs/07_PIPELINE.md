@@ -189,7 +189,7 @@
 - **Дела деда (живой Леший, 2026-12-04):** `Tools/Art/unity_leshy_chores.cs` копирует клипы UAL зацикленными в `Art/Characters/Leshy/Chores/Leshy_Chore_<i>.anim` (в библиотеке они одноразовые — пауза застыла бы в последнем кадре) и добавляет в `Leshy.controller` состояния `Chore_0…5` (переход из Any State по `State` = 10 + i): присел к земле (`Farm_PlantSeed`), на колено и тянется (`Chest_Open`), пробует ягоду (`Consume`), кропит мох (`Farm_Watering`), ворожит (`Spell_Simple_Idle_Loop`), сидит (`Sitting_Idle_Loop`). Выбор автора — все шесть. Глубокие наклоны (`Farm_Harvest`, `Fixing_Kneeling`) отклонены: растягивают шкуру и мох. Кадры — `Concepts/Characters/leshy/chores/`.
   - Урок: в preview-сцене скиннинг сам не обновляется (кости в позе, сетка нет) — для кадра запекать `BakeMesh` в копию (`unity_preview_lineup.cs`).
 - Скелет — манекен UAL; FBX персонажей смотрит в −Z (корень повёрнут на 180°).
-- Анимации: аниматор-контроллеры в `Assets/Art/Characters`; скорость клипа подгоняет `CharacterAnimDriver3D`. Источник новых анимаций — Открыто (06_ART §6).
+- Анимации: аниматор-контроллеры в `Assets/Art/Characters`; скорость клипа подгоняет `CharacterAnimDriver3D`. Источник анимаций — UAL Standard (Quaternius, CC0); новый набор — только с лицензией для коммерческой игры, записать её в 06_ART §6.
 - Для сквозной проверки скольжения ног есть `Testing/LocomotionLab3D`.
 
 ### 9.1 Героиня: тело + одежда (правило с 2026-11-30)
